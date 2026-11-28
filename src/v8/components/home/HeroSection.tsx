@@ -167,20 +167,13 @@ const HeroMetricCard: React.FC<HeroMetricCardProps> = ({
     };
   }, [hasStarted, delayMs, runAnimation, isReduced]);
 
-  const handleMouseEnter = () => {
-    if (!isReduced && isComplete && !snappedForPrintRef.current) {
-      runAnimation(700); // Snappy mechanical re-roll on card hover after initial settle
-    }
-  };
-
   const formattedNumber = displayValue.toLocaleString('en-IN');
   const fullLabel = badgePrefix ? `${badgePrefix} ${value} ${label}` : `${value}${suffix} ${label}`;
 
   return (
     <div
       ref={cardRef}
-      onMouseEnter={handleMouseEnter}
-      className="relative surface-sheen bg-gradient-to-b from-[#143226]/95 via-[#0B241C] to-[#061510] border border-[#B49A64]/35 rounded-xl px-2 py-3 sm:px-2.5 sm:py-4 text-center group hover:border-[#C5A059] motion-safe:hover:-translate-y-1.5 hover:shadow-[0_12px_32px_rgba(180,154,100,0.25)] transition-all duration-300 ease-editorial motion-reduce:transition-none overflow-hidden cursor-default select-none shadow-[0_8px_24px_rgba(7,27,20,0.6)]"
+      className="relative surface-sheen bg-gradient-to-b from-[#143226]/95 via-[#0B241C] to-[#061510] border border-[#B49A64]/35 rounded-xl px-2 py-3 sm:px-2.5 sm:py-4 text-center group hover:border-[#C5A059] hover:shadow-[0_12px_32px_rgba(180,154,100,0.25)] transition-[border-color,box-shadow] duration-300 ease-editorial motion-reduce:transition-none overflow-hidden cursor-default select-none shadow-[0_8px_24px_rgba(7,27,20,0.6)]"
       role="group"
       aria-label={fullLabel}
     >
