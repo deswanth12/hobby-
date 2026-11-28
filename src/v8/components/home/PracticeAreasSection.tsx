@@ -155,9 +155,9 @@ export const PracticeAreasSection: React.FC = () => {
 
             return (
               <StaggerItem key={cat.code} index={idx} distance={18} durationMs={550} className="h-full flex">
+                <div id={cat.anchorId} className="w-full h-full flex group">
                 <div
-                  id={cat.anchorId}
-                  className="w-full surface-sheen bg-[#FAF7F0] hover:bg-[#FFFDF8] rounded-2xl border border-[#D8D0BE] hover:border-[#B49A64] focus-within:border-[#B49A64] shadow-card hover:shadow-[0_18px_40px_rgba(7,27,20,0.14)] motion-safe:hover:-translate-y-1.5 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-editorial motion-reduce:transition-none relative flex flex-col justify-between group overflow-hidden"
+                  className="w-full surface-sheen bg-[#FAF7F0] group-hover:bg-[#FFFDF8] rounded-2xl border border-[#D8D0BE] group-hover:border-[#B49A64] focus-within:border-[#B49A64] shadow-card group-hover:shadow-[0_18px_40px_rgba(7,27,20,0.14)] motion-safe:group-hover:-translate-y-1.5 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-editorial motion-reduce:transition-none relative flex flex-col justify-between overflow-hidden"
                 >
                   {/* Top Metallic Hairline Accent */}
                   <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-300" aria-hidden="true" />
@@ -215,6 +215,7 @@ export const PracticeAreasSection: React.FC = () => {
                       </Link>
                     </div>
                   </div>
+                </div>
                 </div>
               </StaggerItem>
             );
