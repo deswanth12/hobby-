@@ -14,6 +14,11 @@ import {
   ExternalLink,
   Sparkles,
   BookOpen,
+  BarChart3,
+  Copy,
+  Check,
+  ShieldCheck,
+  FileJson,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminStorage, FIRM_DATA_UPDATE_EVENT } from '../../services/adminStorage';
@@ -24,6 +29,7 @@ import { getUrgencyBadge } from './AdminEnquiriesPage';
 
 export const AdminOverviewPage: React.FC = () => {
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  const [briefCopied, setBriefCopied] = useState(false);
   const { data: firmData, isModified } = useFirmData();
   const session = adminStorage.getSession();
 
@@ -82,6 +88,63 @@ export const AdminOverviewPage: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportJSONBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      firm: firmData.name,
+      enquiries: adminStorage.getEnquiries(),
+      contentOverrides: adminStorage.getContentOverrides(),
+      settingsOverrides: adminStorage.getSettingsOverrides(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Kavitha_Associates_Backup_${new Date().toISOString().split('T')[0]}.json`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyDailyBrief = async () => {
+    const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    const lines = [
+      `Kavitha & Associates — Daily Practice Brief (${dateStr})`,
+      `Total Enquiries: ${totalEnquiries} | New Pending: ${newEnquiries} | Urgent SLA: ${urgentEnquiries}`,
+      `Active Follow-up: ${inReviewEnquiries + contactedEnquiries} | Closed: ${convertedClients}`,
+      '',
+      ...(recentEnquiries.length > 0
+        ? [
+            'Latest Enquiries:',
+            ...recentEnquiries.map(
+              (e) => `- [${e.status.toUpperCase()}] ${e.fullName} (${e.serviceCategory}) — ${e.phone}`
+            ),
+          ]
+        : ['No enquiries logged yet.']),
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(lines);
+      setBriefCopied(true);
+      setTimeout(() => setBriefCopied(false), 2500);
+    } catch {
+      alert('Unable to copy automatically. Please export CSV or JSON backup.');
+    }
+  };
+
+  const categoryCounts = enquiries.reduce<Record<string, number>>((acc, item) => {
+    const cat = (item.serviceCategory || 'General Practice').trim();
+    acc[cat] = (acc[cat] || 0) + 1;
+    return acc;
+  }, {});
+  const topCategories = Object.entries(categoryCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  const maxCatCount = topCategories[0]?.[1] || 1;
+  const activeHandledCount = totalEnquiries - newEnquiries;
+  const responseCoveragePct = totalEnquiries > 0 ? Math.round((activeHandledCount / totalEnquiries) * 100) : 100;
+
   return (
     <AdminLayout 
       title="Practice Overview" 
@@ -126,7 +189,7 @@ export const AdminOverviewPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Total Enquiries */}
-          <div className="bg-[#FAF7F0] p-5 rounded-2xl border border-[#D8D0BE] shadow-xs flex items-center justify-between hover:border-[#B49A64]/60 transition-all">
+          <div className="bg-[#FAF7F0] p-5 rounded-2xl border border-[#D8D0BE] shadow-xs flex items-center justify-between hover:border-[#B49A64]/70 hover:-translate-y-0.5 transition-all duration-200 surface-sheen">
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[#7E5E1E]">
                 Total Enquiries
@@ -296,14 +359,41 @@ export const AdminOverviewPage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-[#D8D0BE]/60 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-4 pt-4 border-t border-[#D8D0BE]/60 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleExportCSV}
                 className="inline-flex items-center px-4 py-2 text-xs font-bold text-[#F1EBDD] bg-[#0B241C] hover:bg-[#183529] border border-[#B49A64]/40 hover:border-[#B49A64] rounded-xl transition-all shadow-xs min-h-[44px]"
               >
                 <Download className="w-3.5 h-3.5 mr-1.5 text-[#B49A64]" />
-                Export Enquiries Register (CSV)
+                Export Enquiries (CSV)
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportJSONBackup}
+                className="inline-flex items-center px-4 py-2 text-xs font-bold text-[#071B14] bg-white hover:bg-[#F1EBDD] border border-[#D8D0BE] hover:border-[#B49A64] rounded-xl transition-all shadow-xs min-h-[44px]"
+              >
+                <FileJson className="w-3.5 h-3.5 mr-1.5 text-[#7E5E1E]" />
+                Full Backup (JSON)
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyDailyBrief}
+                className="inline-flex items-center px-4 py-2 text-xs font-bold text-[#071B14] bg-white hover:bg-[#F1EBDD] border border-[#D8D0BE] hover:border-[#B49A64] rounded-xl transition-all shadow-xs min-h-[44px]"
+              >
+                {briefCopied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-700" />
+                    Copied Daily Brief
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 mr-1.5 text-[#7E5E1E]" />
+                    Copy Daily Brief
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -357,6 +447,83 @@ export const AdminOverviewPage: React.FC = () => {
                 Reactive Sync: Active
               </span>
             </div>
+          </div>
+        </div>
+
+        {/* =========================================================================
+            2B. PRACTICE ANALYTICS & PUBLISHED INVENTORY
+            ========================================================================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Service Demand Breakdown */}
+          <div className="lg:col-span-2 bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs">
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#071B14] flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#B49A64]" />
+                Enquiry Demand by Practice Discipline
+              </h2>
+              <span className="text-[11px] font-mono font-semibold text-[#7E5E1E] bg-[#F1EBDD] px-2.5 py-1 rounded-full border border-[#D8D0BE]">
+                Response Coverage: {responseCoveragePct}%
+              </span>
+            </div>
+
+            {topCategories.length === 0 ? (
+              <div className="py-6 text-center text-xs text-[#525954] bg-white/70 rounded-xl border border-[#EAE5D9]">
+                Service distribution bars will populate automatically as client enquiries arrive.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {topCategories.map(([catName, count]) => {
+                  const pct = Math.max(8, Math.round((count / maxCatCount) * 100));
+                  return (
+                    <div key={catName} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#071B14] truncate pr-3">{catName}</span>
+                        <span className="font-mono font-bold text-[#7E5E1E] shrink-0">
+                          {count} {count === 1 ? 'matter' : 'matters'}
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#EAE5D9] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#071B14] via-[#183529] to-[#B49A64] transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Published Practice Inventory */}
+          <div className="bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col justify-between">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#071B14] mb-4 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#B49A64]" />
+                Published Practice Inventory
+              </h2>
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
+                  <span className="text-[#525954] font-medium">Active Service Corridors</span>
+                  <span className="font-mono font-bold text-[#071B14]">{firmData.serviceCategories.length}</span>
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
+                  <span className="text-[#525954] font-medium">Statutory Knowledge FAQs</span>
+                  <span className="font-mono font-bold text-[#071B14]">{firmData.faqs.length}</span>
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
+                  <span className="text-[#525954] font-medium">Primary Chambers Desk</span>
+                  <span className="font-mono font-bold text-[#7E5E1E]">Tirupati</span>
+                </div>
+              </div>
+            </div>
+
+            <Link
+              to={ADMIN_ROUTES.content}
+              className="mt-4 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-[#F1EBDD] border border-[#D8D0BE] hover:border-[#B49A64] text-xs font-bold text-[#071B14] transition-all min-h-[44px]"
+            >
+              Manage Practice Content <ArrowRight className="w-3.5 h-3.5 text-[#7E5E1E]" />
+            </Link>
           </div>
         </div>
 

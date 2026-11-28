@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldCheck, Award, Users, Lock } from 'lucide-react';
 import { DotGrid, ArchitecturalLines, DecorativeLayer } from '../decorative';
-import { Reveal, StaggerContainer, StaggerItem } from '../animation';
+import { Reveal, StaggerContainer, StaggerItem, useReducedMotion } from '../animation';
 
 export const INSTITUTIONAL_STRENGTHS = [
   {
@@ -31,6 +31,16 @@ export const INSTITUTIONAL_STRENGTHS = [
 ];
 
 export const WhyChooseUsSection: React.FC = () => {
+  const isReduced = useReducedMotion();
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isReduced || e.pointerType === 'touch') return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <section 
       id="professional-approach"
@@ -40,8 +50,8 @@ export const WhyChooseUsSection: React.FC = () => {
       <div id="why-choose-us" className="scroll-mt-28" />
 
       {/* Editorial Luxury Atmosphere Lighting with Kinetic Breathing */}
-      <div className="absolute top-1/2 -right-40 w-96 h-96 bg-[#183529]/60 rounded-full blur-3xl pointer-events-none animate-pulse-slow" aria-hidden="true" />
-      <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-[#B49A64]/10 rounded-full blur-[100px] pointer-events-none animate-float-subtle" aria-hidden="true" />
+      <div data-continuous-motion="true" className="absolute top-1/2 -right-40 w-96 h-96 bg-[#183529]/60 rounded-full blur-3xl pointer-events-none animate-pulse-slow motion-reduce:animate-none" aria-hidden="true" />
+      <div data-continuous-motion="true" className="absolute -bottom-20 -left-20 w-80 h-80 bg-[#B49A64]/10 rounded-full blur-[100px] pointer-events-none animate-float-subtle motion-reduce:animate-none" aria-hidden="true" />
 
       {/* Ambient Decorative Layer */}
       <DecorativeLayer>
@@ -88,31 +98,34 @@ export const WhyChooseUsSection: React.FC = () => {
             return (
               <StaggerItem key={item.num} index={idx} distance={20} durationMs={550} className="h-full flex">
                 <div
-                  className="w-full p-5 sm:p-6 rounded-2xl bg-[#0B241C] border border-[#B49A64]/30 shadow-card hover:border-[#C5A059] hover:shadow-[0_12px_28px_rgba(180,154,100,0.22)] hover:-translate-y-1.5 transition-all duration-300 relative group flex flex-col justify-between overflow-hidden"
+                  onPointerMove={handleCardPointerMove}
+                  className="w-full surface-sheen p-5 sm:p-6 rounded-2xl bg-[#0B241C] border border-[#B49A64]/30 shadow-card hover:border-[#C5A059] focus-within:border-[#C5A059] hover:shadow-[0_14px_32px_rgba(180,154,100,0.24)] motion-safe:hover:-translate-y-1.5 transition-all duration-300 ease-editorial motion-reduce:transition-none relative group flex flex-col justify-between overflow-hidden"
                 >
-                  {/* Ambient Card Radial Highlight */}
-                  <div 
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" 
-                    style={{
-                      background: 'radial-gradient(220px circle at 50% 0%, rgba(180, 154, 100, 0.16), transparent 75%)',
-                    }}
-                    aria-hidden="true" 
-                  />
+                  {/* Interactive Cursor-Tracking Radial Antique Bronze Spotlight */}
+                  {!isReduced && (
+                    <div 
+                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none motion-reduce:hidden" 
+                      style={{
+                        background: 'radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 0%), rgba(180, 154, 100, 0.2), transparent 72%)',
+                      }}
+                      aria-hidden="true" 
+                    />
+                  )}
 
                   {/* Watermark Numeral (Cormorant Garamond) */}
                   <div 
-                    className="absolute -bottom-3 -right-1 font-serif text-6xl font-bold text-[#B49A64]/[0.05] group-hover:text-[#B49A64]/[0.15] group-hover:scale-105 group-hover:-translate-x-1 group-hover:-translate-y-1 transition-all duration-500 pointer-events-none select-none"
+                    className="absolute -bottom-3 -right-1 font-serif text-6xl font-bold text-[#B49A64]/[0.05] group-hover:text-[#B49A64]/[0.15] motion-safe:group-hover:scale-105 motion-safe:group-hover:-translate-x-1 motion-safe:group-hover:-translate-y-1 transition-all duration-500 motion-reduce:transition-none pointer-events-none select-none"
                     aria-hidden="true"
                   >
                     {item.num}
                   </div>
 
                   {/* Top Metallic Hairline Accent */}
-                  <div className="absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64]/60 transition-colors" aria-hidden="true" />
+                  <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] group-focus-within:via-[#B49A64] transition-all duration-500 motion-reduce:transition-none" aria-hidden="true" />
 
                   {/* Dynamic Corner Brass Accents (Expand on Hover) */}
-                  <div className="absolute top-2 left-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                  <div className="absolute bottom-2 right-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  <div className="absolute top-2 left-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
                   
                   <div className="relative z-10 flex flex-col justify-between h-full">
                     <div>
@@ -121,7 +134,7 @@ export const WhyChooseUsSection: React.FC = () => {
                         <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#183529] text-[#B49A64] border border-[#B49A64]/30 group-hover:bg-[#B49A64] group-hover:text-[#071B14] transition-all duration-300">
                           {item.num}
                         </span>
-                        <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_18px_rgba(180,154,100,0.35)] transition-all duration-300">
+                        <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_18px_rgba(180,154,100,0.35)] transition-all duration-300 motion-reduce:transition-none">
                           <IconComponent className="w-5 h-5 text-[#B49A64] group-hover:text-[#F1EBDD] transition-colors duration-200" aria-hidden="true" />
                         </div>
                       </div>
@@ -140,7 +153,7 @@ export const WhyChooseUsSection: React.FC = () => {
                     {/* Bottom Verification Accent */}
                     <div className="mt-4 pt-3 border-t border-[#B49A64]/15 flex items-center justify-between text-[11px] font-mono text-[#B49A64]/70 group-hover:text-[#B49A64] transition-colors">
                       <span className="tracking-wider uppercase text-[10px]">Institutional Standard</span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64]/40 group-hover:bg-[#B49A64] group-hover:scale-125 transition-all duration-300" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64]/40 group-hover:bg-[#B49A64] motion-safe:group-hover:scale-125 transition-all duration-300 motion-reduce:transition-none" />
                     </div>
                   </div>
                 </div>

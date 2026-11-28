@@ -57,10 +57,11 @@ function parseFrontmatter(raw: string): { data: Record<string, any>; content: st
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
 
-    // Check for nested indentation (2 spaces)
-    if (line.startsWith('  ') && currentNestedObjKey) {
+    // Check for nested indentation (2 spaces), excluding YAML list items (- item)
+    if (line.startsWith('  ') && !trimmed.startsWith('- ') && currentNestedObjKey) {
       const nestedMatch = trimmed.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
       if (nestedMatch) {
+        currentArrayKey = null;
         const k = nestedMatch[1];
         let val = nestedMatch[2].trim();
         if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
@@ -74,6 +75,7 @@ function parseFrontmatter(raw: string): { data: Record<string, any>; content: st
 
     // Check for list item (- item)
     if (trimmed.startsWith('- ') && currentArrayKey) {
+      currentNestedObjKey = null;
       let val = trimmed.slice(2).trim();
       if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
         val = val.slice(1, -1);

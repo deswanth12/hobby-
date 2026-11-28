@@ -232,7 +232,7 @@ export const IndustriesPage: React.FC = () => {
                 <a
                   key={sector.id}
                   href={`#${sector.id}`}
-                  className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile"
+                  className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
                 >
                   {sector.name}
                 </a>
@@ -251,8 +251,10 @@ export const IndustriesPage: React.FC = () => {
               <Reveal key={sector.id} delay={60 + (idx % 4) * 30} duration={650}>
                 <div
                   id={sector.id}
-                  className="scroll-mt-32 p-6 sm:p-10 lg:p-12 rounded-2xl border border-[#D8D0BE] bg-[#FAF7F0] shadow-card relative transition-all duration-300 hover:border-[#B49A64]/60 hover:shadow-editorial"
+                  className="scroll-mt-32 p-6 sm:p-10 lg:p-12 rounded-2xl border border-[#D8D0BE] bg-[#FAF7F0] shadow-card relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
+                  <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     
                     {/* Left 6 Columns */}
@@ -267,7 +269,7 @@ export const IndustriesPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30">
+                        <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
                           <SectorIcon className="w-5 h-5" />
                         </div>
                         <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#183529]">
@@ -293,7 +295,7 @@ export const IndustriesPage: React.FC = () => {
                       </h3>
                       <div className="space-y-2.5">
                         {sector.statutoryFoci.map((focusItem, fIdx) => (
-                          <div key={fIdx} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE]/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B49A64]/40">
+                          <div key={fIdx} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE]/70 transition-all duration-200 motion-safe:hover:-translate-y-0.5 hover:border-[#B49A64]/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                             <CheckCircle2 className="w-4 h-4 text-[#183529] shrink-0 mt-0.5" />
                             <span className="text-xs text-[#35271F] font-medium leading-relaxed">
                               {focusItem}

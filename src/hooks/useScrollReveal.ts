@@ -5,7 +5,7 @@ export const REVEAL_SELECTOR =
   '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale, .scroll-reveal-image, [data-reveal]';
 
 export const CONTINUOUS_MOTION_SELECTOR =
-  '.motion-spin-mesh, .motion-spin-mesh-reverse, .motion-spin-mesh-organic, .motion-dot-pulse, .motion-dot-pulse-delayed, .motion-dot-pulse-alt, .motion-dot-wave-1, .motion-dot-wave-2, .motion-dot-wave-3, .motion-dot-wave-4, .animate-ambient-drift, .animate-ambient-pulse, .motion-path-reveal-loop, .motion-pulse-ring, .motion-float-subtle, .motion-float-hero, [data-continuous-motion]';
+  '.motion-spin-mesh, .motion-spin-mesh-reverse, .motion-spin-mesh-organic, .motion-dot-pulse, .motion-dot-pulse-delayed, .motion-dot-pulse-alt, .motion-dot-wave-1, .motion-dot-wave-2, .motion-dot-wave-3, .motion-dot-wave-4, .animate-ambient-drift, .animate-ambient-pulse, .animate-pulse-slow, .animate-float-subtle, .animate-orbital-slow, .animate-orbital-reverse, .motion-path-reveal-loop, .motion-pulse-ring, .motion-float-subtle, .motion-float-hero, [data-continuous-motion]';
 
 /**
  * useScrollReveal Hook

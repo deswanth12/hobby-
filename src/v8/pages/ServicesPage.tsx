@@ -20,7 +20,7 @@ import { useFirmProfile, getRouteWhatsAppUrl } from '../adapters/backendAdapter'
 import { Button } from '../components/common/Button';
 import { SectionAccent, DotGrid, ArchitecturalLines, DecorativeLayer } from '../components/decorative';
 import { Badge } from '../components/common/Badge';
-import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
+import { Reveal, StaggerContainer, StaggerItem, AnimatedDivider } from '../components/animation';
 import { StatutoryChecklistModal } from '../components/common/StatutoryChecklistModal';
 import { KnowledgeBankCard } from '../components/common/KnowledgeBankCard';
 import { StatutoryAuditScreener } from '../components/tools';
@@ -80,6 +80,7 @@ export const ServicesPage: React.FC = () => {
   const [activeDiscipline, setActiveDiscipline] = useState<DisciplineFilterId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [checklistOpen, setChecklistOpen] = useState(false);
+  const [filterAnimated, setFilterAnimated] = useState(false);
 
   const incomeTax = baseServices.find(s => s.id === 'income-tax') || FIRM_DATA.serviceCategories.find(s => s.id === 'income-tax')!;
   const gst = baseServices.find(s => s.id === 'gst') || FIRM_DATA.serviceCategories.find(s => s.id === 'gst')!;
@@ -252,6 +253,7 @@ export const ServicesPage: React.FC = () => {
   });
 
   const handleReset = () => {
+    setFilterAnimated(true);
     setActiveDiscipline('all');
     setSearchQuery('');
   };
@@ -305,30 +307,33 @@ export const ServicesPage: React.FC = () => {
             className="absolute -top-10 -right-10 opacity-15 hidden md:block"
           />
         </DecorativeLayer>
+        <div
+          data-continuous-motion="true"
+          className="absolute -bottom-24 -left-24 w-72 h-72 bg-[#B49A64]/10 rounded-full blur-3xl pointer-events-none animate-pulse-slow motion-reduce:animate-none"
+          aria-hidden="true"
+        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <Reveal delay={60} duration={650}>
-            <div className="max-w-3xl space-y-4">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <Badge variant="kicker">02 / PRACTICE DISCIPLINES</Badge>
-                <SectionAccent variant="bronze" className="hidden sm:flex" />
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64]" />
-                  <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider uppercase">
-                    FULL PRACTICE SPECTRUM • 34 SUB-SERVICE SCOPES
-                  </span>
-                </div>
+          <div className="max-w-3xl space-y-4">
+            <div className="flex items-center gap-2.5 flex-wrap v8-hero-cascade" style={{ animationDelay: '0ms' }}>
+              <Badge variant="kicker">02 / PRACTICE DISCIPLINES</Badge>
+              <SectionAccent variant="bronze" className="hidden sm:flex" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64]" />
+                <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider uppercase">
+                  FULL PRACTICE SPECTRUM • 34 SUB-SERVICE SCOPES
+                </span>
               </div>
-              <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-[1.15]">
-                Statutory Rigour. Multi-Disciplinary Counsel.
-              </h1>
-              <p className="font-editorial-body text-sm sm:text-base text-[#F1EBDD]/80 leading-relaxed max-w-2xl">
-                End-to-end statutory auditing, tax litigation defense, and corporate governance executed under the direct supervision of CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI).
-              </p>
-
-              {/* Services Header Double-Rule */}
-              <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3 opacity-60" />
             </div>
-          </Reveal>
+            <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-[1.15] v8-hero-cascade" style={{ animationDelay: '120ms' }}>
+              Statutory Rigour. Multi-Disciplinary Counsel.
+            </h1>
+            <p className="font-editorial-body text-sm sm:text-base text-[#F1EBDD]/80 leading-relaxed max-w-2xl v8-hero-cascade" style={{ animationDelay: '220ms' }}>
+              End-to-end statutory auditing, tax litigation defense, and corporate governance executed under the direct supervision of CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI).
+            </p>
+
+            {/* Services Header Double-Rule */}
+            <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3 opacity-60" />
+          </div>
         </div>
       </section>
 
@@ -347,48 +352,48 @@ export const ServicesPage: React.FC = () => {
               <a 
                 href="#audit-spotlight-banner" 
                 onClick={() => { setActiveDiscipline('all'); setSearchQuery(''); }}
-                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
               >
                 Audit &amp; Assurance ({auditServices.length} Streams)
               </a>
               <a 
                 href="#income-tax" 
                 onClick={() => { setActiveDiscipline('all'); setSearchQuery(''); }}
-                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
               >
                 Income Tax
               </a>
               <a 
                 href="#gst" 
                 onClick={() => { setActiveDiscipline('all'); setSearchQuery(''); }}
-                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
               >
                 GST Compliance
               </a>
               <a 
                 href="#corporate-business" 
                 onClick={() => { setActiveDiscipline('all'); setSearchQuery(''); }}
-                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
               >
                 ROC &amp; Corporate
               </a>
               <a 
                 href="#rera-compliance" 
                 onClick={() => { setActiveDiscipline('all'); setSearchQuery(''); }}
-                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529] hover:border-[#B49A64] hover:text-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
               >
                 RERA Practice
               </a>
               <a 
                 href="#virtual-cfo" 
                 onClick={() => { setActiveDiscipline('all'); setSearchQuery(''); }}
-                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#183529] text-[#F1EBDD] border border-[#B49A64]/40 text-xs font-semibold hover:bg-[#071B14] transition-colors btn-tactile"
+                className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full bg-[#183529] text-[#F1EBDD] border border-[#B49A64]/40 text-xs font-semibold hover:bg-[#071B14] transition-colors btn-tactile motion-reduce:transition-none"
               >
                 Virtual CFO
               </a>
               <a 
                 href="#statutory-audit-screener" 
-                className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#B49A64] text-[#071B14] font-bold text-xs hover:bg-[#F1EBDD] transition-colors btn-tactile shadow-xs"
+                className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#B49A64] text-[#071B14] font-bold text-xs hover:bg-[#F1EBDD] transition-colors btn-tactile motion-reduce:transition-none shadow-xs"
               >
                 <span>⚡ Audit Screener</span>
               </a>
@@ -401,9 +406,13 @@ export const ServicesPage: React.FC = () => {
       <section className="py-10 bg-[#FAF7F0] border-b border-[#D8D0BE] scroll-mt-32" id="audit-spotlight-banner">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal delay={80} duration={650}>
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-[#FFFFFF] p-6 sm:p-8 rounded-2xl border border-[#B49A64]/30 shadow-card relative transition-all duration-300 hover:border-[#B49A64]/60 hover:shadow-editorial">
-              <div className="flex items-start gap-4 sm:gap-5">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/40 shadow-inner">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-[#FFFFFF] p-6 sm:p-8 rounded-2xl border border-[#B49A64]/30 shadow-card surface-sheen card-service-ledger relative overflow-hidden group">
+              <span className="corner-bracket corner-bracket-tl opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+              <span className="corner-bracket corner-bracket-tr opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+              <span className="corner-bracket corner-bracket-bl opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+              <span className="corner-bracket corner-bracket-br opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+              <div className="flex items-start gap-4 sm:gap-5 relative z-10">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/40 shadow-inner motion-safe:group-hover:scale-105 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 motion-reduce:transition-none">
                   <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7" />
                 </div>
                 <div className="space-y-1">
@@ -422,7 +431,7 @@ export const ServicesPage: React.FC = () => {
                 to="/services/audit-assurance"
                 variant="primary"
                 size="md"
-                className="shrink-0"
+                className="shrink-0 relative z-10"
                 dualArrow
               >
                 Explore All 9 Audit Streams
@@ -433,19 +442,24 @@ export const ServicesPage: React.FC = () => {
       </section>
 
       {/* 4. The Practice Disciplines (5:7 Grid Ledgers with 8 Practice Cards) */}
-      <section className="py-12 sm:py-16 md:py-20 lg:py-24">
+      <section className="py-12 sm:py-16 md:py-20 lg:py-24 texture-warm-ivory relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           {/* Section Kicker & Title */}
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <Badge variant="gold">STATUTORY PRACTICE SPECTRUM</Badge>
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#183529]">
-              Explore Our Specialized CA Disciplines
-            </h2>
-            <p className="font-editorial-body text-xs sm:text-sm text-[#525954] max-w-xl mx-auto leading-relaxed">
-              Filter our 8 core statutory practice areas or search across disciplines, regulatory frameworks, and sub-service engagement scopes.
-            </p>
-          </div>
+          <Reveal delay={60} duration={650}>
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <Badge variant="gold">STATUTORY PRACTICE SPECTRUM</Badge>
+              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#183529]">
+                Explore Our Specialized CA Disciplines
+              </h2>
+              <p className="font-editorial-body text-xs sm:text-sm text-[#525954] max-w-xl mx-auto leading-relaxed">
+                Filter our 8 core statutory practice areas or search across disciplines, regulatory frameworks, and sub-service engagement scopes.
+              </p>
+              <div className="flex justify-center pt-1">
+                <AnimatedDivider variant="bronze" length="90px" hasEndpointDots className="opacity-75" />
+              </div>
+            </div>
+          </Reveal>
 
           {/* Interactive Discipline Filter Bar & Search */}
           <div className="space-y-6">
@@ -463,8 +477,11 @@ export const ServicesPage: React.FC = () => {
                     role="tab"
                     aria-selected={isActive}
                     type="button"
-                    onClick={() => setActiveDiscipline(tab.id)}
-                    className={`min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 btn-tactile ${
+                    onClick={() => {
+                      setFilterAnimated(true);
+                      setActiveDiscipline(tab.id);
+                    }}
+                    className={`min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 btn-tactile motion-reduce:transition-none ${
                       isActive
                         ? 'bg-[#0B241C] border border-[#B49A64] text-[#F1EBDD] shadow-sm'
                         : 'bg-[#FAF7F0] border border-[#D8D0BE] text-[#183529] hover:border-[#B49A64] hover:text-[#071B14]'
@@ -486,14 +503,14 @@ export const ServicesPage: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search practices, statutes, or sub-service scopes..."
                   aria-label="Search practice areas"
-                  className="w-full pl-10 pr-12 py-2.5 rounded-full bg-[#FFFFFF] border border-[#D8D0BE] text-xs text-[#071B14] placeholder-[#8C827A] focus:outline-none focus:border-[#B49A64] focus:ring-1 focus:ring-[#B49A64] transition-all min-h-[44px]"
+                  className="w-full pl-10 pr-12 py-2.5 rounded-full bg-[#FFFFFF] border border-[#D8D0BE] text-xs text-[#071B14] placeholder-[#8C827A] focus:outline-none focus:border-[#B49A64] focus:ring-1 focus:ring-[#B49A64] transition-all motion-reduce:transition-none min-h-[44px]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-[#7E5E1E] hover:text-[#071B14] hover:bg-[#F1EBDD]/60 transition-colors min-h-[44px]"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-[#7E5E1E] hover:text-[#071B14] hover:bg-[#F1EBDD]/60 transition-colors btn-tactile motion-reduce:transition-none min-h-[44px]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -501,12 +518,12 @@ export const ServicesPage: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2 text-xs text-[#7E5E1E] font-mono shrink-0">
-                <span>Showing {filteredPractices.length} of 8 Practices</span>
+                <span className="tabular-nums">Showing {filteredPractices.length} of 8 Practices</span>
                 {(activeDiscipline !== 'all' || searchQuery.trim() !== '') && (
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="min-h-[44px] underline hover:text-[#071B14] font-semibold text-xs ml-2 inline-flex items-center"
+                    className="min-h-[44px] underline hover:text-[#071B14] font-semibold text-xs ml-2 inline-flex items-center btn-tactile motion-reduce:transition-none"
                   >
                     Reset
                   </button>
@@ -515,254 +532,286 @@ export const ServicesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Empty State */}
-          {filteredPractices.length === 0 && (
-            <div className="max-w-xl mx-auto my-12 p-8 sm:p-10 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] text-center shadow-card space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#183529]/10 text-[#183529] flex items-center justify-center mx-auto border border-[#183529]/20">
-                <Search className="w-5 h-5 text-[#7E5E1E]" />
+          <div
+            key={activeDiscipline}
+            className={`space-y-12 ${filterAnimated ? 'v8-panel-reveal' : ''}`.trim()}
+          >
+            {/* Empty State */}
+            {filteredPractices.length === 0 && (
+              <div className="max-w-xl mx-auto my-12 p-8 sm:p-10 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] text-center shadow-card space-y-4 v8-panel-reveal surface-sheen relative overflow-hidden">
+                <div className="w-12 h-12 rounded-full bg-[#183529]/10 text-[#183529] flex items-center justify-center mx-auto border border-[#183529]/20">
+                  <Search className="w-5 h-5 text-[#7E5E1E]" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#183529]">
+                    No Practice Disciplines Found
+                  </h3>
+                  <p className="font-editorial-body text-xs sm:text-sm text-[#525954] max-w-md mx-auto leading-relaxed">
+                    {searchQuery 
+                      ? `No practice areas or statutory scopes matched "${searchQuery}". Try searching by statute name, client type, or practice code.`
+                      : 'No practice areas found for the selected discipline filter.'}
+                  </p>
+                </div>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#0B241C] text-[#F1EBDD] border border-[#B49A64] text-xs font-semibold shadow-sm hover:bg-[#153F32] transition-all duration-300 btn-tactile motion-reduce:transition-none"
+                  >
+                    Reset Filters &amp; View All (8)
+                  </button>
+                </div>
               </div>
-              <div className="space-y-1">
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#183529]">
-                  No Practice Disciplines Found
-                </h3>
-                <p className="font-editorial-body text-xs sm:text-sm text-[#525954] max-w-md mx-auto leading-relaxed">
-                  {searchQuery 
-                    ? `No practice areas or statutory scopes matched "${searchQuery}". Try searching by statute name, client type, or practice code.`
-                    : 'No practice areas found for the selected discipline filter.'}
-                </p>
-              </div>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#0B241C] text-[#F1EBDD] border border-[#B49A64] text-xs font-semibold shadow-sm hover:bg-[#153F32] transition-all duration-300 btn-tactile"
-                >
-                  Reset Filters &amp; View All (8)
-                </button>
-              </div>
-            </div>
-          )}
+            )}
 
-          {/* Practice Cards List */}
-          {filteredPractices.map((card, idx) => (
-            <Reveal key={card.id} delay={60 + (idx % 4) * 30} duration={650}>
-              <div
-                id={card.id}
-                className={`scroll-mt-32 p-6 sm:p-10 lg:p-12 rounded-2xl border transition-all duration-300 ${
-                  card.isDark
-                    ? 'border-[#B49A64]/40 bg-[#071B14] text-[#F1EBDD] shadow-2xl hover:border-[#B49A64]/80'
-                    : 'border-[#D8D0BE] bg-[#FAF7F0] shadow-card hover:border-[#B49A64]/60'
-                }`}
-              >
-                {/* Anchor alias if applicable */}
-                {card.aliases?.map(alias => (
-                  <span key={alias} id={alias} className="scroll-mt-32" />
-                ))}
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-                  {/* Left 5 Cols: Discipline Overview */}
-                  <div className="lg:col-span-5 space-y-5">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className={`px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold ${
-                        card.isDark
-                          ? 'bg-[#183529] text-[#B49A64] border border-[#B49A64]/40'
-                          : 'bg-[#183529]/10 text-[#183529] border border-[#183529]/20'
-                      }`}>
-                        {card.disciplineNumber}
-                      </span>
-                      {card.statutoryFramework && (
-                        <span className={`font-mono text-[11px] px-2.5 py-0.5 rounded-full border ${
-                          card.isDark
-                            ? 'text-[#AAB4A0] bg-[#0B241C] border-white/10'
-                            : 'text-[#7E5E1E] bg-[#F1EBDD] border-[#D8D0BE]'
-                        }`}>
-                          {card.statutoryFramework}
-                        </span>
-                      )}
-                    </div>
-
-                    <h2 className={`font-serif font-bold ${
-                      card.isDark
-                        ? 'font-editorial-h2 text-2xl sm:text-3xl lg:text-4xl text-[#F1EBDD]'
-                        : 'text-2xl sm:text-3xl text-[#183529]'
-                    }`}>
-                      {card.title}
-                    </h2>
-
-                    <p className={`font-editorial-body text-xs sm:text-sm leading-relaxed ${
-                      card.isDark ? 'text-[#F1EBDD]/80' : 'text-[#525954]'
-                    }`}>
-                      {card.fullDescription}
-                    </p>
-
-                    {card.targetClients && (
-                      <div className={`p-4 rounded-xl border text-xs ${
-                        card.isDark
-                          ? 'bg-[#183529]/60 border-[#B49A64]/25 text-[#F1EBDD]/90'
-                          : 'bg-[#F1EBDD] border-[#D8D0BE] text-[#35271F]'
-                      }`}>
-                        <strong className={`block font-mono text-[11px] uppercase tracking-wider mb-1 ${
-                          card.isDark ? 'text-[#B49A64]' : 'text-[#7E5E1E] font-bold'
-                        }`}>
-                          Applicable Entities:
-                        </strong>
-                        <span className="font-editorial-body leading-relaxed">
-                          {card.targetClients}
-                        </span>
-                      </div>
-                    )}
-
-                    {card.typicalScenarios && card.typicalScenarios.length > 0 && (
-                      <div className="pt-2">
-                        <strong className={`block font-serif text-xs font-bold mb-2 uppercase tracking-wider ${
-                          card.isDark ? 'text-[#B49A64]' : 'text-[#183529]'
-                        }`}>
-                          Common Practice Triggers:
-                        </strong>
-                        <ul className={`space-y-1.5 text-xs ${card.isDark ? 'text-[#F1EBDD]/80' : 'text-[#525954]'}`}>
-                          {card.typicalScenarios.map((scen, sIdx) => (
-                            <li key={sIdx} className="flex items-start gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64] shrink-0 mt-1.5" />
-                              <span>{scen}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <div className={`pt-4 flex flex-wrap items-center gap-3 border-t ${
-                      card.isDark ? 'border-white/10' : 'border-[#D8D0BE]'
-                    }`}>
-                      {card.isDark ? (
-                        <>
-                          <Button
-                            to="/services/virtual-cfo-tirupati"
-                            variant="primary"
-                            size="md"
-                            dualArrow
-                          >
-                            Explore Virtual CFO Corridors
-                          </Button>
-                          <Button
-                            to="/contact"
-                            variant="secondary-outline"
-                            size="md"
-                          >
-                            Discuss Retainer Scope
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          {card.route && (
-                            <Button
-                              to={card.route}
-                              variant="secondary"
-                              size="sm"
-                              dualArrow
-                            >
-                              {card.routeLabel || `Explore ${card.title}`}
-                            </Button>
-                          )}
-                          <Button
-                            to="/contact"
-                            variant="primary"
-                            size="sm"
-                          >
-                            Inquire Regarding {card.title}
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Right 7 Cols: Ruled Service Scope Ledger */}
-                  <div className={`lg:col-span-7 rounded-2xl p-6 sm:p-8 border ${
+            {/* Practice Cards List */}
+            {filteredPractices.map((card, idx) => (
+              <Reveal key={card.id} delay={60 + (idx % 4) * 30} duration={650}>
+                <div
+                  id={card.id}
+                  className={`scroll-mt-32 p-6 sm:p-10 lg:p-12 rounded-2xl border surface-sheen relative overflow-hidden group ${
                     card.isDark
-                      ? 'bg-[#183529]/70 border-[#B49A64]/25'
-                      : 'bg-[#FFFFFF] border-[#D8D0BE] shadow-xs'
-                  }`}>
-                    <div className={`flex items-center justify-between border-b pb-3 mb-5 ${
-                      card.isDark ? 'border-white/10' : 'border-[#D8D0BE]'
-                    }`}>
-                      <h3 className={`font-serif text-sm font-bold uppercase tracking-wider ${
-                        card.isDark ? 'text-[#F1EBDD]' : 'text-[#183529]'
-                      }`}>
-                        Statutory Scope &amp; Engagements Included ({card.services.length} Scopes)
-                      </h3>
-                      <Badge variant={card.isDark ? 'kicker' : 'statutory'}>
-                        {card.isDark ? 'CMA + CA Supervision' : 'Partner Supervision'}
-                      </Badge>
-                    </div>
+                      ? 'border-[#B49A64]/40 bg-[#071B14] text-[#F1EBDD] shadow-2xl hover:border-[#B49A64]/80 transition-all duration-300 motion-reduce:transition-none texture-architectural-lines'
+                      : 'card-service-ledger border-[#D8D0BE] bg-[#FAF7F0] shadow-card'
+                  }`}
+                >
+                  {card.isDark && (
+                    <div
+                      className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/40 to-transparent group-hover:via-[#B49A64] transition-all duration-500 motion-reduce:transition-none pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div
+                    className="absolute top-2.5 left-2.5 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/35 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64]/80 transition-all duration-300 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/35 rounded-br-sm pointer-events-none group-hover:border-[#B49A64]/80 transition-all duration-300 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      {card.services.map((scopeItem, i) => (
-                        <div 
-                          key={i} 
-                          className={`flex items-start gap-2.5 p-3 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 ${
+                  {/* Anchor alias if applicable */}
+                  {card.aliases?.map(alias => (
+                    <span key={alias} id={alias} className="scroll-mt-32" />
+                  ))}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start relative z-10">
+                    {/* Left 5 Cols: Discipline Overview */}
+                    <div className="lg:col-span-5 space-y-5">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className={`px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold ${
+                          card.isDark
+                            ? 'bg-[#183529] text-[#B49A64] border border-[#B49A64]/40'
+                            : 'bg-[#183529]/10 text-[#183529] border border-[#183529]/20'
+                        }`}>
+                          {card.disciplineNumber}
+                        </span>
+                        {card.statutoryFramework && (
+                          <span className={`font-mono text-[11px] px-2.5 py-0.5 rounded-full border ${
                             card.isDark
-                              ? 'bg-[#071B14]/80 border-[#B49A64]/20 hover:border-[#B49A64]/50'
-                              : 'bg-[#FAF7F0] border-[#D8D0BE]/70 hover:border-[#B49A64]/40'
-                          }`}
-                        >
-                          <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${card.isDark ? 'text-[#B49A64]' : 'text-[#183529]'}`} />
-                          <span className={`font-editorial-body text-xs font-medium leading-relaxed ${
-                            card.isDark ? 'text-[#F1EBDD]/90' : 'text-[#35271F]'
+                              ? 'text-[#AAB4A0] bg-[#0B241C] border-white/10'
+                              : 'text-[#7E5E1E] bg-[#F1EBDD] border-[#D8D0BE]'
                           }`}>
-                            {scopeItem}
+                            {card.statutoryFramework}
+                          </span>
+                        )}
+                      </div>
+
+                      <h2 className={`font-serif font-bold ${
+                        card.isDark
+                          ? 'font-editorial-h2 text-2xl sm:text-3xl lg:text-4xl text-[#F1EBDD]'
+                          : 'text-2xl sm:text-3xl text-[#183529]'
+                      }`}>
+                        {card.title}
+                      </h2>
+
+                      <p className={`font-editorial-body text-xs sm:text-sm leading-relaxed ${
+                        card.isDark ? 'text-[#F1EBDD]/80' : 'text-[#525954]'
+                      }`}>
+                        {card.fullDescription}
+                      </p>
+
+                      {card.targetClients && (
+                        <div className={`p-4 rounded-xl border text-xs ${
+                          card.isDark
+                            ? 'bg-[#183529]/60 border-[#B49A64]/25 text-[#F1EBDD]/90'
+                            : 'bg-[#F1EBDD] border-[#D8D0BE] text-[#35271F]'
+                        }`}>
+                          <strong className={`block font-mono text-[11px] uppercase tracking-wider mb-1 ${
+                            card.isDark ? 'text-[#B49A64]' : 'text-[#7E5E1E] font-bold'
+                          }`}>
+                            Applicable Entities:
+                          </strong>
+                          <span className="font-editorial-body leading-relaxed">
+                            {card.targetClients}
                           </span>
                         </div>
-                      ))}
+                      )}
+
+                      {card.typicalScenarios && card.typicalScenarios.length > 0 && (
+                        <div className="pt-2">
+                          <strong className={`block font-serif text-xs font-bold mb-2 uppercase tracking-wider ${
+                            card.isDark ? 'text-[#B49A64]' : 'text-[#183529]'
+                          }`}>
+                            Common Practice Triggers:
+                          </strong>
+                          <ul className={`space-y-1.5 text-xs ${card.isDark ? 'text-[#F1EBDD]/80' : 'text-[#525954]'}`}>
+                            {card.typicalScenarios.map((scen, sIdx) => (
+                              <li key={sIdx} className="flex items-start gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64] shrink-0 mt-1.5" />
+                                <span>{scen}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className={`pt-4 flex flex-wrap items-center gap-3 border-t ${
+                        card.isDark ? 'border-white/10' : 'border-[#D8D0BE]'
+                      }`}>
+                        {card.isDark ? (
+                          <>
+                            <Button
+                              to="/services/virtual-cfo-tirupati"
+                              variant="primary"
+                              size="md"
+                              dualArrow
+                            >
+                              Explore Virtual CFO Corridors
+                            </Button>
+                            <Button
+                              to="/contact"
+                              variant="secondary-outline"
+                              size="md"
+                            >
+                              Discuss Retainer Scope
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            {card.route && (
+                              <Button
+                                to={card.route}
+                                variant="secondary"
+                                size="sm"
+                                dualArrow
+                              >
+                                {card.routeLabel || `Explore ${card.title}`}
+                              </Button>
+                            )}
+                            <Button
+                              to="/contact"
+                              variant="primary"
+                              size="sm"
+                            >
+                              Inquire Regarding {card.title}
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
 
-                    <div className={`mt-6 pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
-                      card.isDark ? 'border-white/10 text-[#AAB4A0]' : 'border-[#D8D0BE]/70 text-[#525954]'
+                    {/* Right 7 Cols: Ruled Service Scope Ledger */}
+                    <div className={`lg:col-span-7 rounded-2xl p-6 sm:p-8 border ${
+                      card.isDark
+                        ? 'bg-[#183529]/70 border-[#B49A64]/25'
+                        : 'bg-[#FFFFFF] border-[#D8D0BE] shadow-xs'
                     }`}>
-                      <span>
-                        {card.isDark 
-                          ? 'Structured annual or quarterly engagement retainers' 
-                          : 'Compliant with prevailing Indian statutory frameworks'}
-                      </span>
-                      <a
-                        href={firmProfile.contact.whatsappLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`font-semibold inline-flex items-center gap-1 min-h-[44px] ${
-                          card.isDark ? 'text-[#B49A64] hover:text-[#F1EBDD]' : 'text-[#183529] hover:text-[#071B14]'
-                        }`}
-                      >
-                        <span>{card.isDark ? 'Direct WhatsApp Query \u2192' : 'Quick WhatsApp Query'}</span>
-                        {!card.isDark && <span>&rarr;</span>}
-                      </a>
+                      <div className={`flex items-center justify-between border-b pb-3 mb-5 ${
+                        card.isDark ? 'border-white/10' : 'border-[#D8D0BE]'
+                      }`}>
+                        <h3 className={`font-serif text-sm font-bold uppercase tracking-wider ${
+                          card.isDark ? 'text-[#F1EBDD]' : 'text-[#183529]'
+                        }`}>
+                          Statutory Scope &amp; Engagements Included ({card.services.length} Scopes)
+                        </h3>
+                        <Badge variant={card.isDark ? 'kicker' : 'statutory'}>
+                          {card.isDark ? 'CMA + CA Supervision' : 'Partner Supervision'}
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        {card.services.map((scopeItem, i) => (
+                          <div 
+                            key={i} 
+                            className={`flex items-start gap-2.5 p-3 rounded-xl border transition-all duration-200 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none ${
+                              card.isDark
+                                ? 'bg-[#071B14]/80 border-[#B49A64]/20 hover:border-[#B49A64]/50'
+                                : 'bg-[#FAF7F0] border-[#D8D0BE]/70 hover:border-[#B49A64]/40'
+                            }`}
+                          >
+                            <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${card.isDark ? 'text-[#B49A64]' : 'text-[#183529]'}`} />
+                            <span className={`font-editorial-body text-xs font-medium leading-relaxed ${
+                              card.isDark ? 'text-[#F1EBDD]/90' : 'text-[#35271F]'
+                            }`}>
+                              {scopeItem}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className={`mt-6 pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+                        card.isDark ? 'border-white/10 text-[#AAB4A0]' : 'border-[#D8D0BE]/70 text-[#525954]'
+                      }`}>
+                        <span>
+                          {card.isDark 
+                            ? 'Structured annual or quarterly engagement retainers' 
+                            : 'Compliant with prevailing Indian statutory frameworks'}
+                        </span>
+                        <a
+                          href={firmProfile.contact.whatsappLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`font-semibold inline-flex items-center gap-1 min-h-[44px] group/wa ${
+                            card.isDark ? 'text-[#B49A64] hover:text-[#F1EBDD]' : 'text-[#183529] hover:text-[#071B14]'
+                          }`}
+                        >
+                          <span>{card.isDark ? 'Direct WhatsApp Query' : 'Quick WhatsApp Query'}</span>
+                          <span className="motion-safe:group-hover/wa:translate-x-0.5 transition-transform motion-reduce:transition-none">&rarr;</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* 4.5. Interactive Statutory Audit & Tax Screener */}
       <section className="py-12 sm:py-16 md:py-20 bg-[#FAF7F0] border-b border-[#D8D0BE] scroll-mt-28" id="statutory-audit-screener">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <StatutoryAuditScreener />
+          <Reveal delay={60} duration={650}>
+            <StatutoryAuditScreener />
+          </Reveal>
         </div>
       </section>
 
       {/* 4.6. Central Knowledge Bank & Statutory Directory Showcase */}
-      <section className="py-12 sm:py-16 bg-[#071B14] border-b border-[#B49A64]/30 relative overflow-hidden">
+      <section className="py-12 sm:py-16 bg-[#071B14] border-b border-[#B49A64]/30 relative overflow-hidden texture-architectural-lines">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <KnowledgeBankCard 
-            variant="dark" 
-            context="general" 
-            to="/knowledge-bank"
-          />
+          <Reveal delay={80} duration={650}>
+            <KnowledgeBankCard 
+              variant="dark" 
+              context="general" 
+              to="/knowledge-bank"
+            />
+          </Reveal>
         </div>
       </section>
 
       {/* 5. The 4-Stage Client Engagement Cycle */}
-      <section className="py-12 sm:py-16 md:py-20 bg-[#FAF7F0] border-y border-[#D8D0BE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-12 sm:py-16 md:py-20 bg-[#FAF7F0] border-y border-[#D8D0BE] relative overflow-hidden">
+        <DecorativeLayer>
+          <DotGrid
+            variant="sage"
+            width={200}
+            height={200}
+            className="absolute -bottom-8 -right-8 opacity-15 hidden md:block"
+          />
+        </DecorativeLayer>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <Reveal delay={60} duration={650}>
             <div className="max-w-3xl mx-auto text-center mb-12">
               <Badge variant="gold">SYSTEMATIC EXECUTION</Badge>
@@ -782,9 +831,23 @@ export const ServicesPage: React.FC = () => {
               { step: '03', title: 'Partner Execution', desc: 'Technical audit memo synthesis, tax planning, and filing preparation by CA Kavitha Vijay.' },
               { step: '04', title: 'Filing & Archival', desc: 'Mandatory UDIN generation, official portal submission, and secure archival delivery.' },
             ].map((st, i) => (
-              <StaggerItem key={i} index={i} distance={18} durationMs={550}>
-                <div className="h-full bg-[#FFFFFF] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col justify-between card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
-                  <div>
+              <StaggerItem key={i} index={i} distance={18} durationMs={550} className="h-full flex">
+                <div className="w-full h-full surface-sheen card-service-ledger bg-[#FFFFFF] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col justify-between relative overflow-hidden group">
+                  <div
+                    className="absolute top-2.5 left-2.5 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/35 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64]/80 transition-all duration-300 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/35 rounded-br-sm pointer-events-none group-hover:border-[#B49A64]/80 transition-all duration-300 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="absolute right-4 bottom-2 font-serif text-5xl font-bold text-[#B49A64]/10 group-hover:text-[#B49A64]/20 pointer-events-none select-none transition-all duration-500 motion-safe:group-hover:scale-110 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  >
+                    {st.step}
+                  </div>
+                  <div className="relative z-10">
                     <span className="font-mono text-lg font-bold text-[#7E5E1E] block mb-2">{st.step}</span>
                     <h3 className="font-serif text-base font-bold text-[#183529] mb-2">{st.title}</h3>
                     <p className="font-editorial-body text-xs text-[#525954] leading-relaxed">{st.desc}</p>
@@ -797,7 +860,7 @@ export const ServicesPage: React.FC = () => {
       </section>
 
       {/* 6. Consultation CTA */}
-      <section className="py-12 sm:py-16 md:py-20 bg-[#F1EBDD] text-center">
+      <section className="py-12 sm:py-16 md:py-20 bg-[#F1EBDD] text-center texture-warm-ivory border-t border-[#D8D0BE]">
         <div className="max-w-3xl mx-auto px-4 space-y-4">
           <Reveal delay={60} duration={650}>
             <div className="space-y-4">
@@ -816,7 +879,7 @@ export const ServicesPage: React.FC = () => {
                   href={getRouteWhatsAppUrl('/services')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md hover:-translate-y-0.5 active:scale-95 min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md hover:-translate-y-0.5 active:scale-95 btn-tactile motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 min-h-[44px]"
                 >
                   <MessageSquare className="w-4 h-4 text-white" />
                   <span>Quick WhatsApp Query</span>
@@ -824,7 +887,7 @@ export const ServicesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setChecklistOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#B49A64] border border-[#B49A64]/50 text-xs font-semibold transition-all hover:-translate-y-0.5 active:scale-95 min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#B49A64] border border-[#B49A64]/50 text-xs font-semibold transition-all hover:-translate-y-0.5 active:scale-95 btn-tactile motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 min-h-[44px]"
                 >
                   <CheckSquare className="w-4 h-4 text-[#B49A64]" />
                   <span>Statutory Checklists</span>

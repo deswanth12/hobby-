@@ -6,6 +6,7 @@ import { SuggestedQuestions } from './SuggestedQuestions';
 import { AssistantDisclaimer } from './AssistantDisclaimer';
 import { AssistantTypingIndicator } from './AssistantTypingIndicator';
 import { useFirmData } from '../../../context/FirmDataContext';
+import { useReducedMotion } from '../animation/useReducedMotion';
 
 export interface ChatMessage {
   id: string;
@@ -36,68 +37,147 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
   onNavigateToCitation
 }) => {
   const { data: FIRM_DATA } = useFirmData();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const isReduced = useReducedMotion();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
-  // Auto-scroll to bottom on new message
+  // Auto-scroll to bottom on new message or loading state (preserve Welcome Plaque on initial empty open)
   useEffect(() => {
-    if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (isOpen && (messages.length > 0 || isLoading)) {
+      const container = scrollContainerRef.current;
+      if (container) {
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: isReduced ? 'auto' : 'smooth',
+        });
+      }
     }
-  }, [messages, isLoading, isOpen]);
+  }, [messages, isLoading, isOpen, isReduced]);
 
-  // Trap Escape key to close panel
+  // Focus management & Escape key to close panel
   useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      requestAnimationFrame(() => {
+        closeBtnRef.current?.focus();
+      });
+    } else if (!isOpen && wasOpenRef.current) {
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (
+        prev?.isConnected &&
+        (!document.activeElement || document.activeElement === document.body)
+      ) {
+        requestAnimationFrame(() => prev.focus());
+      }
+    }
+    wasOpenRef.current = isOpen;
+
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
+      if (e.key === 'Escape') {
+        const hadFocusInside = Boolean(panelRef.current?.contains(document.activeElement));
+        const prev = previousFocusRef.current;
+        if (hadFocusInside) {
+          previousFocusRef.current = null;
+        }
+        onCloseRef.current();
+        if (hadFocusInside && prev?.isConnected) {
+          requestAnimationFrame(() => prev.focus());
+        }
+        return;
+      }
+
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => {
+          const style = window.getComputedStyle(el);
+          return (
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            (el.offsetParent !== null || el.getClientRects().length > 0)
+          );
+        });
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          panelRef.current.focus();
+          return;
+        }
+
+        const firstElement = focusables[0];
+        const lastElement = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        const isInside = active ? panelRef.current.contains(active) : false;
+
+        if (e.shiftKey) {
+          if (!isInside || active === firstElement || active === panelRef.current) {
+            e.preventDefault();
+            lastElement.focus();
+          }
+        } else if (!isInside || active === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <div
       ref={panelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Kavitha & Associates Firm Assistant"
-      className="fixed bottom-20 right-3.5 sm:bottom-24 sm:right-6 md:bottom-28 md:right-8 z-40 w-[calc(100vw-28px)] sm:w-[400px] md:w-[420px] max-h-[82vh] sm:max-h-[640px] flex flex-col bg-[#F1EBDD] rounded-2xl border-2 border-[#B49A64]/60 shadow-2xl overflow-hidden font-sans transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-20 right-3.5 sm:bottom-24 sm:right-6 md:bottom-28 md:right-8 z-40 w-[calc(100vw-28px)] sm:w-[400px] md:w-[420px] max-h-[82vh] sm:max-h-[640px] flex flex-col bg-[#F1EBDD] rounded-2xl border-2 border-[#B49A64]/60 shadow-2xl overflow-hidden font-sans v8-panel-reveal"
     >
       {/* 1. Header Desk: Deep Evergreen with Antique Bronze */}
-      <div className="bg-[#071B14] text-[#F1EBDD] p-3.5 sm:p-4 border-b border-[#B49A64]/30 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2.5">
+      <div className="bg-[#071B14] text-[#F1EBDD] p-3.5 sm:p-4 border-b border-[#B49A64]/30 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-white p-1 border border-[#B49A64]/60 shadow-xs flex items-center justify-center shrink-0">
             <img src="/brand/ca-india-logo.webp" alt="CA India" className="w-full h-full object-contain" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="font-serif font-bold text-sm sm:text-base text-[#F1EBDD] leading-tight">
               Firm Information Assistant
             </h2>
             <div className="flex items-center gap-1.5 text-[10px] text-[#B49A64] font-medium tracking-wide">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               <span>Kavitha &amp; Associates • Tirupati Chambers</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={onClearConversation}
-            className="p-1.5 rounded-lg text-[#AAB4A0] hover:text-[#F1EBDD] hover:bg-[#183529] transition-colors"
+            className="btn-tactile min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-[#AAB4A0] hover:text-[#F1EBDD] hover:bg-[#183529] transition-colors"
             title="Reset conversation"
             aria-label="Reset conversation"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#AAB4A0] hover:text-[#F1EBDD] hover:bg-[#183529] transition-colors"
+            className="btn-tactile min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-[#AAB4A0] hover:text-[#F1EBDD] hover:bg-[#183529] transition-colors"
             title="Close Assistant"
             aria-label="Close Assistant"
           >
@@ -107,7 +187,10 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
       </div>
 
       {/* 2. Scrollable Conversation Workspace */}
-      <div className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#FAF7F0] overscroll-contain">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#FAF7F0] overscroll-contain"
+      >
         {/* Welcome Plaque: Authoritative CA Chambers Standards */}
         <div className="p-3.5 sm:p-4 rounded-xl bg-white border border-[#D8D0BE] text-xs leading-relaxed space-y-2.5 shadow-2xs">
           <div className="flex items-center justify-between border-b border-[#D8D0BE]/60 pb-2">
@@ -212,8 +295,6 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
             <AssistantTypingIndicator />
           </div>
         )}
-
-        <div ref={messagesEndRef} />
       </div>
 
       {/* 3. Input Console & Legal Disclaimer Desk */}

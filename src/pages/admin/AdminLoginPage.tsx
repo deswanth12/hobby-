@@ -96,51 +96,61 @@ export const AdminLoginPage: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#F4F6F4] flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-brand-pale selection:text-brand-primary">
+    <div className="min-h-screen bg-[#071B14] relative overflow-hidden flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-[#B49A64]/30 selection:text-[#F1EBDD]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-30"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 20% 20%, rgba(180,154,100,0.16), transparent 45%), radial-gradient(circle at 80% 80%, rgba(24,53,41,0.7), transparent 50%)',
+        }}
+      />
       <SEOHead title="Admin Login — Practice Console" description="Authorized Administrative Access" noIndex={true} />
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md px-4">
+      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md px-4 animate-fadeIn">
         {/* Return to Public Website */}
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between gap-2">
           <Link
             to="/"
-            className="inline-flex items-center text-xs font-semibold text-brand-darkgreen hover:text-brand-brightgold transition-colors"
+            className="inline-flex items-center text-xs font-semibold text-[#D8D0BE] hover:text-[#B49A64] transition-colors min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4 mr-1.5" />
             Return to Public Website
           </Link>
 
           {isCloud ? (
-            <span className="inline-flex items-center gap-1 text-[10px] text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded-full font-bold">
-              <Cloud className="w-3 h-3 text-emerald-700" /> Supabase DB Active
+            <span className="inline-flex items-center gap-1.5 text-[10px] text-emerald-200 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 rounded-full font-bold">
+              <Cloud className="w-3 h-3 text-emerald-400" /> Supabase DB Active
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[10px] text-gray-600 bg-gray-200/70 px-2 py-0.5 rounded-full font-semibold">
-              <Database className="w-3 h-3 text-gray-500" /> Local Storage Mode
+            <span className="inline-flex items-center gap-1.5 text-[10px] text-[#D8D0BE] bg-[#0B241C] border border-[#B49A64]/30 px-2.5 py-1 rounded-full font-semibold">
+              <Database className="w-3 h-3 text-[#B49A64]" /> Local Storage Mode
             </span>
           )}
         </div>
 
         {/* Firm Crest & Header */}
-        <div className="text-center scroll-reveal">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white border border-brand-brightgold/60 shadow-lg mb-4 p-1.5">
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FAF7F0] border border-[#B49A64]/60 shadow-lg mb-4 p-1.5">
             <img src="/brand/ca-india-logo.png" alt="Official CA India Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-chambers tracking-normal">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#F1EBDD] tracking-normal">
             Kavitha & Associates
           </h1>
-          <p className="text-xs uppercase tracking-widest text-[#5A7368] font-bold mt-1">
+          <p className="text-[11px] font-mono uppercase tracking-widest text-[#B49A64] font-bold mt-1">
             Practice Management Console • CA Kavitha Vijay
           </p>
         </div>
 
         {/* Login Box */}
-        <div className="mt-8 bg-white py-8 px-6 sm:px-10 shadow-card rounded-2xl border border-gray-200/80 scroll-reveal-scale">
-          <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-            <Lock className="w-5 h-5 text-brand-darkgreen" />
+        <div className="mt-7 bg-[#FAF7F0] py-8 px-6 sm:px-10 shadow-2xl rounded-2xl border border-[#B49A64]/40 surface-sheen">
+          <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-[#D8D0BE]">
+            <div className="w-9 h-9 rounded-xl bg-[#071B14] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30">
+              <Lock className="w-4 h-4" />
+            </div>
             <div>
-              <h2 className="text-base font-bold text-brand-darkgreen">Authorized Partner Login</h2>
-              <p className="text-xs text-gray-500">Sign in to manage enquiries and published practice data</p>
+              <h2 className="text-base font-serif font-bold text-[#071B14]">Authorized Partner Login</h2>
+              <p className="text-xs text-[#525954]">Sign in to manage enquiries and published practice data</p>
             </div>
           </div>
 
@@ -153,11 +163,11 @@ export const AdminLoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="username" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+              <label htmlFor="username" className="block text-xs font-bold uppercase tracking-wider text-[#071B14] mb-1.5">
                 Username / Email ID
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7E5E1E]">
                   <User className="w-4 h-4" />
                 </div>
                 <input
@@ -170,26 +180,26 @@ export const AdminLoginPage: React.FC = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. kavitha or cakavithasrj@gmail.com"
-                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen transition-colors duration-200 bg-gray-50/50"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[#D8D0BE] focus:outline-none focus:ring-2 focus:ring-[#B49A64]/25 focus:border-[#071B14] transition-colors duration-200 bg-white text-[#071B14] placeholder-[#525954]/60"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+                <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-[#071B14]">
                   Access Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowResetModal(true)}
-                  className="text-xs text-brand-darkgreen hover:text-gold font-semibold transition-colors"
+                  className="text-xs text-[#7E5E1E] hover:text-[#071B14] font-semibold transition-colors min-h-[32px]"
                 >
                   Forgot Password?
                 </button>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7E5E1E]">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <input
@@ -201,12 +211,12 @@ export const AdminLoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter security password"
-                  className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen transition-colors duration-200 bg-gray-50/50"
+                  className="w-full min-h-[44px] pl-10 pr-10 py-2.5 text-sm rounded-xl border border-[#D8D0BE] focus:outline-none focus:ring-2 focus:ring-[#B49A64]/25 focus:border-[#071B14] transition-colors duration-200 bg-white text-[#071B14] placeholder-[#525954]/60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#525954] hover:text-[#071B14] focus:outline-none min-w-[44px] justify-center"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -218,7 +228,7 @@ export const AdminLoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-brand-darkgreen hover:bg-brand-chambers focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-darkgreen transition-colors duration-200 disabled:opacity-50"
+                className="w-full min-h-[46px] flex justify-center items-center py-3 px-4 border border-[#B49A64]/50 rounded-xl shadow-sm text-sm font-bold text-[#F1EBDD] bg-[#071B14] hover:bg-[#183529] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#B49A64] transition-all duration-200 disabled:opacity-50 btn-tactile"
               >
                 {isSubmitting ? 'Authenticating Session...' : 'Enter Practice Dashboard →'}
               </button>
@@ -227,8 +237,8 @@ export const AdminLoginPage: React.FC = () => {
 
           {/* Development Mode Notice (Strict Zero-Credential Display) */}
           {import.meta.env.DEV && (
-            <div className="mt-6 pt-6 border-t border-gray-100 text-center">
-              <span className="text-[11px] font-medium text-gray-400">
+            <div className="mt-6 pt-5 border-t border-[#D8D0BE] text-center">
+              <span className="text-[11px] font-medium text-[#525954]">
                 Development Mode: Practice authentication verified server-side.
               </span>
             </div>
@@ -236,8 +246,8 @@ export const AdminLoginPage: React.FC = () => {
         </div>
 
         {/* Security Policy Badge */}
-        <div className="mt-6 text-center text-xs text-gray-500 flex items-center justify-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-700" />
+        <div className="mt-6 text-center text-xs text-[#AAB4A0] flex items-center justify-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-[#B49A64]" />
           <span>Restricted Portal • Row Level Security • 15-Min Lockout Protection</span>
         </div>
       </div>
@@ -246,14 +256,14 @@ export const AdminLoginPage: React.FC = () => {
           PASSWORD RECOVERY MODAL
           ========================================================================= */}
       {showResetModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-200">
-            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
-              <Mail className="w-5 h-5 text-brand-darkgreen" />
-              <h3 className="text-base font-bold text-brand-darkgreen">Password Recovery</h3>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-[#FAF7F0] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-[#B49A64]/40">
+            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#D8D0BE]">
+              <Mail className="w-5 h-5 text-[#071B14]" />
+              <h3 className="text-base font-serif font-bold text-[#071B14]">Password Recovery</h3>
             </div>
 
-            <p className="text-xs text-gray-600 leading-relaxed mb-4">
+            <p className="text-xs text-[#525954] leading-relaxed mb-4">
               Enter your registered practice email address. When connected to Supabase Auth, a secure password recovery link will be dispatched to your inbox.
             </p>
 
@@ -274,7 +284,7 @@ export const AdminLoginPage: React.FC = () => {
 
             <form onSubmit={handlePasswordReset} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#071B14] mb-1">
                   Registered Email Address:
                 </label>
                 <input
@@ -283,7 +293,7 @@ export const AdminLoginPage: React.FC = () => {
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   placeholder="e.g. cakavithasrj@gmail.com"
-                  className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:border-brand-darkgreen"
+                  className="w-full min-h-[44px] text-xs p-3 rounded-xl border border-[#D8D0BE] bg-white focus:outline-none focus:border-[#071B14]"
                 />
               </div>
 
@@ -294,14 +304,14 @@ export const AdminLoginPage: React.FC = () => {
                     setShowResetModal(false);
                     setResetStatus({ loading: false });
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl"
+                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#525954] hover:bg-[#F1EBDD] rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={resetStatus.loading}
-                  className="px-5 py-2 text-xs font-bold text-white bg-brand-darkgreen hover:bg-brand-chambers rounded-xl transition-colors duration-200 disabled:opacity-50"
+                  className="min-h-[44px] px-5 py-2 text-xs font-bold text-[#F1EBDD] bg-[#071B14] hover:bg-[#183529] rounded-xl transition-colors duration-200 disabled:opacity-50"
                 >
                   {resetStatus.loading ? 'Dispatching...' : 'Send Recovery Link'}
                 </button>

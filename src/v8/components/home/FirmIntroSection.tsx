@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, ShieldCheck, Award, Users } from 'lucide-reac
 import { useFirmProfile } from '../../adapters/backendAdapter';
 import { Button } from '../common/Button';
 import { DotGrid, ArchitecturalLines, SectionAccent, DecorativeLayer } from '../decorative';
-import { Reveal } from '../animation';
+import { Reveal, StaggerContainer, StaggerItem } from '../animation';
 
 interface AssurancePillar {
   id: string;
@@ -69,12 +69,11 @@ export const FirmIntroSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* 3-Pillar Institutional Conduit (Bridging Hero Horizon & Firm Intro) */}
-        <Reveal delay={40} duration={600}>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-10 sm:mb-14">
-            {/* Pillar 01 */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-sm hover:border-[#B49A64] hover:shadow-[0_12px_28px_rgba(180,154,100,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden">
-              <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-              <div className="w-11 h-11 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:bg-[#071B14] group-hover:scale-105 group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 shrink-0 shadow-xs">
+        <StaggerContainer staggerMs={75} className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-10 sm:mb-14">
+          {/* Pillar 01 */}
+          <StaggerItem index={0} distance={16} durationMs={550} className="h-full flex">
+            <div className="w-full surface-sheen card-service-ledger p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-sm transition-all duration-300 ease-editorial motion-reduce:transition-none flex items-center gap-3.5 group relative overflow-hidden">
+              <div className="w-11 h-11 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:bg-[#071B14] motion-safe:group-hover:scale-105 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 motion-reduce:transition-none shrink-0 shadow-xs">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -89,11 +88,12 @@ export const FirmIntroSection: React.FC = () => {
                 </p>
               </div>
             </div>
+          </StaggerItem>
 
-            {/* Pillar 02 */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-sm hover:border-[#B49A64] hover:shadow-[0_12px_28px_rgba(180,154,100,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden">
-              <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-              <div className="w-11 h-11 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:bg-[#071B14] group-hover:scale-105 group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 shrink-0 shadow-xs">
+          {/* Pillar 02 */}
+          <StaggerItem index={1} distance={16} durationMs={550} className="h-full flex">
+            <div className="w-full surface-sheen card-service-ledger p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-sm transition-all duration-300 ease-editorial motion-reduce:transition-none flex items-center gap-3.5 group relative overflow-hidden">
+              <div className="w-11 h-11 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:bg-[#071B14] motion-safe:group-hover:scale-105 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 motion-reduce:transition-none shrink-0 shadow-xs">
                 <Award className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -108,11 +108,12 @@ export const FirmIntroSection: React.FC = () => {
                 </p>
               </div>
             </div>
+          </StaggerItem>
 
-            {/* Pillar 03 */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-sm hover:border-[#B49A64] hover:shadow-[0_12px_28px_rgba(180,154,100,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden">
-              <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-              <div className="w-11 h-11 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:bg-[#071B14] group-hover:scale-105 group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 shrink-0 shadow-xs">
+          {/* Pillar 03 */}
+          <StaggerItem index={2} distance={16} durationMs={550} className="h-full flex">
+            <div className="w-full surface-sheen card-service-ledger p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-sm transition-all duration-300 ease-editorial motion-reduce:transition-none flex items-center gap-3.5 group relative overflow-hidden">
+              <div className="w-11 h-11 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:bg-[#071B14] motion-safe:group-hover:scale-105 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] transition-all duration-300 motion-reduce:transition-none shrink-0 shadow-xs">
                 <Users className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -127,8 +128,8 @@ export const FirmIntroSection: React.FC = () => {
                 </p>
               </div>
             </div>
-          </div>
-        </Reveal>
+          </StaggerItem>
+        </StaggerContainer>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           
@@ -141,7 +142,7 @@ export const FirmIntroSection: React.FC = () => {
                 aria-hidden="true" 
               />
 
-              <div className="relative p-2 sm:p-2.5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-[0_16px_40px_rgba(24,53,41,0.12)] group hover:shadow-[0_20px_48px_rgba(180,154,100,0.22)] transition-shadow duration-500 overflow-visible">
+              <div className="relative p-2 sm:p-2.5 rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-[0_16px_40px_rgba(24,53,41,0.12)] group hover:shadow-[0_20px_48px_rgba(180,154,100,0.22)] transition-shadow duration-500 motion-reduce:transition-none overflow-visible">
                 {/* Top Metallic Hairline Accent */}
                 <div 
                   className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/40 to-transparent group-hover:via-[#B49A64] transition-all duration-500" 
@@ -149,8 +150,8 @@ export const FirmIntroSection: React.FC = () => {
                 />
 
                 {/* Dynamic Corner Brass Accents (Expand on Hover) */}
-                <div className="absolute top-2 left-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/50 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                <div className="absolute bottom-2 right-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/50 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                <div className="absolute top-2 left-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/50 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <div className="absolute bottom-2 right-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/50 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
                 {/* Dominant Professional Consultation Photograph */}
                 <div className="relative z-10 rounded-xl overflow-hidden border border-[#D8D0BE] aspect-[16/10] bg-[#FAF7F0]">
@@ -160,7 +161,7 @@ export const FirmIntroSection: React.FC = () => {
                     width="1376"
                     height="768"
                     loading="lazy"
-                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                    className="w-full h-full object-cover object-center motion-safe:group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none"
                   />
 
                   <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-[#183529] border border-[#B49A64]/40 text-white flex items-center gap-2 text-[11px] font-semibold shadow-xs">
@@ -170,7 +171,7 @@ export const FirmIntroSection: React.FC = () => {
                 </div>
 
                 {/* Floating Partner Credential Plaque */}
-                <div className="absolute -bottom-5 right-2 sm:right-6 z-20 bg-gradient-to-b from-[#183529] to-[#0E271F] rounded-2xl p-3.5 sm:p-4 text-white border border-[#B49A64]/60 shadow-[0_16px_36px_rgba(7,27,20,0.45)] max-w-[320px] sm:max-w-md hover:-translate-y-1.5 hover:scale-[1.02] hover:border-[#D4AF37] hover:shadow-[0_20px_48px_rgba(7,27,20,0.6)] transition-all duration-300">
+                <div className="absolute -bottom-5 right-2 sm:right-6 z-20 bg-gradient-to-b from-[#183529] to-[#0E271F] rounded-2xl p-3.5 sm:p-4 text-white border border-[#B49A64]/60 shadow-[0_16px_36px_rgba(7,27,20,0.45)] max-w-[320px] sm:max-w-md motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-[1.02] hover:border-[#D4AF37] hover:shadow-[0_20px_48px_rgba(7,27,20,0.6)] transition-all duration-300 motion-reduce:transition-none">
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0B241C] border-2 border-[#B49A64] flex items-center justify-center shadow-md shrink-0">
                       <img 
@@ -245,15 +246,16 @@ export const FirmIntroSection: React.FC = () => {
 
               {/* Interactive Statutory Assurance Tabs (Elevated Botanical Ledger Feature) */}
               <div className="pt-2">
-                <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE] overflow-x-auto select-none">
+                <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE] overflow-x-auto no-scrollbar select-none">
                   {ASSURANCE_PILLARS.map((pillar) => {
                     const isActive = activePillar === pillar.id;
                     return (
                       <button
                         key={pillar.id}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={() => setActivePillar(pillar.id)}
-                        className={`text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 whitespace-nowrap focus:outline-none ${
+                        className={`text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 btn-tactile motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A64] ${
                           isActive
                             ? 'bg-[#183529] text-[#F1EBDD] shadow-xs'
                             : 'text-[#525954] hover:text-[#183529] hover:bg-[#F1EBDD]/70'
@@ -266,7 +268,7 @@ export const FirmIntroSection: React.FC = () => {
                 </div>
 
                 {/* Active Pillar Hallmarks with smooth fade transition */}
-                <div key={selectedPillar.id} className="mt-3 bg-[#FAF7F0] border border-[#D8D0BE]/80 rounded-xl p-3 sm:p-3.5 animate-fadeIn">
+                <div key={selectedPillar.id} className="mt-3 bg-[#FAF7F0] border border-[#D8D0BE]/80 rounded-xl p-3 sm:p-3.5 v8-panel-reveal">
                   <div className="space-y-1.5">
                     {selectedPillar.hallmarks.map((hallmark, hIdx) => (
                       <div key={hIdx} className="flex items-center gap-2 text-xs text-[#35271F]">
@@ -287,7 +289,7 @@ export const FirmIntroSection: React.FC = () => {
                   className="min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-editorial-meta text-xs font-semibold tracking-wider uppercase shadow-sm hover:shadow-md border border-[#B49A64]/50 group"
                 >
                   <span>Read Full Practice Profile</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] motion-safe:group-hover:translate-x-1 transition-transform motion-reduce:transition-none" />
                 </Button>
               </div>
             </Reveal>

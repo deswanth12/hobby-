@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { useInViewReveal } from './useInViewReveal';
 import { MOTION_EASINGS } from './motionTokens';
 
 export type RevealDirection = 'up' | 'down' | 'left' | 'right' | 'scale' | 'fade' | 'none';
@@ -24,7 +25,7 @@ export const Reveal: React.FC<RevealProps> = ({
   delay = 0,
   duration = 650,
   distance = 24,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   triggerOnce,
   className = '',
@@ -32,52 +33,14 @@ export const Reveal: React.FC<RevealProps> = ({
   as: Component = 'div',
 }) => {
   const isReduced = useReducedMotion();
-  const elementRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(() => {
-    // If reduced motion is preferred or SSR, default to visible
-    return isReduced;
-  });
-
   const shouldTriggerOnce = triggerOnce !== undefined ? triggerOnce : once;
-
-  useEffect(() => {
-    if (isReduced) {
-      setIsVisible(true);
-      return;
-    }
-
-    const node = elementRef.current;
-    if (!node) return;
-
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry && entry.isIntersecting) {
-          setIsVisible(true);
-          if (shouldTriggerOnce) {
-            observer.unobserve(node);
-          }
-        } else if (!shouldTriggerOnce) {
-          setIsVisible(false);
-        }
-      },
-      {
-        threshold,
-        rootMargin: '0px 0px -40px 0px',
-      }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, shouldTriggerOnce, isReduced]);
+  const { ref: elementRef, isVisible, hasSettled } = useInViewReveal<HTMLElement>({
+    threshold,
+    rootMargin: '0px 0px -20px 0px',
+    triggerOnce: shouldTriggerOnce,
+    isReduced,
+    settleMs: duration + delay + 60,
+  });
 
   // Compute transform based on direction
   const getInitialTransform = (): string => {
@@ -99,6 +62,8 @@ export const Reveal: React.FC<RevealProps> = ({
     }
   };
 
+  const hasTransform = direction !== 'fade' && direction !== 'none';
+
   const animationStyles: React.CSSProperties = isReduced
     ? {
         opacity: 1,
@@ -108,12 +73,16 @@ export const Reveal: React.FC<RevealProps> = ({
       }
     : {
         opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translate3d(0, 0, 0)' : getInitialTransform(),
-        transitionProperty: 'opacity, transform',
+        transform: isVisible
+          ? hasSettled || !hasTransform
+            ? 'none'
+            : 'translate3d(0, 0, 0)'
+          : getInitialTransform(),
+        transitionProperty: hasTransform ? 'opacity, transform' : 'opacity',
         transitionDuration: `${duration}ms`,
         transitionTimingFunction: MOTION_EASINGS.standard,
         transitionDelay: `${delay}ms`,
-        willChange: isVisible ? 'auto' : 'opacity, transform',
+        willChange: isVisible && !hasSettled ? (hasTransform ? 'opacity, transform' : 'opacity') : 'auto',
         ...style,
       };
 

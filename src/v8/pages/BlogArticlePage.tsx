@@ -11,8 +11,10 @@ import {
   ChevronRight, 
   Home, 
   MessageSquare,
-  UserCheck
+  UserCheck,
+  AlertTriangle
 } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboard';
 import { 
   getArticleBySlug, 
   getRelatedArticles, 
@@ -24,6 +26,7 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { SEOHead } from '../../components/SEOHead';
 import { NotFoundPage } from './NotFoundPage';
 import { FIRM_DATA } from '../../data/firmData';
+import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
 
 const LinkedInIcon: React.FC = () => (
   <svg className="w-4 h-4 text-[#0A66C2] fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -40,6 +43,7 @@ const TwitterIcon: React.FC = () => (
 export const BlogArticlePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [coverImageFailed, setCoverImageFailed] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -65,15 +69,19 @@ export const BlogArticlePage: React.FC = () => {
     return <NotFoundPage />;
   }
 
-  const handleCopyLink = () => {
-    if (typeof window !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(window.location.href)
-        .then(() => {
-          setCopied(true);
-          if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-          copyTimerRef.current = window.setTimeout(() => setCopied(false), 2500);
-        })
-        .catch(() => setCopied(false));
+  const handleCopyLink = async () => {
+    if (typeof window === 'undefined') return;
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+
+    const success = await copyToClipboard(window.location.href);
+    if (success) {
+      setCopied(true);
+      setCopyError(false);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2500);
+    } else {
+      setCopied(false);
+      setCopyError(true);
+      copyTimerRef.current = window.setTimeout(() => setCopyError(false), 3000);
     }
   };
 
@@ -176,7 +184,7 @@ export const BlogArticlePage: React.FC = () => {
             to="/blog"
             className="inline-flex items-center gap-2 text-xs font-semibold text-[#183529] hover:text-[#7E5E1E] transition-colors min-h-[44px] group"
           >
-            <ArrowLeft className="w-4 h-4 text-[#B49A64] group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="w-4 h-4 text-[#B49A64] motion-safe:group-hover:-translate-x-1 transition-transform motion-reduce:transition-none" />
             <span>Back to All Publications</span>
           </Link>
         </div>
@@ -184,84 +192,92 @@ export const BlogArticlePage: React.FC = () => {
         {/* =========================================================================
             STEP 3: CATEGORY AND PUBLICATION METADATA
             ========================================================================= */}
-        <div className="flex flex-wrap items-center gap-3 mb-4">
-          <div className="flex flex-wrap gap-2">
-            {post.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1 rounded-md bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-mono font-bold text-[#183529] uppercase tracking-wider shadow-2xs"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-          <div className="flex items-center gap-2 text-xs text-[#525954] font-editorial-meta ml-auto sm:ml-0">
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#B49A64]" />
-              <span>{new Date(post.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-            </span>
-            <span>·</span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#B49A64]" />
-              <span>{post.readingTime} min read</span>
-            </span>
-          </div>
-        </div>
+        <Reveal delay={40} duration={550}>
+          <div>
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <div className="flex flex-wrap gap-2">
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1 rounded-md bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-mono font-bold text-[#183529] uppercase tracking-wider shadow-2xs"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 text-xs text-[#525954] font-editorial-meta ml-auto sm:ml-0">
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#B49A64]" />
+                  <span>{new Date(post.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                </span>
+                <span>·</span>
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#B49A64]" />
+                  <span>{post.readingTime} min read</span>
+                </span>
+              </div>
+            </div>
 
-        {/* =========================================================================
-            STEP 4: LARGE READABLE ARTICLE TITLE (H1 in Walnut Brown #35271F)
-            ========================================================================= */}
-        <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-[#35271F] leading-[1.2] tracking-tight mb-5">
-          {post.title}
-        </h1>
+            {/* =========================================================================
+                STEP 4: LARGE READABLE ARTICLE TITLE (H1 in Walnut Brown #35271F)
+                ========================================================================= */}
+            <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-[#35271F] leading-[1.2] tracking-tight mb-5">
+              {post.title}
+            </h1>
+          </div>
+        </Reveal>
 
         {/* =========================================================================
             STEP 5: SHORT INTRODUCTORY PARAGRAPH & EXECUTIVE STATUTORY SUMMARY
             ========================================================================= */}
         {post.excerpt && (
-          <div className="my-6 p-5 sm:p-6 rounded-r-xl bg-[#F8EFDF] border border-[#D8D0BE] border-l-4 border-l-[#B49A64] shadow-2xs">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7E5E1E] block mb-2">
-              EXECUTIVE STATUTORY SUMMARY
-            </span>
-            <p className="font-editorial-body text-sm sm:text-base text-[#35271F] leading-relaxed italic font-serif">
-              {post.excerpt}
-            </p>
-          </div>
+          <Reveal delay={60} duration={550}>
+            <div className="my-6 p-5 sm:p-6 rounded-r-xl bg-[#F8EFDF] border border-[#D8D0BE] border-l-4 border-l-[#B49A64] shadow-2xs relative overflow-hidden surface-sheen">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7E5E1E] block mb-2">
+                EXECUTIVE STATUTORY SUMMARY
+              </span>
+              <p className="font-editorial-body text-sm sm:text-base text-[#35271F] leading-relaxed italic font-serif">
+                {post.excerpt}
+              </p>
+            </div>
+          </Reveal>
         )}
 
         {/* =========================================================================
             STEP 6: AUTHOR INFORMATION (Verified CA Kavitha Vijay Plaque)
             ========================================================================= */}
-        <div className="my-6 p-4 sm:p-5 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-[#071B14] border border-[#B49A64]/60 flex items-center justify-center font-serif text-lg font-bold text-[#B49A64] shrink-0 shadow-inner">
-              KV
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-serif text-base sm:text-lg font-bold text-[#35271F]">
-                  {post.author}
-                </span>
-                <span className="font-mono text-[10px] font-bold text-[#7E5E1E] bg-[#FAF7F0] px-2 py-0.5 rounded border border-[#D8D0BE]">
-                  Managing Partner
-                </span>
-                <span className="font-mono text-[10px] font-bold text-[#183529] bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300">
-                  CMA AIR 49 (ICMAI)
-                </span>
+        <Reveal delay={80} duration={550}>
+          <div className="my-6 p-4 sm:p-5 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden surface-sheen">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-xl bg-[#071B14] border border-[#B49A64]/60 flex items-center justify-center font-serif text-lg font-bold text-[#B49A64] shrink-0 shadow-inner">
+                KV
               </div>
-              <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
-                B.Com, CA, CMA • Ex-Deloitte &amp; Ford Motor Company • Tirupati Chambers
-              </p>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-serif text-base sm:text-lg font-bold text-[#35271F]">
+                    {post.author}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#7E5E1E] bg-[#FAF7F0] px-2 py-0.5 rounded border border-[#D8D0BE]">
+                    Managing Partner
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#183529] bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300">
+                    CMA AIR 49 (ICMAI)
+                  </span>
+                </div>
+                <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
+                  B.Com, CA, CMA • Ex-Deloitte &amp; Ford Motor Company • Tirupati Chambers
+                </p>
+              </div>
             </div>
+            <Link
+              to="/about"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] text-[#183529] text-xs font-semibold hover:bg-[#F1EBDD] transition-colors shrink-0 self-start sm:self-auto min-h-[44px] btn-tactile motion-reduce:transition-none"
+            >
+              <UserCheck className="w-3.5 h-3.5 text-[#B49A64]" />
+              <span>Profile</span>
+            </Link>
           </div>
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] text-[#183529] text-xs font-semibold hover:bg-[#F1EBDD] transition-colors shrink-0 self-start sm:self-auto min-h-[44px]"
-          >
-            <UserCheck className="w-3.5 h-3.5 text-[#B49A64]" />
-            <span>Profile</span>
-          </Link>
-        </div>
+        </Reveal>
 
         {/* =========================================================================
             STEP 7: SHARING CONTROLS (Multi-platform Social Share Suite)
@@ -274,13 +290,25 @@ export const BlogArticlePage: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#35271F] text-xs font-medium transition-colors min-h-[44px] shadow-2xs"
+              aria-live="polite"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium min-h-[44px] shadow-2xs btn-tactile transition-all duration-200 motion-reduce:transition-none ${
+                copied
+                  ? 'border-[#183529] bg-[#183529]/10 text-[#183529] motion-safe:scale-[1.02] motion-reduce:scale-100'
+                  : copyError
+                  ? 'border-amber-600/60 bg-amber-50 text-amber-800'
+                  : 'border-[#D8D0BE] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#35271F]'
+              }`}
               title="Copy Article Link"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#183529]" />
+                  <Check className="w-3.5 h-3.5 text-[#183529] v8-panel-reveal" />
                   <span className="text-[#183529] font-semibold">Link Copied</span>
+                </>
+              ) : copyError ? (
+                <>
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
+                  <span className="text-amber-800 font-semibold">Copy Blocked</span>
                 </>
               ) : (
                 <>
@@ -293,7 +321,7 @@ export const BlogArticlePage: React.FC = () => {
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#183529] hover:bg-[#071B14] text-white text-xs font-semibold transition-colors min-h-[44px] shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#183529] hover:bg-[#071B14] text-white text-xs font-semibold transition-colors min-h-[44px] shadow-2xs btn-tactile motion-reduce:transition-none"
               title="Share via WhatsApp"
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#B49A64]" />
@@ -303,7 +331,7 @@ export const BlogArticlePage: React.FC = () => {
             <button
               type="button"
               onClick={handleLinkedInShare}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#35271F] text-xs font-medium transition-colors min-h-[44px] shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#35271F] text-xs font-medium transition-colors min-h-[44px] shadow-2xs btn-tactile motion-reduce:transition-none"
               title="Share to LinkedIn"
               aria-label="Share to LinkedIn"
             >
@@ -313,7 +341,7 @@ export const BlogArticlePage: React.FC = () => {
             <button
               type="button"
               onClick={handleTwitterShare}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#35271F] text-xs font-medium transition-colors min-h-[44px] shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D8D0BE] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#35271F] text-xs font-medium transition-colors min-h-[44px] shadow-2xs btn-tactile motion-reduce:transition-none"
               title="Share on Twitter / X"
               aria-label="Share on Twitter / X"
             >
@@ -348,119 +376,127 @@ export const BlogArticlePage: React.FC = () => {
         </article>
 
         {/* ICAI Professional Standards Notice & Statutory Disclaimer */}
-        <div className="mt-10 p-6 sm:p-8 rounded-2xl bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 shadow-card flex items-start gap-4">
-          <ShieldCheck className="w-6 h-6 text-[#B49A64] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#D8D0BE] leading-relaxed space-y-1">
-            <strong className="text-white block font-serif text-sm font-semibold tracking-wide">
-              ICAI Professional Standards &amp; Statutory Disclaimer
-            </strong>
-            <p className="font-editorial-body text-xs text-[#D8D0BE]">
-              This technical commentary is published by Kavitha &amp; Associates strictly under the informational 'pull' model for general educational reference. In accordance with guidelines issued by the Institute of Chartered Accountants of India (ICAI) and the Chartered Accountants Act, 1949, this content does not constitute formal tax advice, statutory audit opinion, legal counsel, or solicitation of professional engagement.
-            </p>
+        <Reveal delay={60} duration={550}>
+          <div className="mt-10 p-6 sm:p-8 rounded-2xl bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 shadow-card flex items-start gap-4 relative overflow-hidden surface-sheen group">
+            <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/40 to-transparent group-hover:via-[#B49A64] transition-all duration-500 motion-reduce:transition-none" aria-hidden="true" />
+            <ShieldCheck className="w-6 h-6 text-[#B49A64] shrink-0 mt-0.5" />
+            <div className="text-xs text-[#D8D0BE] leading-relaxed space-y-1">
+              <strong className="text-white block font-serif text-sm font-semibold tracking-wide">
+                ICAI Professional Standards &amp; Statutory Disclaimer
+              </strong>
+              <p className="font-editorial-body text-xs text-[#D8D0BE]">
+                This technical commentary is published by Kavitha &amp; Associates strictly under the informational 'pull' model for general educational reference. In accordance with guidelines issued by the Institute of Chartered Accountants of India (ICAI) and the Chartered Accountants Act, 1949, this content does not constitute formal tax advice, statutory audit opinion, legal counsel, or solicitation of professional engagement.
+              </p>
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Technical Advisory & Consultation Intake CTA Banner */}
-        <div className="mt-12 p-8 sm:p-10 rounded-2xl bg-[#F8EFDF] border border-[#D8D0BE] text-center space-y-4 shadow-sm">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7E5E1E] block">
-            PROFESSIONAL ADVISORY &amp; STATUTORY REVIEW
-          </span>
-          <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#35271F]">
-            Require Technical Advisory on this Matter?
-          </h2>
-          <p className="font-editorial-body text-xs sm:text-sm text-[#525954] max-w-lg mx-auto leading-relaxed">
-            Schedule a confidential chambers consultation with CA Kavitha Vijay to evaluate your organization's statutory audit schedules, tax filing positions, or internal controls framework.
-          </p>
-          <div className="pt-2 flex justify-center items-center gap-3 flex-wrap">
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183529] text-white hover:bg-[#071B14] font-semibold text-xs tracking-wide transition-all shadow-md min-h-[44px]"
-            >
-              <span>Consult Practice Chambers</span>
-              <ArrowRight className="w-4 h-4 text-[#B49A64]" />
-            </Link>
-            <a
-              href={FIRM_DATA.contact.whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#D8D0BE] bg-[#FAF7F0] text-[#35271F] hover:bg-[#F1EBDD] font-semibold text-xs tracking-wide transition-all min-h-[44px]"
-            >
-              <span>Chat via WhatsApp</span>
-            </a>
+        <Reveal delay={80} duration={550}>
+          <div className="mt-12 p-8 sm:p-10 rounded-2xl bg-[#F8EFDF] border border-[#D8D0BE] text-center space-y-4 shadow-sm relative overflow-hidden surface-sheen">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7E5E1E] block">
+              PROFESSIONAL ADVISORY &amp; STATUTORY REVIEW
+            </span>
+            <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#35271F]">
+              Require Technical Advisory on this Matter?
+            </h2>
+            <p className="font-editorial-body text-xs sm:text-sm text-[#525954] max-w-lg mx-auto leading-relaxed">
+              Schedule a confidential chambers consultation with CA Kavitha Vijay to evaluate your organization's statutory audit schedules, tax filing positions, or internal controls framework.
+            </p>
+            <div className="pt-2 flex justify-center items-center gap-3 flex-wrap">
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#183529] text-white hover:bg-[#071B14] font-semibold text-xs tracking-wide transition-all shadow-md min-h-[44px] btn-tactile motion-reduce:transition-none"
+              >
+                <span>Consult Practice Chambers</span>
+                <ArrowRight className="w-4 h-4 text-[#B49A64]" />
+              </Link>
+              <a
+                href={FIRM_DATA.contact.whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#D8D0BE] bg-[#FAF7F0] text-[#35271F] hover:bg-[#F1EBDD] font-semibold text-xs tracking-wide transition-all min-h-[44px] btn-tactile motion-reduce:transition-none"
+              >
+                <span>Chat via WhatsApp</span>
+              </a>
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* CURATED RELATED REGULATORY PUBLICATIONS */}
         {relatedPosts.length > 0 && (
           <div className="mt-16 pt-12 border-t border-[#D8D0BE]">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7E5E1E] block">
-                  PRACTICE ARCHIVE
-                </span>
-                <h2 className="font-editorial-h2 text-2xl font-serif font-bold text-[#35271F]">
-                  Related Regulatory Publications
-                </h2>
-              </div>
-              <Link
-                to="/blog"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#183529] hover:text-[#071B14] underline min-h-[44px]"
-              >
-                <span>View All Articles</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {relatedPosts.map((rel) => (
-                <article
-                  key={rel.slug}
-                  className="rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-xs hover:border-[#B49A64]/60 hover:shadow-md flex flex-col justify-between overflow-hidden group relative transition-all duration-300 hover:-translate-y-1"
+            <Reveal delay={40} duration={550}>
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#7E5E1E] block">
+                    PRACTICE ARCHIVE
+                  </span>
+                  <h2 className="font-editorial-h2 text-2xl font-serif font-bold text-[#35271F]">
+                    Related Regulatory Publications
+                  </h2>
+                </div>
+                <Link
+                  to="/blog"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#183529] hover:text-[#071B14] underline min-h-[44px]"
                 >
-                  {/* Stretched Link (100% Clickable Overlay) */}
-                  <Link
-                    to={`/blog/${rel.slug}`}
-                    className="absolute inset-0 z-10"
-                    aria-label={`Read article: ${rel.title}`}
-                  />
+                  <span>View All Articles</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </Reveal>
 
-                  {/* Featured Cover Image */}
-                  <div className="block relative aspect-[16/10] w-full overflow-hidden bg-[#071B14] border-b border-[#D8D0BE]">
-                    <img
-                      src={rel.coverImage || '/uploads/blog/statutory-audit-guidelines-2026.webp'}
-                      alt={rel.coverImageAlt || rel.title}
-                      loading="eager"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            <StaggerContainer staggerMs={80} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedPosts.map((rel, idx) => (
+                <StaggerItem key={rel.slug} index={idx} distance={16} durationMs={500}>
+                  <article
+                    className="h-full rounded-2xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-xs flex flex-col justify-between overflow-hidden group relative surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  >
+                    {/* Stretched Link (100% Clickable Overlay) */}
+                    <Link
+                      to={`/blog/${rel.slug}`}
+                      className="absolute inset-0 z-10"
+                      aria-label={`Read article: ${rel.title}`}
                     />
-                    <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#B49A64] bg-[#183529]/90 backdrop-blur-sm px-2.5 py-0.5 rounded border border-[#B49A64]/30 shadow-sm">
-                        {rel.tags[0] || 'Regulatory'}
-                      </span>
-                    </div>
-                  </div>
 
-                  {/* Content */}
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                    <div>
-                      <h3 className="font-editorial-h3 text-sm sm:text-base font-serif font-bold text-[#35271F] group-hover:text-[#183529] group-hover:underline transition-colors leading-snug line-clamp-2">
-                        {rel.title}
-                      </h3>
-                      <p className="mt-2 font-editorial-body text-xs text-[#525954] group-hover:text-[#35271F] line-clamp-2 leading-relaxed">
-                        {rel.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#D8D0BE]/60 flex items-center justify-between text-[11px] font-editorial-meta text-[#525954]">
-                      <span>{rel.readingTime} min read</span>
-                      <div className="text-[#183529] font-semibold group-hover:text-[#071B14] transition-colors inline-flex items-center gap-1 min-h-[44px]">
-                        <span>Read Analysis</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] group-hover:translate-x-0.5 transition-transform" />
+                    {/* Featured Cover Image */}
+                    <div className="block relative aspect-[16/10] w-full overflow-hidden bg-[#071B14] border-b border-[#D8D0BE]">
+                      <img
+                        src={rel.coverImage || '/uploads/blog/statutory-audit-guidelines-2026.webp'}
+                        alt={rel.coverImageAlt || rel.title}
+                        loading="eager"
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                      <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#B49A64] bg-[#183529]/90 backdrop-blur-sm px-2.5 py-0.5 rounded border border-[#B49A64]/30 shadow-sm">
+                          {rel.tags[0] || 'Regulatory'}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                </article>
+
+                    {/* Content */}
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                      <div>
+                        <h3 className="font-editorial-h3 text-sm sm:text-base font-serif font-bold text-[#35271F] group-hover:text-[#183529] group-hover:underline transition-colors leading-snug line-clamp-2">
+                          {rel.title}
+                        </h3>
+                        <p className="mt-2 font-editorial-body text-xs text-[#525954] group-hover:text-[#35271F] line-clamp-2 leading-relaxed">
+                          {rel.excerpt}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#D8D0BE]/60 flex items-center justify-between text-[11px] font-editorial-meta text-[#525954]">
+                        <span>{rel.readingTime} min read</span>
+                        <div className="text-[#183529] font-semibold group-hover:text-[#071B14] transition-colors inline-flex items-center gap-1 min-h-[44px]">
+                          <span>Read Analysis</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] motion-safe:group-hover:translate-x-0.5 transition-transform motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         )}
 

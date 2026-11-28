@@ -178,8 +178,9 @@ export const StatutoryComplianceCalendar: React.FC = () => {
             <button
               key={cat}
               type="button"
+              aria-pressed={selectedCategory === cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-all min-h-[36px] ${
+              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-all min-h-[36px] btn-tactile ${
                 selectedCategory === cat
                   ? 'bg-[#183529] text-[#F1EBDD] shadow-xs'
                   : 'text-[#525954] hover:text-[#183529] hover:bg-[#FAF7F0]'
@@ -192,11 +193,14 @@ export const StatutoryComplianceCalendar: React.FC = () => {
       </div>
 
       {/* Deadlines Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <div
+        key={selectedCategory}
+        className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 v8-panel-reveal"
+      >
         {filteredDeadlines.map((item) => (
           <div
             key={item.id}
-            className="p-4 sm:p-5 rounded-xl bg-white border border-[#D8D0BE] hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.15)] transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+            className="p-4 sm:p-5 rounded-xl bg-white border border-[#D8D0BE] card-service-ledger surface-sheen flex flex-col justify-between group relative overflow-hidden"
           >
             {/* Urgency indicator strip */}
             <div
@@ -210,7 +214,7 @@ export const StatutoryComplianceCalendar: React.FC = () => {
               {/* Top Line: Date Badge & Category */}
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="font-serif text-lg font-bold text-[#183529] bg-[#F1EBDD] px-2.5 py-0.5 rounded-md border border-[#D8D0BE] leading-tight">
+                  <span className="font-serif text-lg font-bold text-[#183529] bg-[#F1EBDD] px-2.5 py-0.5 rounded-md border border-[#D8D0BE] leading-tight tabular-nums">
                     {item.day}th
                   </span>
                   <span className="text-[11px] font-mono font-semibold text-[#7E5E1E] uppercase">
@@ -247,7 +251,7 @@ export const StatutoryComplianceCalendar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => generateICS(item)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525954] hover:text-[#183529] transition-colors min-h-[36px] py-1 px-2.5 rounded-md hover:bg-[#F1EBDD]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525954] hover:text-[#183529] transition-colors min-h-[36px] py-1 px-2.5 rounded-md hover:bg-[#F1EBDD] btn-tactile"
                 title="Download .ics event to sync with calendar"
               >
                 <Download className="w-3.5 h-3.5 text-[#B49A64]" />
@@ -258,7 +262,7 @@ export const StatutoryComplianceCalendar: React.FC = () => {
                 href={getWhatsAppLink(item)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#183529] hover:text-[#7E5E1E] bg-[#F1EBDD]/80 hover:bg-[#F1EBDD] border border-[#D8D0BE] px-3 py-1.5 rounded-lg transition-all min-h-[36px]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#183529] hover:text-[#7E5E1E] bg-[#F1EBDD]/80 hover:bg-[#F1EBDD] border border-[#D8D0BE] px-3 py-1.5 rounded-lg transition-all min-h-[36px] btn-tactile"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-[#183529]" />
                 <span>Consult Chambers Desk</span>

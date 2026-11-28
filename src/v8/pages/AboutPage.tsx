@@ -15,7 +15,7 @@ import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { useFirmProfile } from '../adapters/backendAdapter';
 import { DotGrid, ArchitecturalLines, DecorativeLayer } from '../components/decorative';
-import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
+import { Reveal, StaggerContainer, StaggerItem, AnimatedDivider, CountUp } from '../components/animation';
 
 export const AboutPage: React.FC = () => {
   const firmProfile = useFirmProfile();
@@ -151,7 +151,7 @@ export const AboutPage: React.FC = () => {
                   </p>
 
                   <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
+                    <div className="p-4 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-xs relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <div className="flex items-center gap-2 text-[#183529] font-serif font-bold text-sm mb-1">
                         <CheckCircle2 className="w-4 h-4 text-[#7E5E1E]" />
                         <span>Pure Advisory Independence</span>
@@ -161,7 +161,7 @@ export const AboutPage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
+                    <div className="p-4 rounded-xl bg-[#FAF7F0] border border-[#D8D0BE] shadow-xs relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <div className="flex items-center gap-2 text-[#183529] font-serif font-bold text-sm mb-1">
                         <CheckCircle2 className="w-4 h-4 text-[#7E5E1E]" />
                         <span>Cross-Border Audit Pedigree</span>
@@ -178,7 +178,7 @@ export const AboutPage: React.FC = () => {
             {/* Right 5 cols: Architectural Plaque */}
             <div className="lg:col-span-5">
               <Reveal direction="right" delay={120} duration={650}>
-                <ArchitecturalFrame variant="ivory" className="shadow-editorial transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64]">
+                <ArchitecturalFrame variant="ivory" className="relative overflow-hidden surface-sheen shadow-editorial transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-[#B49A64] motion-reduce:transition-none">
                   <div className="space-y-6">
                     <div className="border-b border-[#D8D0BE] pb-4">
                       <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -200,7 +200,7 @@ export const AboutPage: React.FC = () => {
                           <strong className="block font-serif text-sm text-[#071B14]">Partner Career Experience</strong>
                           <span className="text-xs text-[#525954]">Big 4 &amp; Corporate Controllership</span>
                         </div>
-                        <span className="font-serif text-base font-bold text-[#183529]">10+ Years</span>
+                        <CountUp value={10} suffix="+ Years" durationMs={950} className="text-base font-bold text-[#183529]" />
                       </div>
 
                       <div className="flex items-start justify-between border-b border-[#D8D0BE]/60 pb-3">
@@ -216,7 +216,7 @@ export const AboutPage: React.FC = () => {
                           <strong className="block font-serif text-sm text-[#071B14]">ICMAI Standing</strong>
                           <span className="text-xs text-[#525954]">The Institute of Cost Accountants of India</span>
                         </div>
-                        <span className="font-serif text-base font-bold text-[#7E5E1E]">AIR 49</span>
+                        <CountUp value={49} prefix="AIR " durationMs={950} className="text-base font-bold text-[#7E5E1E]" />
                       </div>
 
                       <div className="flex items-start justify-between">
@@ -252,6 +252,7 @@ export const AboutPage: React.FC = () => {
               <p className="font-editorial-body text-xs sm:text-sm text-[#525954] mt-3">
                 Every mandate undertaken by our firm is governed by four professional standards designed to protect clients through statutory precision and ethical rigor.
               </p>
+              <AnimatedDivider variant="bronze" hasEndpointDots length="120px" className="mx-auto mt-4" />
             </div>
           </Reveal>
 
@@ -259,7 +260,9 @@ export const AboutPage: React.FC = () => {
             
             {/* Pillar 1 */}
             <StaggerItem index={0} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
+              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
                     <ShieldCheck className="w-5 h-5 text-[#B49A64]" />
@@ -279,7 +282,9 @@ export const AboutPage: React.FC = () => {
 
             {/* Pillar 2 */}
             <StaggerItem index={1} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
+              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
                     <Compass className="w-5 h-5 text-[#B49A64]" />
@@ -299,7 +304,9 @@ export const AboutPage: React.FC = () => {
 
             {/* Pillar 3 */}
             <StaggerItem index={2} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
+              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
                     <TrendingUp className="w-5 h-5 text-[#B49A64]" />
@@ -319,7 +326,9 @@ export const AboutPage: React.FC = () => {
 
             {/* Pillar 4 */}
             <StaggerItem index={3} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
+              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                 <div className="space-y-3">
                   <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
                     <Lock className="w-5 h-5 text-[#B49A64]" />
@@ -390,7 +399,9 @@ export const AboutPage: React.FC = () => {
             
             {/* ICAI Discipline Card */}
             <StaggerItem index={0} distance={20} durationMs={600}>
-              <div className="h-full p-6 sm:p-8 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] space-y-5 shadow-xs card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
+              <div className="h-full p-6 sm:p-8 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] space-y-5 shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                 <div className="flex items-center justify-between border-b border-[#D8D0BE] pb-4">
                   <div>
                     <span className="font-mono text-xs font-bold text-[#183529] uppercase tracking-wider block">
@@ -428,7 +439,9 @@ export const AboutPage: React.FC = () => {
 
             {/* ICMAI Discipline Card */}
             <StaggerItem index={1} distance={20} durationMs={600}>
-              <div className="h-full p-6 sm:p-8 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] space-y-5 shadow-xs card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover">
+              <div className="h-full p-6 sm:p-8 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] space-y-5 shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
                 <div className="flex items-center justify-between border-b border-[#D8D0BE] pb-4">
                   <div>
                     <span className="font-mono text-xs font-bold text-[#7E5E1E] uppercase tracking-wider block">
@@ -533,7 +546,8 @@ export const AboutPage: React.FC = () => {
 
             <div className="lg:col-span-4">
               <Reveal direction="right" delay={120} duration={650}>
-                <div className="p-6 rounded-2xl bg-[#0B241C] border border-[#B49A64]/30 space-y-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]">
+                <div className="p-6 rounded-2xl bg-[#0B241C] border border-[#B49A64]/30 space-y-3 relative overflow-hidden surface-sheen group transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:border-[#B49A64] motion-reduce:transition-none">
+                  <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/40 to-transparent group-hover:via-[#B49A64] transition-all duration-500 motion-reduce:transition-none" aria-hidden="true" />
                   <span className="text-[10px] uppercase font-bold text-[#B49A64] tracking-wider block font-mono">
                     PHYSICAL CHAMBERS
                   </span>

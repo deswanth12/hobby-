@@ -332,17 +332,6 @@
   /* =========================================================================
      Tactile Buttons & Interactive Physics
      ========================================================================= */
-  .btn-tactile {
-    transition: transform 140ms cubic-bezier(0.2, 0, 0, 1),
-                box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-                background-color 180ms ease-out,
-                border-color 180ms ease-out;
-    will-change: transform;
-  }
-  .btn-tactile:active {
-    transform: scale(0.98);
-  }
-
   .btn-pill-action {
     display: inline-flex;
     align-items: center;
@@ -367,53 +356,6 @@
   }
   .btn-pill-action:hover .icon-badge {
     transform: translateX(3px) translateY(-1px);
-  }
-
-  /* Dual-Arrow Button Micro-Physics */
-  .dual-arrow-badge {
-    position: relative;
-    overflow: hidden;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 9999px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-white-faint);
-    color: var(--color-gold);
-    transition: background-color 220ms ease, color 220ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-    flex-shrink: 0;
-  }
-  .dual-arrow-badge .arrow-primary {
-    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
-    transform: translate(0, 0);
-    opacity: 1;
-  }
-  .dual-arrow-badge .arrow-secondary {
-    position: absolute;
-    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
-    transform: translate(-120%, 120%);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .group:hover .dual-arrow-badge,
-  .btn-pill-action:hover .dual-arrow-badge,
-  .btn-pill-primary:hover .dual-arrow-badge {
-    background: var(--color-gold);
-    color: var(--color-deep);
-    transform: translateX(2px) translateY(-1px);
-  }
-  .group:hover .dual-arrow-badge .arrow-primary,
-  .btn-pill-action:hover .dual-arrow-badge .arrow-primary,
-  .btn-pill-primary:hover .dual-arrow-badge .arrow-primary {
-    transform: translate(120%, -120%);
-    opacity: 0;
-  }
-  .group:hover .dual-arrow-badge .arrow-secondary,
-  .btn-pill-action:hover .dual-arrow-badge .arrow-secondary,
-  .btn-pill-primary:hover .dual-arrow-badge .arrow-secondary {
-    transform: translate(0, 0);
-    opacity: 1;
   }
 
   /* Luxury Primary Pill CTA */
@@ -1026,19 +968,6 @@
   }
 }
 
-/* Subtle Ambient Floating Animation */
-@keyframes floatSubtle {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-.animate-float-subtle {
-  animation: floatSubtle 4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
 /* Waterfall Fade-Up Animation */
 @keyframes fadeUp {
   0% {
@@ -1364,6 +1293,10 @@
 .is-offscreen .motion-dot-wave-4,
 .is-offscreen .animate-ambient-drift,
 .is-offscreen .animate-ambient-pulse,
+.is-offscreen .animate-pulse-slow,
+.is-offscreen .animate-float-subtle,
+.is-offscreen .animate-orbital-slow,
+.is-offscreen .animate-orbital-reverse,
 .is-offscreen .motion-path-reveal-loop,
 .is-offscreen .motion-pulse-ring,
 .is-offscreen .motion-float-subtle,
@@ -2266,7 +2199,9 @@ html {
 
 .group:hover .dual-arrow-badge,
 button:hover .dual-arrow-badge,
-a:hover .dual-arrow-badge {
+a:hover .dual-arrow-badge,
+.btn-pill-action:hover .dual-arrow-badge,
+.btn-pill-primary:hover .dual-arrow-badge {
   background: #B49A64;
   color: #071B14;
   transform: translateX(2px) translateY(-1px);
@@ -2274,16 +2209,31 @@ a:hover .dual-arrow-badge {
 
 .group:hover .dual-arrow-badge .arrow-primary,
 button:hover .dual-arrow-badge .arrow-primary,
-a:hover .dual-arrow-badge .arrow-primary {
+a:hover .dual-arrow-badge .arrow-primary,
+.btn-pill-action:hover .dual-arrow-badge .arrow-primary,
+.btn-pill-primary:hover .dual-arrow-badge .arrow-primary {
   transform: translate(120%, -120%);
   opacity: 0;
 }
 
 .group:hover .dual-arrow-badge .arrow-secondary,
 button:hover .dual-arrow-badge .arrow-secondary,
-a:hover .dual-arrow-badge .arrow-secondary {
+a:hover .dual-arrow-badge .arrow-secondary,
+.btn-pill-action:hover .dual-arrow-badge .arrow-secondary,
+.btn-pill-primary:hover .dual-arrow-badge .arrow-secondary {
   transform: translate(0, 0);
   opacity: 1;
+}
+
+.btn-gold-contrast .dual-arrow-badge {
+  background: rgba(7, 27, 20, 0.92);
+  color: #D4AF37;
+}
+
+.btn-gold-contrast:hover .dual-arrow-badge {
+  background: #071B14;
+  color: #F4E2BB;
+  transform: translateX(2px) translateY(-1px);
 }
 
 /* Tactile Button Press Physics */
@@ -2484,11 +2434,11 @@ a:hover .dual-arrow-badge .arrow-secondary {
 }
 
 .v8-reveal {
-  contain: layout style;
+  contain: style;
 }
 
 .v8-stagger-container {
-  contain: layout style;
+  contain: style;
 }
 
 .v8-count-up {
@@ -2559,6 +2509,147 @@ a:hover .dual-arrow-badge .arrow-secondary {
   animation: v8HeroCascade 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* =========================================================================
+   V8.5 NEXT-LEVEL INTERACTIVE LUXURY MOTION UTILITIES
+   ========================================================================= */
+
+/* Brushed Champagne Diagonal Sheen Sweep on Luxury Card Hover */
+.surface-sheen {
+  position: relative;
+}
+.surface-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(244, 226, 187, 0.04) 40%,
+    rgba(212, 175, 55, 0.11) 50%,
+    rgba(244, 226, 187, 0.04) 60%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+.surface-sheen:hover::before,
+.group:hover > .surface-sheen::before {
+  transform: translate3d(260%, 0, 0) skewX(-18deg);
+}
+
+/* Desktop Navigation Animated Antique Bronze Underline */
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 0.2rem;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #B49A64, #D4AF37, #B49A64, transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.nav-link-underline:hover::after,
+.nav-link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Route Suspense Minimal Botanical Shimmer */
+@keyframes routeShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.route-loading-bar {
+  animation: routeShimmer 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Modal & Overlay Panel Composited Entrances (V8.5) */
+@keyframes v8ModalReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale3d(0.985, 0.985, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+.v8-modal-reveal {
+  animation: v8ModalReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes v8PanelReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.v8-panel-reveal {
+  animation: v8PanelReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Botanical Ledger Card Polish (::after hairline composes cleanly with .surface-sheen::before) */
+.card-service-ledger {
+  position: relative;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms ease;
+}
+.card-service-ledger::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #B49A64, #D4AF37, #B49A64, transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 3;
+}
+.card-service-ledger:hover,
+.card-service-ledger:focus-within {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(180, 154, 100, 0.65);
+}
+.card-service-ledger:hover::after,
+.card-service-ledger:focus-within::after {
+  transform: scaleX(1);
+}
+
+/* Recalculated INR Metric / Verdict Confirmation Flash */
+@keyframes v8StatValueFlash {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(0, 2px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.stat-value-flash {
+  font-variant-numeric: tabular-nums lining-nums;
+  animation: v8StatValueFlash 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* V8.2 Master Reduced-Motion Overrides */
 @media (prefers-reduced-motion: reduce) {
   .v8-reveal,
@@ -2573,21 +2664,73 @@ a:hover .dual-arrow-badge .arrow-secondary {
   .v8-page-transition,
   .v8-parallax-layer,
   .v8-animated-divider,
-  .accordion-curtain,
+  .v8-animated-divider > div,
   .v8-form-error,
   .v8-form-success,
-  .v8-hero-cascade {
+  .v8-hero-cascade,
+  .v8-modal-reveal,
+  .v8-panel-reveal,
+  .stat-value-flash,
+  .route-loading-bar {
     animation: none !important;
     transition: none !important;
     transform: none !important;
     opacity: 1 !important;
   }
 
-  .accordion-curtain {
-    grid-template-rows: 1fr !important;
+  .accordion-curtain,
+  .nav-link-underline::after,
+  .btn-tactile {
+    transition: none !important;
   }
 
-  .btn-shimmer::after {
+  .btn-tactile:active {
+    transform: none !important;
+  }
+
+  .card-service-ledger {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .card-service-ledger::after {
+    transition: none !important;
+  }
+
+  .dual-arrow-badge,
+  .dual-arrow-badge .arrow-primary,
+  .dual-arrow-badge .arrow-secondary {
+    transition: none !important;
+  }
+
+  .group:hover .dual-arrow-badge,
+  button:hover .dual-arrow-badge,
+  a:hover .dual-arrow-badge,
+  .btn-pill-action:hover .dual-arrow-badge,
+  .btn-pill-primary:hover .dual-arrow-badge,
+  .btn-gold-contrast:hover .dual-arrow-badge {
+    transform: none !important;
+  }
+
+  .group:hover .dual-arrow-badge .arrow-primary,
+  button:hover .dual-arrow-badge .arrow-primary,
+  a:hover .dual-arrow-badge .arrow-primary,
+  .btn-pill-action:hover .dual-arrow-badge .arrow-primary,
+  .btn-pill-primary:hover .dual-arrow-badge .arrow-primary {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .group:hover .dual-arrow-badge .arrow-secondary,
+  button:hover .dual-arrow-badge .arrow-secondary,
+  a:hover .dual-arrow-badge .arrow-secondary,
+  .btn-pill-action:hover .dual-arrow-badge .arrow-secondary,
+  .btn-pill-primary:hover .dual-arrow-badge .arrow-secondary {
+    opacity: 0 !important;
+  }
+
+  .btn-shimmer::after,
+  .surface-sheen::before {
     display: none !important;
   }
 }
@@ -2595,7 +2738,7 @@ a:hover .dual-arrow-badge .arrow-secondary {
 /* =========================================================================
    V8.3 MOBILE TACTILE HAPTIC TOUCH FEEDBACK (ITEM 5)
    ========================================================================= */
-@media (hover: none) and (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   button:active,
   a[role="button"]:active,
   .card-parchment-bevel:active,

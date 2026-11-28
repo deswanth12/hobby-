@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       return (
         <div className="min-h-[500px] flex items-center justify-center p-6 bg-[#F1EBDD] text-[#35271F]">
-          <div className="max-w-xl w-full p-8 sm:p-10 rounded-3xl bg-[#071B14] border-2 border-[#B49A64]/40 shadow-2xl text-center space-y-6 text-[#F1EBDD]">
+          <div className="relative max-w-xl w-full p-8 sm:p-10 rounded-3xl bg-[#071B14] border-2 border-[#B49A64]/40 shadow-2xl text-center space-y-6 text-[#F1EBDD]">
             {/* Architectural corner accents */}
             <div className="corner-bracket corner-bracket-tl" aria-hidden="true" />
             <div className="corner-bracket corner-bracket-tr" aria-hidden="true" />
@@ -72,7 +72,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#B49A64] hover:bg-[#9E844E] text-[#071B14] font-semibold text-xs uppercase tracking-wider transition-all min-h-[44px]"
+                className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#B49A64] hover:bg-[#9E844E] text-[#071B14] font-semibold text-xs uppercase tracking-wider transition-colors min-h-[44px]"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload Page</span>
@@ -80,7 +80,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <button
                 type="button"
                 onClick={this.handleReturnHome}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-[#B49A64]/40 text-xs font-semibold tracking-wider transition-all min-h-[44px]"
+                className="btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-[#B49A64]/40 text-xs font-semibold tracking-wider transition-colors min-h-[44px]"
               >
                 <Home className="w-3.5 h-3.5 text-[#B49A64]" />
                 <span>Return to Practice Home</span>

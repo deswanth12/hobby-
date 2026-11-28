@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { SEOHead } from '../../components/SEOHead';
 import { Badge } from '../components/common/Badge';
+import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
 import {
   TaxRegimeComparator,
   StatutoryAuditScreener,
@@ -239,7 +240,7 @@ export const KnowledgeBankPage: React.FC = () => {
             </span>
           </nav>
 
-          <div className="max-w-3xl space-y-3">
+          <div className="max-w-3xl space-y-3 v8-hero-cascade">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-bold text-[#B49A64] bg-[#0B241C] px-3 py-1 rounded-full border border-[#B49A64]/30 uppercase tracking-widest">
                 Authoritative Statutory Repository
@@ -260,19 +261,24 @@ export const KnowledgeBankPage: React.FC = () => {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="pt-4 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <div
+            role="group"
+            aria-label="Knowledge Bank sections"
+            className="pt-4 flex flex-wrap items-center gap-2.5 sm:gap-2 pb-2"
+          >
             {[
-              { key: 'tools', label: 'Interactive Calculators', icon: <Calculator className="w-4 h-4" /> },
-              { key: 'calendar', label: 'Statutory Compliance Calendar', icon: <Calendar className="w-4 h-4" /> },
-              { key: 'shorts', label: '1-Minute Chambers Shorts', icon: <Zap className="w-4 h-4" /> },
-              { key: 'portals', label: 'Statutory Portals Directory', icon: <Globe className="w-4 h-4" /> },
-              { key: 'monographs', label: 'Technical Monographs', icon: <FileText className="w-4 h-4" /> },
+              { key: 'tools', label: 'Interactive Calculators', icon: <Calculator className="w-4 h-4 shrink-0" /> },
+              { key: 'calendar', label: 'Statutory Compliance Calendar', icon: <Calendar className="w-4 h-4 shrink-0" /> },
+              { key: 'shorts', label: '1-Minute Chambers Shorts', icon: <Zap className="w-4 h-4 shrink-0" /> },
+              { key: 'portals', label: 'Statutory Portals Directory', icon: <Globe className="w-4 h-4 shrink-0" /> },
+              { key: 'monographs', label: 'Technical Monographs', icon: <FileText className="w-4 h-4 shrink-0" /> },
             ].map((tab) => (
               <button
                 key={tab.key}
                 type="button"
+                aria-pressed={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key as TabKey)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all min-h-[44px] shrink-0 ${
+                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all motion-reduce:transition-none min-h-[44px] max-w-full text-left btn-tactile relative ${
                   activeTab === tab.key
                     ? 'bg-[#B49A64] text-[#071B14] shadow-md border border-[#C5A059]'
                     : 'bg-[#0B241C] text-[#D8D0BE] hover:text-[#F1EBDD] hover:bg-[#183529] border border-[#B49A64]/20'
@@ -280,6 +286,9 @@ export const KnowledgeBankPage: React.FC = () => {
               >
                 {tab.icon}
                 <span>{tab.label}</span>
+                {activeTab === tab.key && (
+                  <span className="absolute inset-x-3 bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#071B14]/70 to-transparent pointer-events-none" aria-hidden="true" />
+                )}
               </button>
             ))}
           </div>
@@ -290,8 +299,9 @@ export const KnowledgeBankPage: React.FC = () => {
       <section className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* TAB 1: INTERACTIVE CALCULATORS & SCREENERS */}
         {activeTab === 'tools' && (
-          <div className="space-y-8">
-            <div className="bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div key="tab-tools" className="space-y-8 animate-fadeIn">
+            <div className="bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs relative overflow-hidden">
+              <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/45 to-transparent pointer-events-none" aria-hidden="true" />
               <div>
                 <span className="font-mono text-xs font-bold text-[#7E5E1E] uppercase tracking-wider block">
                   Interactive Computational Workbench
@@ -317,10 +327,11 @@ export const KnowledgeBankPage: React.FC = () => {
                   <button
                     key={t.key}
                     type="button"
+                    aria-pressed={activeTool === t.key}
                     onClick={() => setActiveTool(t.key as ToolKey)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[38px] ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[38px] btn-tactile ${
                       activeTool === t.key
-                        ? 'bg-[#183529] text-[#F1EBDD] border border-[#B49A64]'
+                        ? 'bg-[#183529] text-[#F1EBDD] border border-[#B49A64] shadow-xs'
                         : 'bg-white text-[#35271F] border border-[#D8D0BE] hover:border-[#B49A64]'
                     }`}
                   >
@@ -330,8 +341,8 @@ export const KnowledgeBankPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Render Active Tool */}
-            <div className="transition-all duration-300">
+            {/* Render Active Tool with Crossfade */}
+            <div key={activeTool} className="animate-fadeIn">
               {activeTool === 'tax' && <TaxRegimeComparator />}
               {activeTool === 'audit' && <StatutoryAuditScreener />}
               {activeTool === 'gst' && <GSTLateFeeCalculator />}
@@ -344,14 +355,14 @@ export const KnowledgeBankPage: React.FC = () => {
 
         {/* TAB 2: STATUTORY COMPLIANCE CALENDAR */}
         {activeTab === 'calendar' && (
-          <div className="space-y-6">
+          <div key="tab-calendar" className="space-y-6 animate-fadeIn">
             <StatutoryComplianceCalendar />
           </div>
         )}
 
         {/* TAB 2: 1-MINUTE CHAMBERS SHORTS */}
         {activeTab === 'shorts' && (
-          <div className="space-y-6">
+          <div key="tab-shorts" className="space-y-6 animate-fadeIn">
             <div className="max-w-2xl space-y-1">
               <Badge variant="statutory">CHAMBERS 1-MINUTE BRIEFS</Badge>
               <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
@@ -362,56 +373,60 @@ export const KnowledgeBankPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {chambersShorts.map((short) => (
-                <div
-                  key={short.id}
-                  className="bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col justify-between space-y-4 hover:border-[#B49A64] hover:shadow-card transition-all"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] text-[#7E5E1E] font-mono">
-                      <span>{short.category}</span>
-                      <span className="flex items-center gap-1 text-[#AAB4A0]">
-                        <Clock className="w-3 h-3 text-[#B49A64]" />
-                        <span>{short.readTime}</span>
-                      </span>
+            <StaggerContainer staggerMs={55} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {chambersShorts.map((short, idx) => (
+                <StaggerItem key={short.id} index={idx} durationMs={450} distance={14} className="h-full">
+                  <div
+                    className="h-full surface-sheen bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col justify-between space-y-4 group hover:border-[#B49A64] motion-safe:hover:-translate-y-1.5 hover:shadow-card-hover transition-all duration-300 motion-reduce:transition-none relative overflow-hidden"
+                  >
+                    <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
+                    <div className="absolute top-2 left-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/35 group-hover:border-[#B49A64] rounded-tl-sm pointer-events-none transition-all duration-300" aria-hidden="true" />
+                    <div className="absolute bottom-2 right-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/35 group-hover:border-[#B49A64] rounded-br-sm pointer-events-none transition-all duration-300" aria-hidden="true" />
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px] text-[#7E5E1E] font-mono">
+                        <span>{short.category}</span>
+                        <span className="flex items-center gap-1 text-[#AAB4A0]">
+                          <Clock className="w-3 h-3 text-[#B49A64]" />
+                          <span>{short.readTime}</span>
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-base sm:text-lg font-bold text-[#183529] leading-snug">
+                        {short.title}
+                      </h3>
+
+                      <div className="text-[10px] font-mono text-[#B49A64] bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-[#D8D0BE] inline-block">
+                        {short.statute}
+                      </div>
+
+                      <p className="font-editorial-body text-xs text-[#525954] leading-relaxed">
+                        {short.summary}
+                      </p>
                     </div>
 
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#183529] leading-snug">
-                      {short.title}
-                    </h3>
+                    <div className="pt-3 border-t border-[#D8D0BE]/60 space-y-2">
+                      <div className="flex items-start gap-1.5 text-xs text-[#183529] font-medium">
+                        <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
+                        <span className="text-[11px] font-serif font-bold">{short.keyTakeaway}</span>
+                      </div>
 
-                    <div className="text-[10px] font-mono text-[#B49A64] bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-[#D8D0BE] inline-block">
-                      {short.statute}
+                      <Link
+                        to="/contact"
+                        className="text-xs text-[#7E5E1E] font-semibold hover:text-[#183529] transition-colors motion-reduce:transition-none flex items-center gap-1 pt-1 min-h-[36px]"
+                      >
+                        <span>Inquire with Chambers →</span>
+                      </Link>
                     </div>
-
-                    <p className="font-editorial-body text-xs text-[#525954] leading-relaxed">
-                      {short.summary}
-                    </p>
                   </div>
-
-                  <div className="pt-3 border-t border-[#D8D0BE]/60 space-y-2">
-                    <div className="flex items-start gap-1.5 text-xs text-[#183529] font-medium">
-                      <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
-                      <span className="text-[11px] font-serif font-bold">{short.keyTakeaway}</span>
-                    </div>
-
-                    <Link
-                      to="/contact"
-                      className="text-xs text-[#7E5E1E] font-semibold hover:text-[#183529] flex items-center gap-1 pt-1 min-h-[36px]"
-                    >
-                      <span>Inquire with Chambers →</span>
-                    </Link>
-                  </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         )}
 
         {/* TAB 3: CURATED STATUTORY FILING PORTALS DIRECTORY */}
         {activeTab === 'portals' && (
-          <div className="space-y-8">
+          <div key="tab-portals" className="space-y-8 animate-fadeIn">
             <div className="max-w-2xl space-y-1">
               <Badge variant="statutory">OFFICIAL GOVERNMENT PORTALS DIRECTORY</Badge>
               <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
@@ -422,54 +437,56 @@ export const KnowledgeBankPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {statutoryPortals.map((group) => (
-                <div
-                  key={group.category}
-                  className="bg-[#FAF7F0] p-6 sm:p-7 rounded-2xl border border-[#D8D0BE] shadow-xs space-y-4"
-                >
-                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#D8D0BE]">
-                    <div className="w-8 h-8 rounded-lg bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0">
-                      {group.icon}
+            <StaggerContainer staggerMs={65} className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {statutoryPortals.map((group, idx) => (
+                <StaggerItem key={group.category} index={idx} durationMs={450} distance={14} className="h-full">
+                  <div
+                    className="h-full relative overflow-hidden bg-[#FAF7F0] p-6 sm:p-7 rounded-2xl border border-[#D8D0BE] shadow-xs space-y-4"
+                  >
+                    <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/45 to-transparent pointer-events-none" aria-hidden="true" />
+                    <div className="flex items-center gap-2.5 pb-3 border-b border-[#D8D0BE]">
+                      <div className="w-8 h-8 rounded-lg bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0">
+                        {group.icon}
+                      </div>
+                      <h3 className="font-serif text-base sm:text-lg font-bold text-[#183529]">
+                        {group.category}
+                      </h3>
                     </div>
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#183529]">
-                      {group.category}
-                    </h3>
-                  </div>
 
-                  <div className="space-y-3">
-                    {group.portals.map((portal) => (
-                      <a
-                        key={portal.name}
-                        href={portal.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block p-3.5 rounded-xl bg-white border border-[#D8D0BE] hover:border-[#B49A64] hover:shadow-xs transition-all group"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-serif font-bold text-xs sm:text-sm text-[#183529] group-hover:text-[#7E5E1E]">
-                            {portal.name}
+                    <div className="space-y-3">
+                      {group.portals.map((portal) => (
+                        <a
+                          key={portal.name}
+                          href={portal.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-3.5 rounded-xl bg-white border border-[#D8D0BE] card-service-ledger surface-sheen relative overflow-hidden group"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-serif font-bold text-xs sm:text-sm text-[#183529] group-hover:text-[#7E5E1E]">
+                              {portal.name}
+                            </span>
+                            <ExternalLink className="w-3.5 h-3.5 text-[#B49A64] motion-safe:group-hover:translate-x-0.5 transition-transform motion-reduce:transition-none" />
+                          </div>
+                          <p className="text-[11px] text-[#525954] mt-1 leading-snug">
+                            {portal.desc}
+                          </p>
+                          <span className="font-mono text-[10px] text-[#AAB4A0] mt-1.5 block">
+                            {portal.url.replace('https://', '')}
                           </span>
-                          <ExternalLink className="w-3.5 h-3.5 text-[#B49A64] group-hover:translate-x-0.5 transition-transform" />
-                        </div>
-                        <p className="text-[11px] text-[#525954] mt-1 leading-snug">
-                          {portal.desc}
-                        </p>
-                        <span className="font-mono text-[10px] text-[#AAB4A0] mt-1.5 block">
-                          {portal.url.replace('https://', '')}
-                        </span>
-                      </a>
-                    ))}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         )}
 
         {/* TAB 4: TECHNICAL MONOGRAPHS */}
         {activeTab === 'monographs' && (
-          <div className="space-y-6">
+          <div key="tab-monographs" className="space-y-6 animate-fadeIn">
             <div className="max-w-2xl space-y-1">
               <Badge variant="statutory">IN-DEPTH TECHNICAL PUBLICATIONS</Badge>
               <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
@@ -480,79 +497,83 @@ export const KnowledgeBankPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="space-y-4">
-              {monographs.map((m) => (
-                <div
-                  key={m.title}
-                  className="bg-[#FAF7F0] p-6 sm:p-7 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 hover:border-[#B49A64] transition-all"
-                >
-                  <div className="space-y-2 max-w-3xl">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-[10px] font-bold text-[#7E5E1E] bg-white px-2.5 py-0.5 rounded-full border border-[#D8D0BE]">
-                        {m.category}
-                      </span>
-                      <span className="text-[11px] text-[#AAB4A0] font-mono">
-                        {m.pages}
-                      </span>
+            <StaggerContainer staggerMs={70} className="space-y-4">
+              {monographs.map((m, idx) => (
+                <StaggerItem key={m.title} index={idx} durationMs={450} distance={14}>
+                  <div
+                    className="surface-sheen bg-[#FAF7F0] p-6 sm:p-7 rounded-2xl border border-[#D8D0BE] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 group hover:border-[#B49A64] motion-safe:hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 motion-reduce:transition-none relative overflow-hidden"
+                  >
+                    <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
+                    <div className="space-y-2 max-w-3xl">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-[10px] font-bold text-[#7E5E1E] bg-white px-2.5 py-0.5 rounded-full border border-[#D8D0BE]">
+                          {m.category}
+                        </span>
+                        <span className="text-[11px] text-[#AAB4A0] font-mono">
+                          {m.pages}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-lg sm:text-xl font-bold text-[#183529]">
+                        {m.title}
+                      </h3>
+
+                      <div className="text-xs font-mono text-[#B49A64]">
+                        {m.statute}
+                      </div>
+
+                      <p className="font-editorial-body text-xs text-[#525954] leading-relaxed">
+                        {m.summary}
+                      </p>
                     </div>
 
-                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#183529]">
-                      {m.title}
-                    </h3>
-
-                    <div className="text-xs font-mono text-[#B49A64]">
-                      {m.statute}
+                    <div className="shrink-0 flex items-center gap-2.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white hover:bg-[#F1EBDD] text-[#183529] text-xs font-semibold border border-[#D8D0BE] transition-colors min-h-[44px] shadow-xs btn-tactile"
+                        title="Print or Save PDF Legal Brief"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-[#B49A64]" />
+                        <span>Print / PDF</span>
+                      </button>
+                      <Link
+                        to="/contact"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] text-xs font-semibold border border-[#B49A64]/40 transition-colors min-h-[44px] btn-tactile"
+                      >
+                        <span>Request Monograph Brief</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#B49A64]" />
+                      </Link>
                     </div>
-
-                    <p className="font-editorial-body text-xs text-[#525954] leading-relaxed">
-                      {m.summary}
-                    </p>
                   </div>
-
-                  <div className="shrink-0 flex items-center gap-2.5 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => window.print()}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white hover:bg-[#F1EBDD] text-[#183529] text-xs font-semibold border border-[#D8D0BE] transition-colors min-h-[44px] shadow-xs"
-                      title="Print or Save PDF Legal Brief"
-                    >
-                      <Printer className="w-3.5 h-3.5 text-[#B49A64]" />
-                      <span>Print / PDF</span>
-                    </button>
-                    <Link
-                      to="/contact"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] text-xs font-semibold border border-[#B49A64]/40 transition-colors min-h-[44px]"
-                    >
-                      <span>Request Monograph Brief</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#B49A64]" />
-                    </Link>
-                  </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         )}
       </section>
 
       {/* 3. Bottom Consultation Callout */}
       <section className="bg-[#FAF7F0] border-t border-[#D8D0BE] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 text-center sm:text-left">
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#183529]">
-              Require Tailored Statutory or Litigation Guidance?
-            </h3>
-            <p className="text-xs sm:text-sm text-[#525954]">
-              Connect directly with our Tirupati chambers desk to schedule an in-person or virtual consultation.
-            </p>
+        <Reveal direction="up" duration={500} distance={16}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center sm:text-left">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#183529]">
+                Require Tailored Statutory or Litigation Guidance?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#525954]">
+                Connect directly with our Tirupati chambers desk to schedule an in-person or virtual consultation.
+              </p>
+            </div>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] text-[#071B14] font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-gold-glow transition-all min-h-[44px] shrink-0 btn-tactile btn-shimmer"
+            >
+              <span>Initiate Practice Consultation</span>
+              <ArrowRight className="w-4 h-4 text-[#071B14]" />
+            </Link>
           </div>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] text-[#071B14] font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-gold-glow transition-all min-h-[44px] shrink-0"
-          >
-            <span>Initiate Practice Consultation</span>
-            <ArrowRight className="w-4 h-4 text-[#071B14]" />
-          </Link>
-        </div>
+        </Reveal>
       </section>
     </div>
   );

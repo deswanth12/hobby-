@@ -71,11 +71,13 @@ export const ScrollProgress: React.FC<ScrollProgressProps> = ({
       }
     };
 
+    const targetEl = target !== 'window' ? target?.current ?? null : null;
+
     if (target === 'window') {
       window.addEventListener('scroll', handleScroll, { passive: true });
       window.addEventListener('resize', handleScroll, { passive: true });
-    } else if (target && target.current) {
-      target.current.addEventListener('scroll', handleScroll, { passive: true });
+    } else if (targetEl) {
+      targetEl.addEventListener('scroll', handleScroll, { passive: true });
       window.addEventListener('resize', handleScroll, { passive: true });
     }
 
@@ -85,8 +87,8 @@ export const ScrollProgress: React.FC<ScrollProgressProps> = ({
       if (target === 'window') {
         window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('resize', handleScroll);
-      } else if (target && target.current) {
-        target.current.removeEventListener('scroll', handleScroll);
+      } else if (targetEl) {
+        targetEl.removeEventListener('scroll', handleScroll);
         window.removeEventListener('resize', handleScroll);
       }
       if (rafRef.current !== null) {

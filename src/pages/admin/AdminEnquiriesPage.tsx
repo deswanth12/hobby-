@@ -21,7 +21,11 @@ import {
   RefreshCw,
   Cloud,
   Database,
-  AlertCircle
+  AlertCircle,
+  Copy,
+  Check,
+  CheckSquare,
+  RotateCcw,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminStorage, FIRM_DATA_UPDATE_EVENT } from '../../services/adminStorage';
@@ -93,7 +97,10 @@ export const AdminEnquiriesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [urgencyFilter, setUrgencyFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [sortByUrgency, setSortByUrgency] = useState<boolean>(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -168,7 +175,58 @@ export const AdminEnquiriesPage: React.FC = () => {
   // Reset pagination to page 1 on search or filter change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, urgencyFilter]);
+  }, [searchQuery, statusFilter, urgencyFilter, categoryFilter]);
+
+  const serviceCategories = Array.from(
+    new Set(enquiries.map((e) => (e.serviceCategory || '').trim()).filter(Boolean))
+  ).sort();
+
+  const toggleSelectId = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const handleBulkStatusUpdate = (nextStatus: EnquiryStatus) => {
+    if (selectedIds.length === 0) return;
+    selectedIds.forEach((id) => {
+      adminStorage.updateEnquiryStatus(id, nextStatus);
+    });
+    setSelectedIds([]);
+    loadEnquiries(false);
+  };
+
+  const handleCopyEnquirySummary = async (enquiry: EnquiryRecord) => {
+    const summary = [
+      `Ref: ${enquiry.id} | Status: ${enquiry.status.toUpperCase()}`,
+      `Client: ${enquiry.fullName}${enquiry.organization ? ` (${enquiry.organization})` : ''}`,
+      `Phone: ${enquiry.phone}${enquiry.email ? ` | Email: ${enquiry.email}` : ''}`,
+      `Service: ${enquiry.serviceCategory} | City: ${enquiry.city}`,
+      `Urgency: ${enquiry.urgency || 'Routine'}`,
+      `Brief: ${enquiry.message}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedId(enquiry.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      alert('Unable to copy to clipboard.');
+    }
+  };
+
+  const QUICK_FOLLOWUP_TEMPLATES = [
+    'Called client — awaiting statutory documents',
+    'Scheduled Tirupati chambers consultation',
+    'Shared scope & engagement checklist via WhatsApp',
+    'Reviewed notice / filing deadline — prioritized',
+  ];
+
+  const appendFollowUpTemplate = (template: string) => {
+    setEditNotes((prev) => {
+      const trimmed = prev.trim();
+      if (!trimmed) return template;
+      if (trimmed.includes(template)) return trimmed;
+      return `${trimmed}\n• ${template}`;
+    });
+  };
 
   const openEnquiryDrawer = (enquiry: EnquiryRecord) => {
     setSelectedEnquiry(enquiry);
@@ -249,7 +307,10 @@ export const AdminEnquiriesPage: React.FC = () => {
       (urgencyFilter === 'routine' && tier === 'routine') ||
       item.urgency === urgencyFilter;
 
-    return matchQuery && matchStatus && matchUrgency;
+    const matchCategory =
+      categoryFilter === 'all' || (item.serviceCategory || '').trim() === categoryFilter;
+
+    return matchQuery && matchStatus && matchUrgency && matchCategory;
   });
 
   // Urgency priority sorting & pagination
@@ -411,6 +472,22 @@ export const AdminEnquiriesPage: React.FC = () => {
               </select>
             </div>
 
+            {/* Service Category Filter */}
+            {serviceCategories.length > 0 && (
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="min-h-[44px] py-2 px-3 rounded-lg border border-[#D8D0BE] text-xs font-semibold focus:outline-none focus:border-[#B49A64] bg-white text-[#071B14] max-w-[200px]"
+              >
+                <option value="all">All Services</option>
+                {serviceCategories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            )}
+
             {/* Urgency Filter */}
             <select
               value={urgencyFilter}
@@ -442,6 +519,24 @@ export const AdminEnquiriesPage: React.FC = () => {
               <span>⚡ {sortByUrgency ? 'Urgent First' : 'Sort: Date'}</span>
             </button>
 
+            {/* Reset Filters */}
+            {(searchQuery || statusFilter !== 'all' || urgencyFilter !== 'all' || categoryFilter !== 'all') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setStatusFilter('all');
+                  setUrgencyFilter('all');
+                  setCategoryFilter('all');
+                  setSortByUrgency(false);
+                }}
+                className="min-h-[44px] px-3 rounded-lg border border-[#D8D0BE] bg-white hover:bg-[#F1EBDD] text-[#7E5E1E] text-xs font-bold inline-flex items-center gap-1 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset
+              </button>
+            )}
+
             {/* CSV Export */}
             <button
               type="button"
@@ -453,6 +548,46 @@ export const AdminEnquiriesPage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Bulk Selection Bar */}
+        {selectedIds.length > 0 && (
+          <div className="bg-[#071B14] text-[#F1EBDD] px-4 py-3 rounded-2xl border border-[#B49A64]/40 shadow-md flex flex-wrap items-center justify-between gap-3 animate-fadeIn text-xs">
+            <div className="flex items-center gap-2 font-semibold">
+              <CheckSquare className="w-4 h-4 text-[#B49A64]" />
+              <span>{selectedIds.length} enquiry{selectedIds.length === 1 ? '' : 's'} selected</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleBulkStatusUpdate('contacted')}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#183529] hover:bg-[#294B39] border border-[#B49A64]/40 font-semibold transition-colors"
+              >
+                Mark Contacted
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulkStatusUpdate('in-progress')}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#183529] hover:bg-[#294B39] border border-[#B49A64]/40 font-semibold transition-colors"
+              >
+                Mark In Progress
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulkStatusUpdate('closed')}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/40 font-semibold transition-colors"
+              >
+                Mark Closed
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-[#D8D0BE] hover:text-white transition-colors"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* =========================================================================
             2. ENQUIRIES TABLE WITH PAGINATION (Botanical Ledger Theme)
@@ -537,6 +672,27 @@ export const AdminEnquiriesPage: React.FC = () => {
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#F1EBDD]/70 border-b border-[#D8D0BE] text-[#7E5E1E] font-bold uppercase tracking-wider font-mono">
+                      <th className="py-3 px-3 w-10">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all enquiries on page"
+                          checked={
+                            paginatedEnquiries.length > 0 &&
+                            paginatedEnquiries.every((item) => selectedIds.includes(item.id))
+                          }
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedIds(
+                                Array.from(new Set([...selectedIds, ...paginatedEnquiries.map((p) => p.id)]))
+                              );
+                            } else {
+                              const pageIds = new Set(paginatedEnquiries.map((p) => p.id));
+                              setSelectedIds((prev) => prev.filter((id) => !pageIds.has(id)));
+                            }
+                          }}
+                          className="w-4 h-4 rounded border-[#B49A64] accent-[#071B14] cursor-pointer"
+                        />
+                      </th>
                       <th className="py-3 px-4">Ref ID</th>
                       <th className="py-3 px-4">Received</th>
                       <th className="py-3 px-4">Client / Entity</th>
@@ -561,6 +717,15 @@ export const AdminEnquiriesPage: React.FC = () => {
                           } ${isUrgent ? 'border-l-4 border-l-red-500 bg-red-50/25' : isPriority ? 'border-l-4 border-l-amber-400 bg-amber-50/15' : ''}`}
                           onClick={() => openEnquiryDrawer(enquiry)}
                         >
+                          <td className="py-3.5 px-3" onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              aria-label={`Select enquiry ${enquiry.id}`}
+                              checked={selectedIds.includes(enquiry.id)}
+                              onChange={() => toggleSelectId(enquiry.id)}
+                              className="w-4 h-4 rounded border-[#B49A64] accent-[#071B14] cursor-pointer"
+                            />
+                          </td>
                           <td className="py-3.5 px-4 font-mono font-bold text-[#071B14]">
                             {enquiry.id}
                           </td>
@@ -679,7 +844,7 @@ export const AdminEnquiriesPage: React.FC = () => {
             ========================================================================= */}
         {selectedEnquiry && (
           <div 
-            className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex justify-end animate-in fade-in duration-200"
+            className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex justify-end animate-fadeIn"
             onClick={closeEnquiryDrawer}
           >
             <div 
@@ -768,6 +933,23 @@ export const AdminEnquiriesPage: React.FC = () => {
                       <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
                       WhatsApp Client
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyEnquirySummary(selectedEnquiry)}
+                      className="min-h-[44px] inline-flex items-center px-3.5 py-2.5 rounded-lg bg-white text-[#071B14] font-bold border border-[#D8D0BE] hover:border-[#B49A64] hover:bg-[#F1EBDD] transition-colors"
+                    >
+                      {copiedId === selectedEnquiry.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-700" />
+                          Copied Summary
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 mr-1.5 text-[#7E5E1E]" />
+                          Copy Summary
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
@@ -853,6 +1035,18 @@ export const AdminEnquiriesPage: React.FC = () => {
                     <label className="block text-xs font-bold text-[#071B14] mb-1">
                       Internal Practice Notes (Private to Firm):
                     </label>
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {QUICK_FOLLOWUP_TEMPLATES.map((tpl) => (
+                        <button
+                          key={tpl}
+                          type="button"
+                          onClick={() => appendFollowUpTemplate(tpl)}
+                          className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#F1EBDD] hover:bg-[#EAE5D9] text-[#071B14] border border-[#D8D0BE] transition-colors"
+                        >
+                          + {tpl}
+                        </button>
+                      ))}
+                    </div>
                     <textarea
                       rows={3}
                       value={editNotes}

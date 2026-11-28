@@ -139,8 +139,19 @@ export const KnowledgeBankCard: React.FC<KnowledgeBankCardProps> = ({
 
   return (
     <div
-      className={`p-6 sm:p-8 rounded-2xl border transition-all duration-300 relative overflow-hidden group ${containerClasses} ${className}`}
+      className={`p-6 sm:p-8 rounded-2xl border relative overflow-hidden group surface-sheen transition-[transform,border-color,box-shadow] duration-300 ease-editorial hover:-translate-y-0.5 hover:border-[#B49A64]/70 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${containerClasses} ${className}`}
     >
+      {/* Top metallic bronze hairline */}
+      <div
+        className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300 motion-reduce:transition-none pointer-events-none"
+        aria-hidden="true"
+      />
+      {/* Architectural corner brackets */}
+      <div className="corner-bracket corner-bracket-tl opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+      <div className="corner-bracket corner-bracket-tr opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+      <div className="corner-bracket corner-bracket-bl opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+      <div className="corner-bracket corner-bracket-br opacity-40 group-hover:opacity-90 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
+
       {/* Subtle architectural radial lighting accent */}
       <div 
         className="absolute -right-16 -top-16 w-64 h-64 bg-[#B49A64]/10 rounded-full blur-3xl pointer-events-none" 

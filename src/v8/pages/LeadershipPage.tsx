@@ -14,7 +14,7 @@ import { SEOHead } from '../../components/SEOHead';
 import { Badge } from '../components/common/Badge';
 import { CrestMonogram } from '../components/common/CrestMonogram';
 import { useFirmProfile } from '../adapters/backendAdapter';
-import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
+import { Reveal, StaggerContainer, StaggerItem, AnimatedDivider, CountUp } from '../components/animation';
 
 export const LeadershipPage: React.FC = () => {
   const firmProfile = useFirmProfile();
@@ -83,7 +83,12 @@ export const LeadershipPage: React.FC = () => {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <Reveal delay={100} duration={650}>
           {/* Core Credentials Plaque */}
-          <div className="bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-6 sm:p-10 shadow-sm mb-12 transition-all duration-300 hover:border-[#B49A64]/60">
+          <div className="relative overflow-hidden surface-sheen bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-6 sm:p-10 shadow-sm mb-12 transition-all duration-300 hover:border-[#B49A64]/60 motion-reduce:transition-none">
+            <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent pointer-events-none" aria-hidden="true" />
+            <span className="corner-bracket corner-bracket-tl opacity-40" aria-hidden="true" />
+            <span className="corner-bracket corner-bracket-tr opacity-40" aria-hidden="true" />
+            <span className="corner-bracket corner-bracket-bl opacity-40" aria-hidden="true" />
+            <span className="corner-bracket corner-bracket-br opacity-40" aria-hidden="true" />
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center border-b border-[#D8D0BE]/70 pb-8">
               
               {/* Left Column: Verified Executive Partner Portrait with CA India Crest Badge */}
@@ -98,7 +103,7 @@ export const LeadershipPage: React.FC = () => {
                         width="400"
                         height="400"
                         loading="eager"
-                        className="w-full h-full object-cover object-top"
+                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-editorial motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                     </picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#071B14]/40 via-transparent to-transparent pointer-events-none" />
@@ -139,25 +144,25 @@ export const LeadershipPage: React.FC = () => {
                 {/* Direct Metrics Strip */}
                 <StaggerContainer staggerMs={60} className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                   <StaggerItem index={0} distance={12} durationMs={450}>
-                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
+                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Experience</span>
-                      <span className="font-serif text-sm font-bold text-[#35271F]">10+ Years</span>
+                      <CountUp value={10} suffix="+ Years" durationMs={950} className="text-sm font-bold text-[#35271F]" />
                     </div>
                   </StaggerItem>
                   <StaggerItem index={1} distance={12} durationMs={450}>
-                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
+                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Audit Pedigree</span>
                       <span className="font-serif text-sm font-bold text-[#35271F]">Deloitte Big 4</span>
                     </div>
                   </StaggerItem>
                   <StaggerItem index={2} distance={12} durationMs={450}>
-                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
+                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">CMA Rank</span>
-                      <span className="font-serif text-sm font-bold text-[#35271F]">AIR 49 (ICMAI)</span>
+                      <CountUp value={49} prefix="AIR " suffix=" (ICMAI)" durationMs={950} className="text-sm font-bold text-[#35271F]" />
                     </div>
                   </StaggerItem>
                   <StaggerItem index={3} distance={12} durationMs={450}>
-                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
+                    <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Practice Base</span>
                       <span className="font-serif text-sm font-bold text-[#35271F]">Tirupati, AP</span>
                     </div>
@@ -168,8 +173,10 @@ export const LeadershipPage: React.FC = () => {
 
             </div>
 
+            <AnimatedDivider variant="bronze" className="my-8" />
+
             {/* Institutional Career History & Education */}
-            <div className="mt-8 pt-2 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-8">
               
               {/* Professional Audit & Corporate History */}
               <div className="space-y-4">
@@ -180,37 +187,43 @@ export const LeadershipPage: React.FC = () => {
                   </h3>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
-                    <div className="flex items-center justify-between">
-                      <span className="font-serif text-sm font-bold text-[#35271F]">Deloitte Haskins &amp; Sells</span>
-                      <span className="text-[11px] font-mono text-[#7E5E1E]">Senior Audit Team</span>
+                <StaggerContainer staggerMs={70} className="space-y-3">
+                  <StaggerItem index={0} distance={14} durationMs={500}>
+                    <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif text-sm font-bold text-[#35271F]">Deloitte Haskins &amp; Sells</span>
+                        <span className="text-[11px] font-mono text-[#7E5E1E]">Senior Audit Team</span>
+                      </div>
+                      <p className="font-editorial-body text-xs text-[#525954] mt-1">
+                        Statutory assurance, internal controls testing (IFCoFR), and CARO reporting for major corporate entities across manufacturing and consumer sectors.
+                      </p>
                     </div>
-                    <p className="font-editorial-body text-xs text-[#525954] mt-1">
-                      Statutory assurance, internal controls testing (IFCoFR), and CARO reporting for major corporate entities across manufacturing and consumer sectors.
-                    </p>
-                  </div>
+                  </StaggerItem>
 
-                  <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
-                    <div className="flex items-center justify-between">
-                      <span className="font-serif text-sm font-bold text-[#35271F]">Ford Motor Company</span>
-                      <span className="text-[11px] font-mono text-[#7E5E1E]">Financial Controls</span>
+                  <StaggerItem index={1} distance={14} durationMs={500}>
+                    <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif text-sm font-bold text-[#35271F]">Ford Motor Company</span>
+                        <span className="text-[11px] font-mono text-[#7E5E1E]">Financial Controls</span>
+                      </div>
+                      <p className="font-editorial-body text-xs text-[#525954] mt-1">
+                        Corporate accounting oversight, internal financial governance, cost optimization, and multinational controllership.
+                      </p>
                     </div>
-                    <p className="font-editorial-body text-xs text-[#525954] mt-1">
-                      Corporate accounting oversight, internal financial governance, cost optimization, and multinational controllership.
-                    </p>
-                  </div>
+                  </StaggerItem>
 
-                  <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
-                    <div className="flex items-center justify-between">
-                      <span className="font-serif text-sm font-bold text-[#35271F]">Manohar Chowdhry &amp; Associates</span>
-                      <span className="text-[11px] font-mono text-[#7E5E1E]">Chartered Accountants</span>
+                  <StaggerItem index={2} distance={14} durationMs={500}>
+                    <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif text-sm font-bold text-[#35271F]">Manohar Chowdhry &amp; Associates</span>
+                        <span className="text-[11px] font-mono text-[#7E5E1E]">Chartered Accountants</span>
+                      </div>
+                      <p className="font-editorial-body text-xs text-[#525954] mt-1">
+                        Direct tax compliance, transfer pricing review, appellate documentation, and bank concurrent audits.
+                      </p>
                     </div>
-                    <p className="font-editorial-body text-xs text-[#525954] mt-1">
-                      Direct tax compliance, transfer pricing review, appellate documentation, and bank concurrent audits.
-                    </p>
-                  </div>
-                </div>
+                  </StaggerItem>
+                </StaggerContainer>
               </div>
 
               {/* Academic & Professional Qualifications */}
@@ -222,43 +235,49 @@ export const LeadershipPage: React.FC = () => {
                   </h3>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 flex items-start gap-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
-                    <Award className="w-5 h-5 text-[#B49A64] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-serif text-sm font-bold text-[#35271F] block">
-                        All India Rank 49 (AIR 49) in CMA Intermediate — ICMAI
-                      </span>
-                      <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
-                        National merit rank awarded in the CMA Intermediate Examination by The Institute of Cost Accountants of India (ICMAI), demonstrating mastery of industrial cost structures and financial modeling.
-                      </p>
+                <StaggerContainer staggerMs={70} className="space-y-3">
+                  <StaggerItem index={0} distance={14} durationMs={500}>
+                    <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 flex items-start gap-3 relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <Award className="w-5 h-5 text-[#B49A64] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-serif text-sm font-bold text-[#35271F] block">
+                          All India Rank 49 (AIR 49) in CMA Intermediate — ICMAI
+                        </span>
+                        <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
+                          National merit rank awarded in the CMA Intermediate Examination by The Institute of Cost Accountants of India (ICMAI), demonstrating mastery of industrial cost structures and financial modeling.
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </StaggerItem>
 
-                  <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 flex items-start gap-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
-                    <ShieldCheck className="w-5 h-5 text-[#B49A64] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-serif text-sm font-bold text-[#35271F] block">
-                        Chartered Accountant — ICAI
-                      </span>
-                      <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
-                        Member of The Institute of Chartered Accountants of India (ICAI). Practicing statutory auditor authorized under Section 139 of the Companies Act 2013.
-                      </p>
+                  <StaggerItem index={1} distance={14} durationMs={500}>
+                    <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 flex items-start gap-3 relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <ShieldCheck className="w-5 h-5 text-[#B49A64] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-serif text-sm font-bold text-[#35271F] block">
+                          Chartered Accountant — ICAI
+                        </span>
+                        <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
+                          Member of The Institute of Chartered Accountants of India (ICAI). Practicing statutory auditor authorized under Section 139 of the Companies Act 2013.
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </StaggerItem>
 
-                  <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 flex items-start gap-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#B49A64]/60">
-                    <FileCheck2 className="w-5 h-5 text-[#B49A64] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-serif text-sm font-bold text-[#35271F] block">
-                        Bachelor of Commerce (B.Com)
-                      </span>
-                      <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
-                        Rigorous academic foundation in financial accounting, auditing, commercial law, and taxation.
-                      </p>
+                  <StaggerItem index={2} distance={14} durationMs={500}>
+                    <div className="p-4 rounded-xl bg-[#F8EFDF] border border-[#D8D0BE]/70 flex items-start gap-3 relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <FileCheck2 className="w-5 h-5 text-[#B49A64] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-serif text-sm font-bold text-[#35271F] block">
+                          Bachelor of Commerce (B.Com)
+                        </span>
+                        <p className="font-editorial-body text-xs text-[#525954] mt-0.5">
+                          Rigorous academic foundation in financial accounting, auditing, commercial law, and taxation.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  </StaggerItem>
+                </StaggerContainer>
               </div>
 
             </div>
@@ -277,16 +296,16 @@ export const LeadershipPage: React.FC = () => {
               <div className="flex items-center gap-3 flex-wrap">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183529] hover:bg-[#071B14] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-md min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#183529] hover:bg-[#071B14] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-md min-h-[44px] btn-tactile group motion-reduce:transition-none"
                 >
                   <span>Request Consultation</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#B49A64]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] transition-transform motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
                 </Link>
                 <a
                   href={contact.whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#D8D0BE] bg-[#F1EBDD] hover:bg-[#FAF7F0] text-[#35271F] text-xs font-semibold transition-colors min-h-[44px]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#D8D0BE] bg-[#F1EBDD] hover:bg-[#FAF7F0] text-[#35271F] text-xs font-semibold transition-colors min-h-[44px] btn-tactile motion-reduce:transition-none"
                 >
                   <span>WhatsApp Desk</span>
                 </a>

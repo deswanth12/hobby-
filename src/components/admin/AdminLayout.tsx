@@ -28,6 +28,7 @@ interface AdminLayoutProps {
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subtitle }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [newEnquiryCount, setNewEnquiryCount] = useState(0);
+  const [sessionMinutesLeft, setSessionMinutesLeft] = useState<number | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const session = adminStorage.getSession();
@@ -44,6 +45,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
     window.addEventListener(FIRM_DATA_UPDATE_EVENT, handleUpdate);
     return () => window.removeEventListener(FIRM_DATA_UPDATE_EVENT, handleUpdate);
   }, []);
+
+  useEffect(() => {
+    const computeRemaining = () => {
+      const currentSession = adminStorage.getSession();
+      if (!currentSession?.expiresAt) {
+        setSessionMinutesLeft(null);
+        return;
+      }
+      const mins = Math.max(0, Math.ceil((currentSession.expiresAt - Date.now()) / 60000));
+      setSessionMinutesLeft(mins);
+    };
+    computeRemaining();
+    const timer = window.setInterval(computeRemaining, 30000);
+    return () => window.clearInterval(timer);
+  }, [location.pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -110,6 +126,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
               <NavLink
                 key={item.path}
                 to={item.path}
+                aria-current={isActive ? 'page' : undefined}
                 className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 border-l-2 min-h-[44px] ${
                   isActive
                     ? 'bg-[#0B241C] text-[#F1EBDD] font-semibold border-[#B49A64] shadow-[inset_0_1px_0_0_rgba(180,154,100,0.15)]'
@@ -132,7 +149,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
           <div className="pt-3 px-1 mt-2 border-t border-[#B49A64]/20">
             <Link
               to={`${ADMIN_ROUTES.articles}?action=new`}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#183529] hover:bg-[#0B241C] border border-[#B49A64]/40 hover:border-[#B49A64] text-[#F1EBDD] text-xs font-semibold shadow-xs transition-all duration-200 group min-h-[44px]"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#183529] hover:bg-[#0B241C] border border-[#B49A64]/40 hover:border-[#B49A64] text-[#F1EBDD] text-xs font-semibold shadow-xs transition-all duration-200 group min-h-[44px] surface-sheen"
             >
               <PenTool className="w-3.5 h-3.5 text-[#B49A64] group-hover:rotate-12 transition-transform" />
               <span>+ Write New Article</span>
@@ -321,7 +338,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title, subti
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B14] text-[#F1EBDD] text-[11px] font-medium border border-[#B49A64]/30 shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-[#B49A64] animate-pulse"></span>
-              <span className="font-mono">Encrypted Session</span>
+              <span className="font-mono">
+                {sessionMinutesLeft !== null ? `Session • ${sessionMinutesLeft}m` : 'Encrypted Session'}
+              </span>
             </div>
 
             <Link

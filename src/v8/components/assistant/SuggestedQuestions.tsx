@@ -136,7 +136,7 @@ export const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({ onSelect
             type="button"
             disabled={disabled}
             onClick={() => setActiveTab(cat.id)}
-            className={`px-2.5 py-1.5 min-h-[32px] rounded-md font-medium whitespace-nowrap transition-colors border ${
+            className={`btn-tactile px-2.5 py-1.5 min-h-[32px] rounded-md font-medium whitespace-nowrap transition-colors border motion-reduce:transition-none ${
               activeTab === cat.id
                 ? 'bg-[#071B14] text-[#F1EBDD] border-[#071B14]'
                 : 'bg-white text-[#5C4033] border-[#D8D0BE] hover:border-[#B49A64]'
@@ -155,7 +155,7 @@ export const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({ onSelect
             type="button"
             disabled={disabled}
             onClick={() => onSelectQuestion(item.query)}
-            className="group flex flex-col items-start justify-between gap-1 p-2 sm:p-2.5 min-h-[48px] rounded-lg bg-white hover:bg-[#FAF7F0] text-left border border-[#D8D0BE]/80 hover:border-[#B49A64] transition-all shadow-2xs hover:shadow-xs disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99]"
+            className="btn-tactile group flex flex-col items-start justify-between gap-1 p-2 sm:p-2.5 min-h-[48px] rounded-lg bg-white hover:bg-[#FAF7F0] text-left border border-[#D8D0BE]/80 hover:border-[#B49A64] transition-[background-color,border-color,box-shadow,transform] duration-150 shadow-2xs hover:shadow-xs disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99] motion-reduce:active:scale-100 motion-reduce:transition-none"
           >
             <div className="flex items-center justify-between w-full">
               <span className="text-[9px] font-mono tracking-wide px-1.5 py-0.5 rounded-sm bg-[#FAF7F0] group-hover:bg-[#F1EBDD] text-[#7E5E1E] border border-[#B49A64]/30 font-semibold">

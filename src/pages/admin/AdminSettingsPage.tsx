@@ -21,7 +21,8 @@ import {
   Check,
   X,
   ShieldCheck,
-  UserCheck
+  UserCheck,
+  Copy,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminStorage } from '../../services/adminStorage';
@@ -50,6 +51,7 @@ export const AdminSettingsPage: React.FC = () => {
 
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [coordsCopied, setCoordsCopied] = useState(false);
   const isCloud = adminStorage.isCloudConnected();
 
   // Password change form states
@@ -121,6 +123,24 @@ export const AdminSettingsPage: React.FC = () => {
     if (ok) {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3500);
+    }
+  };
+
+  const handleCopyPracticeCard = async () => {
+    const text = [
+      `${firmData.name} (Chartered Accountants)`,
+      `Address: ${primaryLocation}`,
+      `Phone: ${primaryPhone}${secondaryPhone ? ` / ${secondaryPhone}` : ''}`,
+      `Email: ${email}`,
+      `Hours: ${openingHours}`,
+      `Google Maps: ${googleMapsUrl}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCoordsCopied(true);
+      setTimeout(() => setCoordsCopied(false), 2500);
+    } catch {
+      alert('Unable to copy practice card automatically.');
     }
   };
 
@@ -217,20 +237,20 @@ export const AdminSettingsPage: React.FC = () => {
       <div className="space-y-6">
 
         {/* Tab Navigation Controls */}
-        <div className="flex border-b border-gray-200 gap-6">
+        <div className="flex border-b border-[#D8D0BE] gap-6">
           <button
             type="button"
             onClick={() => {
               setActiveTab('channels');
               window.history.replaceState(null, '', window.location.pathname);
             }}
-            className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-colors ${
+            className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-colors min-h-[44px] ${
               activeTab === 'channels'
-                ? 'border-brand-darkgreen text-brand-darkgreen'
-                : 'border-transparent text-gray-500 hover:text-gray-900'
+                ? 'border-[#071B14] text-[#071B14]'
+                : 'border-transparent text-[#525954] hover:text-[#071B14]'
             }`}
           >
-            <Phone className="w-4 h-4" /> Practice Channels & Info
+            <Phone className="w-4 h-4 text-[#7E5E1E]" /> Practice Channels & Info
           </button>
           
           <button
@@ -239,13 +259,13 @@ export const AdminSettingsPage: React.FC = () => {
               setActiveTab('security');
               window.history.replaceState(null, '', `${window.location.pathname}?tab=security`);
             }}
-            className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-colors ${
+            className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-colors min-h-[44px] ${
               activeTab === 'security'
-                ? 'border-brand-darkgreen text-brand-darkgreen'
-                : 'border-transparent text-gray-500 hover:text-gray-900'
+                ? 'border-[#071B14] text-[#071B14]'
+                : 'border-transparent text-[#525954] hover:text-[#071B14]'
             }`}
           >
-            <Lock className="w-4 h-4" /> Account & Security
+            <Lock className="w-4 h-4 text-[#7E5E1E]" /> Account & Security
           </button>
         </div>
 
@@ -253,7 +273,7 @@ export const AdminSettingsPage: React.FC = () => {
             TAB 1: PRACTICE CHANNELS & INFO
             ========================================================================= */}
         {activeTab === 'channels' && (
-          <div className="space-y-8 animate-in fade-in">
+          <div className="space-y-8 animate-fadeIn">
             {/* Success Notification */}
             {saveSuccess && (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-brand-darkgreen flex items-center justify-between shadow-sm animate-in fade-in">
@@ -283,11 +303,11 @@ export const AdminSettingsPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               
               {/* 1. CONTACT & PRACTICE DETAILS FORM (Col 7) */}
-              <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-xl border border-[#EAEAEA]">
-                <div className="pb-4 border-b border-gray-100 mb-6 flex items-center justify-between flex-wrap gap-2">
+              <div className="lg:col-span-7 bg-[#FAF7F0] p-6 sm:p-8 rounded-2xl border border-[#D8D0BE] shadow-xs">
+                <div className="pb-4 border-b border-[#D8D0BE] mb-6 flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-brand-darkgreen">Official Contact Channels</h2>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <h2 className="text-base font-serif font-bold text-[#071B14]">Official Contact Channels</h2>
+                    <p className="text-xs text-[#525954] mt-0.5">
                       These channels appear across the public navbar, footer, contact page, and WhatsApp button
                     </p>
                   </div>
@@ -417,33 +437,83 @@ export const AdminSettingsPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
+                  <div className="pt-4 border-t border-[#D8D0BE] flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={handleResetSettings}
-                      className="inline-flex items-center text-xs font-bold text-gray-500 hover:text-red-700 transition-colors"
+                      className="min-h-[44px] inline-flex items-center text-xs font-bold text-[#525954] hover:text-red-700 transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
                       Reset to Baseline
                     </button>
 
-                    <button
-                      type="submit"
-                      className="inline-flex items-center px-5 py-2.5 bg-brand-darkgreen hover:bg-brand-chambers text-white text-xs font-bold rounded-xl transition-colors duration-200 shadow-sm"
-                    >
-                      <Save className="w-3.5 h-3.5 mr-1.5" />
-                      Save Practice Settings
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleCopyPracticeCard}
+                        className="min-h-[44px] inline-flex items-center px-4 py-2.5 bg-white hover:bg-[#F1EBDD] text-[#071B14] border border-[#D8D0BE] hover:border-[#B49A64] text-xs font-bold rounded-xl transition-colors shadow-xs"
+                      >
+                        {coordsCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-700" />
+                            Copied Card
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 mr-1.5 text-[#7E5E1E]" />
+                            Copy Chambers Card
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="submit"
+                        className="min-h-[44px] inline-flex items-center px-5 py-2.5 bg-[#071B14] hover:bg-[#183529] text-[#F1EBDD] border border-[#B49A64]/40 text-xs font-bold rounded-xl transition-colors duration-200 shadow-sm"
+                      >
+                        <Save className="w-3.5 h-3.5 mr-1.5 text-[#B49A64]" />
+                        Save Practice Settings
+                      </button>
+                    </div>
                   </div>
                 </form>
               </div>
 
               {/* 2. ARCHITECTURE & SECURITY LEDGER (Col 5) */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="bg-white p-6 rounded-xl border border-[#EAEAEA] space-y-4">
-                  <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
-                    <Shield className="w-5 h-5 text-brand-darkgreen" />
-                    <h3 className="text-sm font-bold text-brand-darkgreen">Security & Session Specs</h3>
+                {/* Live Public Chambers Preview */}
+                <div className="bg-[#071B14] text-[#F1EBDD] p-6 rounded-2xl border border-[#B49A64]/40 shadow-md space-y-3 surface-sheen">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-[#B49A64]/20">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#B49A64]">
+                      Live Public Chambers Preview
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#183529] text-[#F1EBDD] border border-[#B49A64]/30">
+                      Instant Sync
+                    </span>
+                  </div>
+                  <div className="space-y-2 text-xs text-[#D8D0BE]">
+                    <div className="flex items-start gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-[#B49A64] shrink-0 mt-0.5" />
+                      <span className="leading-relaxed">{primaryLocation}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Phone className="w-3.5 h-3.5 text-[#B49A64] shrink-0" />
+                      <span>{primaryPhone}{secondaryPhone ? ` • ${secondaryPhone}` : ''}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-3.5 h-3.5 text-[#B49A64] shrink-0" />
+                      <span>{email}</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Clock className="w-3.5 h-3.5 text-[#B49A64] shrink-0 mt-0.5" />
+                      <span className="text-[11px] text-[#AAB4A0]">{openingHours}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#FAF7F0] p-6 rounded-2xl border border-[#D8D0BE] shadow-xs space-y-4">
+                  <div className="flex items-center gap-2 pb-3 border-b border-[#D8D0BE]">
+                    <Shield className="w-5 h-5 text-[#071B14]" />
+                    <h3 className="text-sm font-serif font-bold text-[#071B14]">Security & Session Specs</h3>
                   </div>
 
                   <div className="space-y-3 text-xs">

@@ -6,6 +6,7 @@
  */
 
 export * from './useReducedMotion';
+export * from './useInViewReveal';
 export * from './motionTokens';
 export * from './Reveal';
 export * from './FadeIn';

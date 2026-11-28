@@ -5,28 +5,27 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { FirmDataProvider } from './context/FirmDataContext';
 import { useScrollReveal } from './hooks/useScrollReveal';
 
-// V8.0 Architecture Layout & Public Pages
+// V8.0 Architecture Layout & Core Public Entry (HomePage Eager for Fastest LCP; Subpages Code-Split)
 import { PublicLayout } from './v8/components/layout/PublicLayout';
-import {
-  HomePage,
-  AboutPage,
-  LeadershipPage,
-  ServicesPage,
-  AuditAssurancePage,
-  GSTServicesPage,
-  IncomeTaxPage,
-  CompanyRegistrationPage,
-  VirtualCFOPage,
-  RERAConsultantPage,
-  DynamicServiceDetailPage,
-  IndustriesPage,
-  LocationsPage,
-  BlogPage,
-  BlogArticlePage,
-  NotFoundPage,
-  ContactPage,
-  KnowledgeBankPage,
-} from './v8/pages';
+import { HomePage } from './v8/pages/HomePage';
+
+const AboutPage = React.lazy(() => import('./v8/pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const LeadershipPage = React.lazy(() => import('./v8/pages/LeadershipPage').then(m => ({ default: m.LeadershipPage })));
+const ServicesPage = React.lazy(() => import('./v8/pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
+const AuditAssurancePage = React.lazy(() => import('./v8/pages/services/AuditAssurancePage').then(m => ({ default: m.AuditAssurancePage })));
+const GSTServicesPage = React.lazy(() => import('./v8/pages/services/GSTServicesPage').then(m => ({ default: m.GSTServicesPage })));
+const IncomeTaxPage = React.lazy(() => import('./v8/pages/services/IncomeTaxPage').then(m => ({ default: m.IncomeTaxPage })));
+const CompanyRegistrationPage = React.lazy(() => import('./v8/pages/services/CompanyRegistrationPage').then(m => ({ default: m.CompanyRegistrationPage })));
+const VirtualCFOPage = React.lazy(() => import('./v8/pages/services/VirtualCFOPage').then(m => ({ default: m.VirtualCFOPage })));
+const RERAConsultantPage = React.lazy(() => import('./v8/pages/services/RERAConsultantPage').then(m => ({ default: m.RERAConsultantPage })));
+const DynamicServiceDetailPage = React.lazy(() => import('./v8/pages/services/DynamicServiceDetailPage').then(m => ({ default: m.DynamicServiceDetailPage })));
+const IndustriesPage = React.lazy(() => import('./v8/pages/IndustriesPage').then(m => ({ default: m.IndustriesPage })));
+const LocationsPage = React.lazy(() => import('./v8/pages/LocationsPage').then(m => ({ default: m.LocationsPage })));
+const BlogPage = React.lazy(() => import('./v8/pages/BlogPage').then(m => ({ default: m.BlogPage })));
+const BlogArticlePage = React.lazy(() => import('./v8/pages/BlogArticlePage').then(m => ({ default: m.BlogArticlePage })));
+const KnowledgeBankPage = React.lazy(() => import('./v8/pages/KnowledgeBankPage').then(m => ({ default: m.KnowledgeBankPage })));
+const ContactPage = React.lazy(() => import('./v8/pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const NotFoundPage = React.lazy(() => import('./v8/pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 // Admin Pages (Code-split for optimized initial page load)
 import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute';

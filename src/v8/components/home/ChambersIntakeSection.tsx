@@ -59,13 +59,13 @@ export const ChambersIntakeSection: React.FC = () => {
                 {/* Telephone Desk */}
                 <a
                   href={`tel:${firmProfile.contact.primaryPhoneClean}`}
-                  className="flex items-start gap-3.5 p-4 rounded-2xl border border-[#B49A64]/30 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] hover:-translate-y-1 transition-all duration-300 btn-tactile min-h-[44px] relative overflow-hidden"
+                  className="surface-sheen flex items-start gap-3.5 p-4 rounded-2xl border border-[#B49A64]/30 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] motion-safe:hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none btn-tactile min-h-[44px] relative overflow-hidden"
                 >
                   <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-                  <div className="absolute top-2 left-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                  <div className="absolute bottom-2 right-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  <div className="absolute top-2 left-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300">
+                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300 motion-reduce:transition-none">
                     <Phone className="w-5 h-5 text-[#B49A64] group-hover:text-[#F1EBDD] transition-colors" />
                   </div>
                   <div>
@@ -84,13 +84,13 @@ export const ChambersIntakeSection: React.FC = () => {
                 {/* Confidential Email Desk */}
                 <a
                   href={`mailto:${firmProfile.contact.email}`}
-                  className="flex items-start gap-3.5 p-4 rounded-2xl border border-[#B49A64]/30 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] hover:-translate-y-1 transition-all duration-300 btn-tactile min-h-[44px] relative overflow-hidden"
+                  className="surface-sheen flex items-start gap-3.5 p-4 rounded-2xl border border-[#B49A64]/30 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] motion-safe:hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none btn-tactile min-h-[44px] relative overflow-hidden"
                 >
                   <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-                  <div className="absolute top-2 left-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                  <div className="absolute bottom-2 right-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  <div className="absolute top-2 left-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300">
+                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300 motion-reduce:transition-none">
                     <Mail className="w-5 h-5 text-[#B49A64] group-hover:text-[#F1EBDD] transition-colors" />
                   </div>
                   <div className="min-w-0">
@@ -111,13 +111,13 @@ export const ChambersIntakeSection: React.FC = () => {
                   href={firmProfile.contact.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-3.5 p-4 rounded-2xl border border-[#B49A64]/30 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] hover:-translate-y-1 transition-all duration-300 btn-tactile min-h-[44px] relative overflow-hidden"
+                  className="surface-sheen flex items-start gap-3.5 p-4 rounded-2xl border border-[#B49A64]/30 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] motion-safe:hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none btn-tactile min-h-[44px] relative overflow-hidden"
                 >
                   <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-                  <div className="absolute top-2 left-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                  <div className="absolute bottom-2 right-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  <div className="absolute top-2 left-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300">
+                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300 motion-reduce:transition-none">
                     <MapPin className="w-5 h-5 text-[#B49A64] group-hover:text-[#F1EBDD] transition-colors" />
                   </div>
                   <div>
@@ -127,7 +127,7 @@ export const ChambersIntakeSection: React.FC = () => {
                     <span className="font-editorial-body text-xs sm:text-sm font-medium text-[#F1EBDD] group-hover:text-white leading-snug block transition-colors">
                       {firmProfile.contact.streetAddress}, {firmProfile.contact.locality}, Andhra Pradesh {firmProfile.contact.postalCode}
                     </span>
-                    <span className="block font-editorial-body text-xs text-[#B49A64] mt-1 font-semibold group-hover:translate-x-0.5 transition-transform">
+                    <span className="block font-editorial-body text-xs text-[#B49A64] mt-1 font-semibold motion-safe:group-hover:translate-x-0.5 transition-transform motion-reduce:transition-none">
                       View on Google Maps →
                     </span>
                   </div>
@@ -138,14 +138,14 @@ export const ChambersIntakeSection: React.FC = () => {
                   href={firmProfile.contact.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-4 rounded-2xl border border-[#B49A64]/40 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] hover:-translate-y-1 transition-all duration-300 btn-tactile min-h-[44px] relative overflow-hidden"
+                  className="surface-sheen flex items-center justify-between p-4 rounded-2xl border border-[#B49A64]/40 bg-[#0B241C] group hover:border-[#B49A64] hover:shadow-[0_8px_24px_rgba(180,154,100,0.18)] motion-safe:hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none btn-tactile min-h-[44px] relative overflow-hidden"
                 >
                   <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
-                  <div className="absolute top-2 left-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                  <div className="absolute bottom-2 right-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  <div className="absolute top-2 left-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3 h-3 motion-safe:group-hover:w-4 motion-safe:group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300 font-serif font-black text-lg">
+                    <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shrink-0 border border-[#B49A64]/30 group-hover:bg-[#071B14] motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.35)] transition-all duration-300 motion-reduce:transition-none font-serif font-black text-lg">
                       <MapPin className="w-5 h-5 text-[#B49A64] group-hover:text-[#F1EBDD] transition-colors" />
                     </div>
                     <div>
@@ -158,7 +158,7 @@ export const ChambersIntakeSection: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs text-[#B49A64] font-semibold flex items-center gap-1 shrink-0 group-hover:translate-x-1 group-hover:text-[#F1EBDD] transition-all">
+                  <span className="text-xs text-[#B49A64] font-semibold flex items-center gap-1 shrink-0 motion-safe:group-hover:translate-x-1 group-hover:text-[#F1EBDD] transition-all motion-reduce:transition-none">
                     View Directions →
                   </span>
                 </a>
@@ -182,14 +182,14 @@ export const ChambersIntakeSection: React.FC = () => {
           </div>
 
           {/* Right 7 Columns: Embedded Consultation Intake Form */}
-          <div className="lg:col-span-7">
+          <div id="intake" className="lg:col-span-7 scroll-mt-28">
             <Reveal direction="right" delay={120} duration={650}>
-              <div className="bg-[#0B241C] p-6 sm:p-8 rounded-2xl border border-[#B49A64]/30 shadow-2xl relative group hover:border-[#B49A64]/60 hover:shadow-[0_24px_56px_rgba(7,27,20,0.5)] transition-all duration-500 overflow-hidden">
+              <div className="surface-sheen bg-[#0B241C] p-6 sm:p-8 rounded-2xl border border-[#B49A64]/30 shadow-2xl relative group hover:border-[#B49A64]/60 hover:shadow-[0_24px_56px_rgba(7,27,20,0.5)] transition-all duration-500 ease-editorial motion-reduce:transition-none overflow-hidden">
                 {/* Top Metallic Hairline */}
                 <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/40 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
                 {/* Dynamic Corner Brass Accents (Expand on Hover) */}
-                <div className="absolute top-2 left-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/50 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                <div className="absolute bottom-2 right-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/50 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                <div className="absolute top-2 left-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/50 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                <div className="absolute bottom-2 right-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/50 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
                 <div className="mb-6">
                   <span className="text-xs font-mono font-bold text-[#B49A64] uppercase tracking-wider block mb-1">

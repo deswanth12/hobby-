@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { AssistantLauncher } from './AssistantLauncher';
 import { AssistantPanel, ChatMessage } from './AssistantPanel';
 
@@ -6,10 +6,23 @@ export const FirmAssistantWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const messagesRef = useRef<ChatMessage[]>(messages);
+  messagesRef.current = messages;
+  const inFlightRef = useRef(false);
+  const msgCounterRef = useRef(0);
 
   const handleSendMessage = useCallback(async (userText: string) => {
-    const userMessageId = 'msg_' + Date.now();
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+
+    const nextId = (prefix: string) => `${prefix}_${Date.now()}_${++msgCounterRef.current}`;
+    const userMessageId = nextId('msg');
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const historyPayload = messagesRef.current.slice(-6).map((m) => ({
+      role: m.role,
+      content: m.content
+    }));
 
     const newUserMsg: ChatMessage = {
       id: userMessageId,
@@ -22,11 +35,6 @@ export const FirmAssistantWidget: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const historyPayload = messages.slice(-6).map((m) => ({
-        role: m.role,
-        content: m.content
-      }));
-
       const res = await fetch('/api/public/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -36,8 +44,12 @@ export const FirmAssistantWidget: React.FC = () => {
         })
       });
 
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
       const data = await res.json();
-      const assistantMessageId = 'ast_' + Date.now();
+      const assistantMessageId = nextId('ast');
       const respTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       const newAssistantMsg: ChatMessage = {
@@ -52,7 +64,7 @@ export const FirmAssistantWidget: React.FC = () => {
       setMessages((prev) => [...prev, newAssistantMsg]);
     } catch {
       const errorMsg: ChatMessage = {
-        id: 'err_' + Date.now(),
+        id: nextId('err'),
         role: 'assistant',
         content: 'Unable to connect to the firm information service. Please verify your connection or connect directly with our chambers desk via WhatsApp or phone.',
         citations: [{ title: 'Chambers Contact Desk', url: '/contact' }],
@@ -67,9 +79,10 @@ export const FirmAssistantWidget: React.FC = () => {
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
+      inFlightRef.current = false;
       setIsLoading(false);
     }
-  }, [messages]);
+  }, []);
 
   const handleClear = useCallback(() => {
     setMessages([]);

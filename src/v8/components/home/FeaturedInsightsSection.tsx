@@ -4,7 +4,7 @@ import { BookOpen, Clock, Calendar, ArrowUpRight, UserCheck } from 'lucide-react
 import { getFeaturedInsights } from '../../adapters/contentAdapter';
 import { Button } from '../common/Button';
 import { DotGrid, ArchitecturalLines, DecorativeLayer } from '../decorative';
-import { Reveal } from '../animation';
+import { Reveal, StaggerContainer, StaggerItem } from '../animation';
 
 export const FeaturedInsightsSection: React.FC = () => {
   const bundle = useMemo(() => {
@@ -66,8 +66,8 @@ export const FeaturedInsightsSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Left 7 Columns: Primary Lead Article (Expansive 16:10 Dominance) */}
-          <div className="lg:col-span-7 flex">
-            <article className="w-full bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] shadow-card hover:border-[#B49A64] hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
+          <Reveal direction="left" delay={60} duration={650} className="lg:col-span-7 flex">
+            <article className="w-full surface-sheen card-service-ledger bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] shadow-card transition-all duration-300 motion-reduce:transition-none relative overflow-hidden group flex flex-col justify-between">
               {/* Full-Surface Stretched Overlay Link */}
               <Link
                 to={`/blog/${leadArticle.slug}`}
@@ -76,8 +76,8 @@ export const FeaturedInsightsSection: React.FC = () => {
               />
 
               {/* Dynamic Corner Brass Accents (Expand on Hover) */}
-              <div className="absolute top-2 left-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-              <div className="absolute bottom-2 right-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+              <div className="absolute top-2 left-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none z-20" aria-hidden="true" />
+              <div className="absolute bottom-2 right-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none z-20" aria-hidden="true" />
 
               <div>
                 {/* 16:10 Pure Photographic Frame */}
@@ -89,7 +89,7 @@ export const FeaturedInsightsSection: React.FC = () => {
                     height="750"
                     loading="eager"
                     {...({ fetchpriority: 'high' } as any)}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                    className="w-full h-full object-cover motion-safe:group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none"
                   />
                   
                   {/* Floating Frosted Category Pill */}
@@ -139,105 +139,106 @@ export const FeaturedInsightsSection: React.FC = () => {
                 </span>
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#183529] text-white font-editorial-meta text-xs font-semibold group-hover:bg-[#B49A64] group-hover:text-[#071B14] transition-all duration-300 shadow-md">
                   <span>Read Full Analysis</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#B49A64] group-hover:text-[#071B14] group-hover:rotate-45 group-hover:scale-110 transition-all duration-300" />
+                  <ArrowUpRight className="w-4 h-4 text-[#B49A64] group-hover:text-[#071B14] motion-safe:group-hover:rotate-45 motion-safe:group-hover:scale-110 transition-all duration-300 motion-reduce:transition-none" />
                 </div>
               </div>
             </article>
-          </div>
+          </Reveal>
 
           {/* Right 5 Columns: Two Stacked Companion Articles */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+          <StaggerContainer staggerMs={90} className="lg:col-span-5 flex flex-col justify-between gap-6">
             {companionArticles.map((article, idx) => (
-              <article
-                key={article.slug}
-                className="bg-[#FAF7F0] hover:bg-[#FAF5EA] rounded-2xl border border-[#D8D0BE] hover:border-[#B49A64] shadow-card hover:shadow-[0_12px_28px_rgba(180,154,100,0.18)] hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden group p-5 sm:p-6 flex flex-col justify-between flex-1"
-              >
-                {/* Top Metallic Hairline Accent */}
-                <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
+              <StaggerItem key={article.slug} index={idx} distance={18} durationMs={550} className="flex flex-1">
+                <article
+                  className="w-full surface-sheen card-service-ledger bg-[#FAF7F0] hover:bg-[#FAF5EA] rounded-2xl border border-[#D8D0BE] transition-all duration-300 motion-reduce:transition-none relative overflow-hidden group p-5 sm:p-6 flex flex-col justify-between flex-1"
+                >
+                  {/* Dynamic Corner Brass Brackets */}
+                  <div className="absolute top-2 left-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none z-20" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none z-20" aria-hidden="true" />
 
-                {/* Dynamic Corner Brass Brackets */}
-                <div className="absolute top-2 left-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                <div className="absolute bottom-2 right-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  {/* Full-Surface Stretched Overlay Link */}
+                  <Link
+                    to={`/blog/${article.slug}`}
+                    className="absolute inset-0 z-10"
+                    aria-label={`Read article: ${article.title}`}
+                  />
 
-                {/* Full-Surface Stretched Overlay Link */}
-                <Link
-                  to={`/blog/${article.slug}`}
-                  className="absolute inset-0 z-10"
-                  aria-label={`Read article: ${article.title}`}
-                />
+                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
+                    {/* Compact 16:10 Photo Frame */}
+                    <div className="w-full sm:w-44 shrink-0 aspect-[16/10] rounded-xl overflow-hidden bg-[#071B14] relative">
+                      <img
+                        src={article.coverImage || (idx === 0 ? '/uploads/blog/gst-annual-return-compliance.webp' : '/uploads/blog/corporate-tax-planning-2026.webp')}
+                        alt={`Analysis: ${article.title}`}
+                        width="400"
+                        height="250"
+                        loading="eager"
+                        className="w-full h-full object-cover motion-safe:group-hover:scale-105 transition-transform duration-700 ease-out motion-reduce:transition-none"
+                      />
+                      
+                      <div className="absolute top-2 left-2 z-20 pointer-events-none">
+                        <span className="inline-block px-2 py-0.5 rounded-md bg-[#071B14] border border-[#B49A64]/40 text-[#F1EBDD] font-editorial-meta text-[9px] font-semibold uppercase tracking-wider shadow-xs">
+                          {article.tags[0] || 'Tax Advisory'}
+                        </span>
+                      </div>
+                    </div>
 
-                <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
-                  {/* Compact 16:10 Photo Frame */}
-                  <div className="w-full sm:w-44 shrink-0 aspect-[16/10] rounded-xl overflow-hidden bg-[#071B14] relative">
-                    <img
-                      src={article.coverImage || (idx === 0 ? '/uploads/blog/gst-annual-return-compliance.webp' : '/uploads/blog/corporate-tax-planning-2026.webp')}
-                      alt={`Analysis: ${article.title}`}
-                      width="400"
-                      height="250"
-                      loading="eager"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    />
-                    
-                    <div className="absolute top-2 left-2 z-20 pointer-events-none">
-                      <span className="inline-block px-2 py-0.5 rounded-md bg-[#071B14] border border-[#B49A64]/40 text-[#F1EBDD] font-editorial-meta text-[9px] font-semibold uppercase tracking-wider shadow-xs">
-                        {article.tags[0] || 'Tax Advisory'}
-                      </span>
+                    {/* Companion Text Details */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 text-[11px] text-[#525954] mb-1.5 font-editorial-meta">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-[#B49A64]" />
+                          <span>{new Date(article.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        </span>
+                        <span>·</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#B49A64]" />
+                          <span>{article.readingTime}m</span>
+                        </span>
+                      </div>
+
+                      <h4 className="font-serif text-base sm:text-lg font-bold text-[#35271F] group-hover:text-[#183529] transition-colors leading-snug">
+                        {article.title}
+                      </h4>
+
+                      <p className="font-editorial-body text-xs text-[#525954] mt-1.5 leading-relaxed line-clamp-2">
+                        {article.excerpt}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Companion Text Details */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] text-[#525954] mb-1.5 font-editorial-meta">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#B49A64]" />
-                        <span>{new Date(article.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                      </span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#B49A64]" />
-                        <span>{article.readingTime}m</span>
-                      </span>
-                    </div>
-
-                    <h4 className="font-serif text-base sm:text-lg font-bold text-[#35271F] group-hover:text-[#183529] transition-colors leading-snug">
-                      {article.title}
-                    </h4>
-
-                    <p className="font-editorial-body text-xs text-[#525954] mt-1.5 leading-relaxed line-clamp-2">
-                      {article.excerpt}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Sub-footer Link with Circular Medallion */}
-                <div className="pt-3 mt-3 border-t border-[#D8D0BE]/40 flex items-center justify-between text-xs pointer-events-none">
-                  <span className="text-[11px] text-[#7E5E1E] font-medium">
-                    CA Kavitha Vijay
-                  </span>
-                  <div className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#183529] group-hover:text-[#7E5E1E] transition-colors">
-                    <span>Read Analysis</span>
-                    <div className="w-7 h-7 rounded-full bg-[#183529] group-hover:bg-[#B49A64] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:text-[#071B14] group-hover:rotate-45 group-hover:scale-110 shadow-xs transition-all duration-300">
-                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  {/* Sub-footer Link with Circular Medallion */}
+                  <div className="pt-3 mt-3 border-t border-[#D8D0BE]/40 flex items-center justify-between text-xs pointer-events-none">
+                    <span className="text-[11px] text-[#7E5E1E] font-medium">
+                      CA Kavitha Vijay
+                    </span>
+                    <div className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#183529] group-hover:text-[#7E5E1E] transition-colors">
+                      <span>Read Analysis</span>
+                      <div className="w-7 h-7 rounded-full bg-[#183529] group-hover:bg-[#B49A64] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:text-[#071B14] motion-safe:group-hover:rotate-45 motion-safe:group-hover:scale-110 shadow-xs transition-all duration-300 motion-reduce:transition-none">
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
 
         </div>
 
         {/* Bottom Action: View All Articles */}
-        <div className="mt-10 sm:mt-12 text-center">
-          <Button
-            to="/blog"
-            variant="secondary"
-            size="md"
-            className="inline-flex text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px]"
-          >
-            Explore All Regulatory Insights &amp; Publications
-          </Button>
-        </div>
+        <Reveal delay={100} duration={550}>
+          <div className="mt-10 sm:mt-12 text-center">
+            <Button
+              to="/blog"
+              variant="secondary"
+              size="md"
+              showArrow
+              className="inline-flex text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px]"
+            >
+              Explore All Regulatory Insights &amp; Publications
+            </Button>
+          </div>
+        </Reveal>
 
       </div>
     </section>

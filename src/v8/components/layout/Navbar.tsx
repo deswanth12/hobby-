@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Phone, Mail, MapPin, ChevronDown, Menu, MessageSquare, ArrowRight, ShieldCheck } from 'lucide-react';
 import { CrestMonogram } from '../common/CrestMonogram';
@@ -16,17 +16,71 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
+  const servicesTriggerRef = useRef<HTMLAnchorElement>(null);
+  const servicesContainerRef = useRef<HTMLDivElement>(null);
+  const suppressFocusOpenRef = useRef(false);
+
+  const closeServicesDropdown = (restoreFocus: boolean) => {
+    setServicesDropdownOpen(false);
+    if (
+      restoreFocus &&
+      servicesContainerRef.current?.contains(document.activeElement) &&
+      document.activeElement !== servicesTriggerRef.current
+    ) {
+      suppressFocusOpenRef.current = true;
+      try {
+        servicesTriggerRef.current?.focus();
+      } finally {
+        suppressFocusOpenRef.current = false;
+      }
+    }
+  };
 
   useEffect(() => {
+    let rafId: number | null = null;
+    let ticking = false;
+
+    const updateScrollState = () => {
+      const next = window.scrollY > 20;
+      setIsScrolled((prev) => (prev === next ? prev : next));
+      ticking = false;
+      rafId = null;
+    };
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      if (!ticking) {
+        ticking = true;
+        rafId = window.requestAnimationFrame(updateScrollState);
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    updateScrollState();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
+
+  useEffect(() => {
+    setServicesDropdownOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!servicesDropdownOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeServicesDropdown(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [servicesDropdownOpen]);
 
   const practiceCorridors = [
     { label: 'Audit & Assurance', path: '/services/audit-assurance', desc: 'Statutory, Internal & Tax Audits' },
@@ -101,7 +155,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-6 xl:px-8 flex items-center justify-between gap-2 lg:gap-3 xl:gap-6 min-w-0">
           {/* Brand Mark with CrestMonogram */}
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0" aria-label="Kavitha & Associates Homepage">
-            <CrestMonogram variant="compact" size="md" />
+            <div className="transition-transform duration-300 ease-editorial group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+              <CrestMonogram variant="compact" size="md" />
+            </div>
             <div className="shrink-0">
               <span className="block font-serif font-bold text-base sm:text-lg xl:text-xl tracking-tight text-[#F1EBDD] group-hover:text-[#B49A64] transition-colors whitespace-nowrap">
                 Kavitha &amp; Associates
@@ -116,7 +172,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
           <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 2xl:gap-2 shrink-0">
             <Link
               to="/"
-              className={`px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              data-active={location.pathname === '/' ? 'true' : 'false'}
+              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 location.pathname === '/' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -125,7 +182,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             <Link
               to="/about"
-              className={`px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              data-active={location.pathname === '/about' ? 'true' : 'false'}
+              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 location.pathname === '/about' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -134,7 +192,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             <Link
               to="/leadership"
-              className={`px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              data-active={location.pathname === '/leadership' ? 'true' : 'false'}
+              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 location.pathname === '/leadership' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -143,19 +202,34 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             {/* Practice Disciplines Dropdown */}
             <div
+              ref={servicesContainerRef}
               className="relative"
               onMouseEnter={() => setServicesDropdownOpen(true)}
               onMouseLeave={() => setServicesDropdownOpen(false)}
-              onFocus={() => setServicesDropdownOpen(true)}
+              onFocus={(e) => {
+                if (suppressFocusOpenRef.current) return;
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setServicesDropdownOpen(true);
+                }
+              }}
               onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
                   setServicesDropdownOpen(false);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && servicesDropdownOpen) {
+                  e.stopPropagation();
+                  closeServicesDropdown(true);
                 }
               }}
             >
               <Link
+                ref={servicesTriggerRef}
                 to="/services"
-                className={`inline-flex items-center gap-1 px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                onClick={() => setServicesDropdownOpen(false)}
+                data-active={location.pathname.startsWith('/services') ? 'true' : 'false'}
+                className={`nav-link-underline inline-flex items-center gap-1 px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                   location.pathname.startsWith('/services')
                     ? 'text-[#B49A64] bg-[#183529]'
                     : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
@@ -164,43 +238,53 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
               >
                 <span>Services</span>
                 <ChevronDown
-                  className={`w-3 h-3 xl:w-3.5 xl:h-3.5 transition-transform duration-200 ${servicesDropdownOpen ? 'rotate-180' : ''}`}
+                  className={`w-3 h-3 xl:w-3.5 xl:h-3.5 transition-transform duration-300 ease-editorial motion-reduce:transition-none ${servicesDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </Link>
 
-              {servicesDropdownOpen && (
-                <div className="absolute top-full left-0 w-80 pt-2 z-50 animate-fadeIn">
-                  <div className="p-3 rounded-2xl bg-[#0B241C] border border-[#B49A64]/40 shadow-2xl space-y-1 relative overflow-hidden">
-                    <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64] to-transparent" aria-hidden="true" />
+              <div
+                aria-hidden={!servicesDropdownOpen}
+                className={`absolute top-full left-0 w-80 pt-2 z-50 transition-[opacity,transform,visibility] duration-200 ease-editorial origin-top motion-reduce:transition-none ${
+                  servicesDropdownOpen
+                    ? 'opacity-100 visible translate-y-0 scale-100 pointer-events-auto'
+                    : 'opacity-0 invisible -translate-y-1.5 scale-[0.98] pointer-events-none'
+                }`}
+              >
+                <div className="p-3 rounded-2xl bg-[#0B241C]/[0.98] backdrop-blur-md border border-[#B49A64]/45 shadow-2xl space-y-1 relative overflow-hidden">
+                  <div className="absolute inset-x-3 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64] to-transparent" aria-hidden="true" />
+                  <Link
+                    to="/services"
+                    tabIndex={servicesDropdownOpen ? 0 : -1}
+                    onClick={() => setServicesDropdownOpen(false)}
+                    className="block p-2.5 rounded-xl bg-[#183529] hover:bg-[#B49A64] text-[#B49A64] hover:text-[#071B14] text-xs font-bold transition-all duration-200 border border-[#B49A64]/20"
+                  >
+                    All Practice Disciplines Overview →
+                  </Link>
+                  <div className="h-[1px] bg-[#B49A64]/20 my-1" />
+                  {practiceCorridors.map((c) => (
                     <Link
-                      to="/services"
-                      className="block p-2.5 rounded-xl bg-[#183529] hover:bg-[#B49A64] text-[#B49A64] hover:text-[#071B14] text-xs font-bold transition-all duration-200 border border-[#B49A64]/20"
+                      key={c.path}
+                      to={c.path}
+                      tabIndex={servicesDropdownOpen ? 0 : -1}
+                      onClick={() => setServicesDropdownOpen(false)}
+                      className="block p-2 rounded-xl hover:bg-[#183529]/80 transition-all duration-200 group/item"
                     >
-                      All Practice Disciplines Overview →
+                      <div className="font-serif font-bold text-xs text-[#F1EBDD] group-hover/item:text-[#B49A64] motion-safe:group-hover/item:translate-x-1 transition-all duration-200 motion-reduce:transition-none">
+                        {c.label}
+                      </div>
+                      <div className="text-[10px] text-[#AAB4A0] leading-tight mt-0.5">
+                        {c.desc}
+                      </div>
                     </Link>
-                    <div className="h-[1px] bg-[#B49A64]/20 my-1" />
-                    {practiceCorridors.map((c) => (
-                      <Link
-                        key={c.path}
-                        to={c.path}
-                        className="block p-2 rounded-xl hover:bg-[#183529]/80 transition-all duration-200 group/item"
-                      >
-                        <div className="font-serif font-bold text-xs text-[#F1EBDD] group-hover/item:text-[#B49A64] group-hover/item:translate-x-0.5 transition-all">
-                          {c.label}
-                        </div>
-                        <div className="text-[10px] text-[#AAB4A0] leading-tight mt-0.5">
-                          {c.desc}
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
 
             <Link
               to="/industries"
-              className={`px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              data-active={location.pathname === '/industries' ? 'true' : 'false'}
+              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 location.pathname === '/industries' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -210,7 +294,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             {/* Articles & Insights Link (Strictly to="/blog" per Test 13.2) */}
             <Link
               to="/blog"
-              className={`px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              data-active={location.pathname.startsWith('/blog') ? 'true' : 'false'}
+              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 location.pathname.startsWith('/blog') ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -219,7 +304,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             <Link
               to="/contact"
-              className={`px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              data-active={location.pathname === '/contact' ? 'true' : 'false'}
+              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                 location.pathname === '/contact' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -248,11 +334,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             <Link
               to="/contact"
-              className="consultation-cta inline-flex items-center gap-1.5 px-3 py-2 xl:px-4 2xl:px-5 xl:py-2.5 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] text-[11px] xl:text-xs font-semibold uppercase tracking-wider transition-all shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[40px] xl:min-h-[44px] shrink-0 btn-shimmer whitespace-nowrap group"
+              className="consultation-cta btn-tactile inline-flex items-center gap-1.5 px-3 py-2 xl:px-4 2xl:px-5 xl:py-2.5 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] text-[11px] xl:text-xs font-semibold uppercase tracking-wider transition-all shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[40px] xl:min-h-[44px] shrink-0 btn-shimmer whitespace-nowrap group"
             >
               <span className="hidden xl:inline">Request Consultation</span>
               <span className="xl:hidden">Consultation</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 text-[#071B14] shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 text-[#071B14] shrink-0" />
             </Link>
           </div>
 

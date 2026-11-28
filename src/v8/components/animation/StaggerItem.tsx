@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStagger } from './StaggerContainer';
 import { MOTION_EASINGS } from './motionTokens';
 
@@ -29,6 +29,22 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   const effectiveDuration = duration !== undefined ? duration : durationMs;
 
   const itemDelay = initialDelayMs + index * staggerMs;
+  const [hasSettled, setHasSettled] = useState<boolean>(isReduced);
+
+  useEffect(() => {
+    if (isReduced) {
+      setHasSettled(true);
+      return;
+    }
+    if (!isVisible) {
+      setHasSettled(false);
+      return;
+    }
+    const timerId = window.setTimeout(() => {
+      setHasSettled(true);
+    }, effectiveDuration + itemDelay + 60);
+    return () => window.clearTimeout(timerId);
+  }, [isVisible, isReduced, effectiveDuration, itemDelay]);
 
   const getInitialTransform = (): string => {
     switch (direction) {
@@ -46,6 +62,8 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
     }
   };
 
+  const hasTransform = direction !== 'none';
+
   const animationStyles: React.CSSProperties = isReduced
     ? {
         opacity: 1,
@@ -55,12 +73,16 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
       }
     : {
         opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translate3d(0, 0, 0)' : getInitialTransform(),
-        transitionProperty: 'opacity, transform',
+        transform: isVisible
+          ? hasSettled || !hasTransform
+            ? 'none'
+            : 'translate3d(0, 0, 0)'
+          : getInitialTransform(),
+        transitionProperty: hasTransform ? 'opacity, transform' : 'opacity',
         transitionDuration: `${effectiveDuration}ms`,
         transitionTimingFunction: MOTION_EASINGS.standard,
         transitionDelay: `${itemDelay}ms`,
-        willChange: isVisible ? 'auto' : 'opacity, transform',
+        willChange: isVisible && !hasSettled ? (hasTransform ? 'opacity, transform' : 'opacity') : 'auto',
         ...style,
       };
 

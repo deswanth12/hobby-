@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useRef, useState, useEffect } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { useInViewReveal } from './useInViewReveal';
 
 export interface StaggerContextValue {
   isVisible: boolean;
@@ -35,7 +36,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   staggerMs = 80,
   initialDelayMs = 0,
   delay,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   triggerOnce,
   className = '',
@@ -43,57 +44,25 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   as: Component = 'div',
 }) => {
   const isReduced = useReducedMotion();
-  const elementRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(() => isReduced);
-
   const effectiveInitialDelay = delay !== undefined ? delay : initialDelayMs;
   const shouldTriggerOnce = triggerOnce !== undefined ? triggerOnce : once;
 
-  useEffect(() => {
-    if (isReduced) {
-      setIsVisible(true);
-      return;
-    }
-
-    const node = elementRef.current;
-    if (!node) return;
-
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry && entry.isIntersecting) {
-          setIsVisible(true);
-          if (shouldTriggerOnce) {
-            observer.unobserve(node);
-          }
-        } else if (!shouldTriggerOnce) {
-          setIsVisible(false);
-        }
-      },
-      {
-        threshold,
-        rootMargin: '0px 0px -40px 0px',
-      }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, shouldTriggerOnce, isReduced]);
-
-  const contextValue: StaggerContextValue = {
-    isVisible,
-    staggerMs,
-    initialDelayMs: effectiveInitialDelay,
+  const { ref: elementRef, isVisible } = useInViewReveal<HTMLElement>({
+    threshold,
+    rootMargin: '0px 0px -20px 0px',
+    triggerOnce: shouldTriggerOnce,
     isReduced,
-  };
+  });
+
+  const contextValue = useMemo<StaggerContextValue>(
+    () => ({
+      isVisible,
+      staggerMs,
+      initialDelayMs: effectiveInitialDelay,
+      isReduced,
+    }),
+    [isVisible, staggerMs, effectiveInitialDelay, isReduced]
+  );
 
   return (
     <StaggerContext.Provider value={contextValue}>

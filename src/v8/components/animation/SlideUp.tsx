@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { useInViewReveal } from './useInViewReveal';
 import { MOTION_EASINGS } from './motionTokens';
 
 export interface SlideUpProps {
@@ -20,7 +21,7 @@ export const SlideUp: React.FC<SlideUpProps> = ({
   delay = 0,
   duration = 650,
   distance = 28,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   triggerOnce,
   className = '',
@@ -28,49 +29,14 @@ export const SlideUp: React.FC<SlideUpProps> = ({
   as: Component = 'div',
 }) => {
   const isReduced = useReducedMotion();
-  const elementRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(() => isReduced);
-
   const shouldTriggerOnce = triggerOnce !== undefined ? triggerOnce : once;
-
-  useEffect(() => {
-    if (isReduced) {
-      setIsVisible(true);
-      return;
-    }
-
-    const node = elementRef.current;
-    if (!node) return;
-
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry && entry.isIntersecting) {
-          setIsVisible(true);
-          if (shouldTriggerOnce) {
-            observer.unobserve(node);
-          }
-        } else if (!shouldTriggerOnce) {
-          setIsVisible(false);
-        }
-      },
-      {
-        threshold,
-        rootMargin: '0px 0px -40px 0px',
-      }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, shouldTriggerOnce, isReduced]);
+  const { ref: elementRef, isVisible, hasSettled } = useInViewReveal<HTMLElement>({
+    threshold,
+    rootMargin: '0px 0px -20px 0px',
+    triggerOnce: shouldTriggerOnce,
+    isReduced,
+    settleMs: duration + delay + 60,
+  });
 
   const animationStyles: React.CSSProperties = isReduced
     ? {
@@ -81,12 +47,16 @@ export const SlideUp: React.FC<SlideUpProps> = ({
       }
     : {
         opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${distance}px, 0)`,
+        transform: isVisible
+          ? hasSettled
+            ? 'none'
+            : 'translate3d(0, 0, 0)'
+          : `translate3d(0, ${distance}px, 0)`,
         transitionProperty: 'opacity, transform',
         transitionDuration: `${duration}ms`,
         transitionTimingFunction: MOTION_EASINGS.standard,
         transitionDelay: `${delay}ms`,
-        willChange: isVisible ? 'auto' : 'opacity, transform',
+        willChange: isVisible && !hasSettled ? 'opacity, transform' : 'auto',
         ...style,
       };
 

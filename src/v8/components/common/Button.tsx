@@ -62,13 +62,13 @@ export const Button: React.FC<ButtonProps> = ({
   // Variant specifications
   const variantClasses: Record<ButtonVariant, string> = {
     'primary-bronze':
-      'bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
+      'btn-gold-contrast bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
     primary:
-      'bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
+      'btn-gold-contrast bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
     'secondary-outline':
-      'bg-transparent hover:bg-[#183529]/40 active:bg-[#183529]/70 text-[#F1EBDD] border border-[#B49A64]/40 hover:border-[#B49A64]',
+      'bg-transparent hover:bg-[#183529]/40 active:bg-[#183529]/70 text-[#F1EBDD] border border-[#B49A64]/40 hover:border-[#B49A64] hover:shadow-gold-glow',
     secondary:
-      'bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-[#B49A64]/30 shadow-sm',
+      'bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-[#B49A64]/35 hover:border-[#B49A64]/80 hover:shadow-card shadow-sm',
     outline:
       'bg-transparent hover:bg-[#B49A64]/10 active:bg-[#B49A64]/20 text-[#7E5E1E] border border-[#B49A64]',
     'subtle-ghost':
@@ -92,7 +92,7 @@ export const Button: React.FC<ButtonProps> = ({
       ) : (
         leftIcon && <span className="shrink-0">{leftIcon}</span>
       )}
-      {children && <span>{children}</span>}
+      {children && <span className="inline-flex flex-wrap items-center justify-center gap-2">{children}</span>}
       {!isLoading && rightIcon && <span className="shrink-0">{rightIcon}</span>}
       {!isLoading && (dualArrow || showArrow) && (
         <span className="dual-arrow-badge ml-1" aria-hidden="true">

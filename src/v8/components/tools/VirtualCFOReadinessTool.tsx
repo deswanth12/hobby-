@@ -169,6 +169,8 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
 
   return (
     <div className="w-full bg-[#071B14] text-[#F1EBDD] rounded-3xl border border-[#B49A64]/40 p-4 sm:p-7 lg:p-10 shadow-2xl relative overflow-hidden texture-architectural-lines">
+      {/* Top Metallic Hairline */}
+      <div className="absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent pointer-events-none" aria-hidden="true" />
       {/* Corner Brackets */}
       <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#B49A64]/60 rounded-tl-sm pointer-events-none" aria-hidden="true" />
       <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#B49A64]/60 rounded-tr-sm pointer-events-none" aria-hidden="true" />
@@ -198,7 +200,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#D8D0BE] hover:text-[#B49A64] hover:border-[#B49A64] transition-colors min-h-[44px] shrink-0 self-start md:self-center"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#D8D0BE] hover:text-[#B49A64] hover:border-[#B49A64] transition-colors min-h-[44px] shrink-0 self-start md:self-center btn-tactile"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset Tool</span>
@@ -226,8 +228,9 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
                 <button
                   key={b.band}
                   type="button"
+                  aria-pressed={turnoverBand === b.band}
                   onClick={() => setTurnoverBand(b.band)}
-                  className={`p-2.5 rounded-xl border text-center transition-all min-h-[44px] ${
+                  className={`p-2.5 rounded-xl border text-center transition-all min-h-[44px] btn-tactile ${
                     turnoverBand === b.band
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] ring-1 ring-[#B49A64]'
                       : 'bg-[#0B241C] border-[#B49A64]/20 text-[#D8D0BE] hover:border-[#B49A64]/60'
@@ -245,7 +248,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <div className="space-y-1.5">
               <label className="text-xs text-[#AAB4A0] flex items-center justify-between">
                 <span>Debtor Days (DSO)</span>
-                <span className="font-mono text-[#B49A64] font-bold">{debtorDays} Days</span>
+                <span className="font-mono text-[#B49A64] font-bold tabular-nums">{debtorDays} Days</span>
               </label>
               <select
                 value={debtorDays}
@@ -262,7 +265,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <div className="space-y-1.5">
               <label className="text-xs text-[#AAB4A0] flex items-center justify-between">
                 <span>Inventory Days (DIO)</span>
-                <span className="font-mono text-[#B49A64] font-bold">{inventoryDays} Days</span>
+                <span className="font-mono text-[#B49A64] font-bold tabular-nums">{inventoryDays} Days</span>
               </label>
               <select
                 value={inventoryDays}
@@ -279,7 +282,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <div className="space-y-1.5">
               <label className="text-xs text-[#AAB4A0] flex items-center justify-between">
                 <span>Creditor Days (DPO)</span>
-                <span className="font-mono text-[#B49A64] font-bold">{payableDays} Days</span>
+                <span className="font-mono text-[#B49A64] font-bold tabular-nums">{payableDays} Days</span>
               </label>
               <select
                 value={payableDays}
@@ -351,22 +354,29 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
         </div>
 
         {/* Right Diagnostics Assessment Column */}
-        <div className="lg:col-span-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl space-y-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl space-y-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/45 to-transparent pointer-events-none" aria-hidden="true" />
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#B49A64]/20">
               <span className="font-mono text-xs font-bold text-[#B49A64] uppercase tracking-wider">
                 Financial Health Score
               </span>
-              <span className="font-mono text-lg font-black text-[#F1EBDD] bg-[#183529] px-3 py-1 rounded-full border border-[#B49A64]/40">
+              <span
+                key={`score-${assessment.score}`}
+                className="font-mono text-lg font-black text-[#F1EBDD] bg-[#183529] px-3 py-1 rounded-full border border-[#B49A64]/40 tabular-nums stat-value-flash"
+              >
                 {assessment.score} / 100
               </span>
             </div>
 
             {/* Cash Conversion Cycle Card */}
-            <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2">
+            <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2 surface-sheen relative overflow-hidden">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#AAB4A0]">Cash Conversion Cycle (CCC)</span>
-                <span className={`font-mono font-bold text-base ${assessment.ccc <= 45 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                <span
+                  key={`ccc-${assessment.ccc}`}
+                  className={`font-mono font-bold text-base tabular-nums stat-value-flash ${assessment.ccc <= 45 ? 'text-emerald-300' : 'text-amber-300'}`}
+                >
                   {assessment.ccc} Days
                 </span>
               </div>
@@ -376,28 +386,34 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             </div>
 
             {/* Estimated Locked Capital */}
-            <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-1.5 surface-sheen relative overflow-hidden">
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#B49A64] block">
                 Estimated Working Capital Drag
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-serif font-black text-[#F1EBDD]">
+                <span
+                  key={`drag-${assessment.estimatedLockedCapitalLakhs}`}
+                  className="text-xl sm:text-2xl font-serif font-black text-[#F1EBDD] tabular-nums stat-value-flash"
+                >
                   ~₹{assessment.estimatedLockedCapitalLakhs} Lakhs
                 </span>
                 <span className="text-[11px] text-[#AAB4A0]">tied up in working capital</span>
               </div>
-              <p className="text-[10px] text-[#AAB4A0] leading-tight">
+              <p className="text-[10px] text-[#AAB4A0] leading-tight tabular-nums">
                 A 15-day reduction in debtor collections can release ~₹{Math.round((assessment.estimatedLockedCapitalLakhs * 15) / (assessment.ccc || 1))} Lakhs directly into treasury cash.
               </p>
             </div>
 
             {/* Bank CMA Credit Readiness Card */}
-            <div className="p-4 rounded-xl bg-[#183529] border border-[#B49A64]/40 space-y-2">
+            <div className="p-4 rounded-xl bg-[#183529] border border-[#B49A64]/40 space-y-2 surface-sheen relative overflow-hidden">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[10px] uppercase font-mono tracking-wider text-[#B49A64]">
                   Bank CMA Credit Readiness
                 </span>
-                <span className="text-xs font-bold text-emerald-300">
+                <span
+                  key={`tier-${assessment.cmaTier}`}
+                  className="text-xs font-bold text-emerald-300 stat-value-flash"
+                >
                   {assessment.cmaTier}
                 </span>
               </div>
@@ -433,7 +449,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <button
               type="button"
               onClick={handleWhatsAppConsult}
-              className="w-full py-3 px-4 rounded-xl bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border border-[#B49A64]/60 min-h-[44px] shadow-sm hover:shadow-md"
+              className="w-full py-3 px-4 rounded-xl bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border border-[#B49A64]/60 min-h-[44px] shadow-sm hover:shadow-md btn-tactile"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400" />
               <span>Discuss Diagnostic on WhatsApp</span>
@@ -442,16 +458,16 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <button
               type="button"
               onClick={handleConsult}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer"
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer btn-tactile"
             >
               <span>Consult Chambers with Assessment</span>
-              <ArrowRight className="w-4 h-4 text-[#071B14] transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 text-[#071B14] transition-transform motion-safe:group-hover:translate-x-1 motion-reduce:transition-none" />
             </button>
 
             <button
               type="button"
               onClick={handleCopy}
-              className={`w-full py-2.5 px-3 rounded-xl bg-[#183529] hover:bg-[#071B14] border font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px] ${
+              className={`w-full py-2.5 px-3 rounded-xl bg-[#183529] hover:bg-[#071B14] border font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px] btn-tactile ${
                 copyError
                   ? 'border-amber-500/60 text-amber-300'
                   : 'border-[#B49A64]/40 text-[#B49A64]'

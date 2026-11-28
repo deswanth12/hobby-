@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { useInViewReveal } from './useInViewReveal';
 
 export interface CountUpProps {
   value: number;
@@ -30,7 +31,7 @@ export const CountUp: React.FC<CountUpProps> = ({
   duration,
   delayMs = 0,
   delay,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   triggerOnce,
   className = '',
@@ -39,18 +40,45 @@ export const CountUp: React.FC<CountUpProps> = ({
   as: Component = 'span',
 }) => {
   const isReduced = useReducedMotion();
-  const elementRef = useRef<HTMLElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const snappedForPrintRef = useRef<boolean>(false);
   const [displayValue, setDisplayValue] = useState<number>(() => (isReduced ? value : start));
-  const [hasStarted, setHasStarted] = useState<boolean>(false);
 
   const effectiveDuration = duration !== undefined ? duration : durationMs;
   const effectiveDelay = delay !== undefined ? delay : delayMs;
   const shouldTriggerOnce = triggerOnce !== undefined ? triggerOnce : once;
 
+  const snapToFinal = useCallback(() => {
+    snappedForPrintRef.current = true;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    setDisplayValue(value);
+  }, [value]);
+
+  const { ref: elementRef, isVisible: hasStarted } = useInViewReveal<HTMLElement>({
+    threshold,
+    rootMargin: '0px 0px -20px 0px',
+    triggerOnce: shouldTriggerOnce,
+    isReduced,
+    onBeforePrint: snapToFinal,
+  });
+
+  // Reset print-snap flag after printing finishes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleAfterPrint = () => {
+      snappedForPrintRef.current = false;
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
   // Reduced motion: immediately render final value
   useEffect(() => {
     if (isReduced) {
+      snappedForPrintRef.current = false;
       setDisplayValue(value);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
@@ -59,50 +87,27 @@ export const CountUp: React.FC<CountUpProps> = ({
     }
   }, [isReduced, value]);
 
-  // Observer to trigger counting when visible
-  useEffect(() => {
-    if (isReduced) {
-      setDisplayValue(value);
-      return;
-    }
-
-    const node = elementRef.current;
-    if (!node) return;
-
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setDisplayValue(value);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry && entry.isIntersecting) {
-          setHasStarted(true);
-          if (shouldTriggerOnce) {
-            observer.unobserve(node);
-          }
-        } else if (!shouldTriggerOnce) {
-          setHasStarted(false);
-          setDisplayValue(start);
-        }
-      },
-      {
-        threshold,
-        rootMargin: '0px 0px -20px 0px',
-      }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, shouldTriggerOnce, isReduced, start, value]);
-
   // Animation frame loop
   useEffect(() => {
-    if (!hasStarted || isReduced) {
+    if (isReduced) {
+      return;
+    }
+
+    if (!hasStarted) {
+      snappedForPrintRef.current = false;
+      if (!shouldTriggerOnce) {
+        setDisplayValue(start);
+      }
+      return;
+    }
+
+    if (snappedForPrintRef.current) {
+      setDisplayValue(value);
+      return;
+    }
+
+    if (effectiveDuration <= 0) {
+      setDisplayValue(value);
       return;
     }
 
@@ -110,6 +115,7 @@ export const CountUp: React.FC<CountUpProps> = ({
     let timerId: ReturnType<typeof setTimeout> | null = null;
 
     const step = (timestamp: number) => {
+      if (snappedForPrintRef.current) return;
       if (startTime === null) {
         startTime = timestamp;
       }
@@ -132,7 +138,9 @@ export const CountUp: React.FC<CountUpProps> = ({
 
     if (effectiveDelay > 0) {
       timerId = setTimeout(() => {
-        rafRef.current = requestAnimationFrame(step);
+        if (!snappedForPrintRef.current) {
+          rafRef.current = requestAnimationFrame(step);
+        }
       }, effectiveDelay);
     } else {
       rafRef.current = requestAnimationFrame(step);
@@ -145,7 +153,7 @@ export const CountUp: React.FC<CountUpProps> = ({
         rafRef.current = null;
       }
     };
-  }, [hasStarted, isReduced, start, value, effectiveDuration, effectiveDelay]);
+  }, [hasStarted, isReduced, shouldTriggerOnce, start, value, effectiveDuration, effectiveDelay]);
 
   // Format value with decimals and custom formatter if provided
   const formattedNumber = (): string => {

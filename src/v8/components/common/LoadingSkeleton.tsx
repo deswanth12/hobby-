@@ -42,7 +42,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
       return (
         <div
           key={key}
-          className={`animate-pulse bg-[#183529]/10 rounded-2xl p-6 border border-[#B49A64]/15 space-y-4 ${className}`}
+          className={`motion-safe:animate-pulse bg-[#183529]/10 rounded-2xl p-6 border border-[#B49A64]/15 space-y-4 ${className}`}
           style={{ width, height }}
         >
           <div className="w-2/5 h-3 bg-[#183529]/20 rounded" />
@@ -61,7 +61,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
 
     if (variant === 'article') {
       return (
-        <div key={key} className={`animate-pulse space-y-4 w-full ${className}`}>
+        <div key={key} className={`motion-safe:animate-pulse space-y-4 w-full ${className}`}>
           <div className="w-full h-64 bg-[#183529]/15 rounded-2xl" />
           <div className="w-1/3 h-4 bg-[#183529]/20 rounded" />
           <div className="w-3/4 h-8 bg-[#183529]/25 rounded" />
@@ -77,7 +77,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
     return (
       <div
         key={key}
-        className={`animate-pulse bg-[#183529]/15 ${getVariantStyles()} ${className}`}
+        className={`motion-safe:animate-pulse bg-[#183529]/15 ${getVariantStyles()} ${className}`}
         style={{
           width,
           height,

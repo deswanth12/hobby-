@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 import { MOTION_EASINGS } from './motionTokens';
 
@@ -22,77 +22,103 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
   const isReduced = useReducedMotion();
   const effectiveDuration = duration !== undefined ? duration : durationMs;
 
-  const [currentPath, setCurrentPath] = useState<string>(() => {
-    if (locationKey) return locationKey;
-    if (typeof window !== 'undefined') return window.location.pathname;
-    return '/';
-  });
-
+  const prevLocationKeyRef = useRef<string | undefined>(locationKey);
+  const rafOuterRef = useRef<number | null>(null);
+  const rafInnerRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+  const effectiveDurationRef = useRef<number>(effectiveDuration);
+  effectiveDurationRef.current = effectiveDuration;
   const [isEntered, setIsEntered] = useState<boolean>(true);
+  const [hasSettled, setHasSettled] = useState<boolean>(true);
+
+  const clearPendingEntrance = () => {
+    if (rafOuterRef.current !== null) {
+      cancelAnimationFrame(rafOuterRef.current);
+      rafOuterRef.current = null;
+    }
+    if (rafInnerRef.current !== null) {
+      cancelAnimationFrame(rafInnerRef.current);
+      rafInnerRef.current = null;
+    }
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+  };
+
+  const triggerEntrance = () => {
+    clearPendingEntrance();
+
+    setHasSettled(false);
+    setIsEntered(false);
+    rafOuterRef.current = requestAnimationFrame(() => {
+      rafOuterRef.current = null;
+      rafInnerRef.current = requestAnimationFrame(() => {
+        rafInnerRef.current = null;
+        setIsEntered(true);
+        settleTimerRef.current = window.setTimeout(() => {
+          settleTimerRef.current = null;
+          setHasSettled(true);
+        }, Math.max(0, effectiveDurationRef.current) + 50);
+      });
+    });
+  };
 
   useEffect(() => {
-    if (locationKey && locationKey !== currentPath) {
-      setCurrentPath(locationKey);
-      if (!isReduced) {
-        setIsEntered(false);
-        const rafId = requestAnimationFrame(() => setIsEntered(true));
-        return () => cancelAnimationFrame(rafId);
-      }
+    if (isReduced) {
+      clearPendingEntrance();
+      setIsEntered(true);
+      setHasSettled(true);
+      prevLocationKeyRef.current = locationKey;
+      return;
     }
-  }, [locationKey, currentPath, isReduced]);
+
+    if (locationKey !== undefined && locationKey !== prevLocationKeyRef.current) {
+      prevLocationKeyRef.current = locationKey;
+      triggerEntrance();
+    }
+  }, [locationKey, isReduced]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
       if (!isReduced) {
-        setIsEntered(false);
-        const rafId = requestAnimationFrame(() => setIsEntered(true));
-        return () => cancelAnimationFrame(rafId);
+        triggerEntrance();
       }
     };
 
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [isReduced]);
-
-  useEffect(() => {
-    if (isReduced) {
-      setIsEntered(true);
-      return;
-    }
-
-    setIsEntered(false);
-    const rafId = requestAnimationFrame(() => {
-      setIsEntered(true);
-    });
-
     return () => {
-      cancelAnimationFrame(rafId);
+      window.removeEventListener('popstate', handlePopState);
+      clearPendingEntrance();
     };
   }, [isReduced]);
 
-  if (isReduced) {
-    return (
-      <div className={`v8-page-transition ${className}`.trim()} style={style}>
-        {children}
-      </div>
-    );
-  }
-
-  const animationStyles: React.CSSProperties = {
-    opacity: isEntered ? 1 : 0.94,
-    transform: isEntered ? 'translate3d(0, 0, 0)' : 'translate3d(0, 6px, 0)',
-    transitionProperty: 'opacity, transform',
-    transitionDuration: `${effectiveDuration}ms`,
-    transitionTimingFunction: MOTION_EASINGS.standard,
-    ...style,
-  };
+  const animationStyles: React.CSSProperties = isReduced
+    ? {
+        opacity: 1,
+        transform: 'none',
+        transition: 'none',
+        willChange: 'auto',
+        ...style,
+      }
+    : {
+        opacity: isEntered ? 1 : 0.94,
+        transform: isEntered
+          ? hasSettled
+            ? 'none'
+            : 'translate3d(0, 0, 0)'
+          : 'translate3d(0, 6px, 0)',
+        transitionProperty: 'opacity, transform',
+        transitionDuration: `${effectiveDuration}ms`,
+        transitionTimingFunction: MOTION_EASINGS.standard,
+        willChange: isEntered && !hasSettled ? 'opacity, transform' : 'auto',
+        ...style,
+      };
 
   return (
     <div
-      key={currentPath}
       className={`v8-page-transition ${className}`.trim()}
       style={animationStyles}
     >

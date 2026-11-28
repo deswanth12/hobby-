@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   CheckSquare, 
   X, 
@@ -149,28 +150,84 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'tax' | 'incorporation' | 'gst'>(defaultTab);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     setActiveTab(defaultTab);
   }, [defaultTab]);
 
   useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    document.body.style.overflow = 'hidden';
+
+    const rafId = requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusables = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => {
+          const style = window.getComputedStyle(el);
+          return (
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            (el.offsetParent !== null || el.getClientRects().length > 0)
+          );
+        });
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          modalRef.current.focus();
+          return;
+        }
+
+        const firstElement = focusables[0];
+        const lastElement = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        const isInside = active ? modalRef.current.contains(active) : false;
+
+        if (e.shiftKey) {
+          if (!isInside || active === firstElement || active === modalRef.current) {
+            e.preventDefault();
+            lastElement.focus();
+          }
+        } else if (!isInside || active === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
+        }
       }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    } else {
-      document.body.style.overflow = '';
-    }
+
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      cancelAnimationFrame(rafId);
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev?.isConnected) {
+        requestAnimationFrame(() => prev.focus());
+      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -206,51 +263,54 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
   const cleanPhone = (FIRM_DATA.contact.primaryPhoneClean || '919626350900').replace(/[^0-9]/g, '');
   const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReviewMessage)}`;
 
-  return (
+  return createPortal(
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#071B14]/80 backdrop-blur-md transition-opacity duration-300"
+      ref={modalRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#071B14]/80 backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="checklist-title"
     >
       <div 
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-[#F1EBDD] text-[#183529] rounded-3xl border-2 border-[#B49A64]/60 shadow-2xl overflow-hidden font-sans animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-[#F1EBDD] text-[#183529] rounded-3xl border-2 border-[#B49A64]/60 shadow-2xl overflow-hidden font-sans v8-modal-reveal"
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-[#B49A64]/30 bg-[#0B241C] text-[#F1EBDD]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64]">
+        <div className="shrink-0 flex items-start sm:items-center justify-between gap-2 p-4 sm:p-6 border-b border-[#B49A64]/30 bg-[#0B241C] text-[#F1EBDD]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#183529] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] shrink-0">
               <CheckSquare className="w-5 h-5 text-[#B49A64]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#B49A64]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#B49A64] whitespace-nowrap">
                   Statutory Toolkit
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#183529] text-[#B49A64] border border-[#B49A64]/30 font-mono">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#183529] text-[#B49A64] border border-[#B49A64]/30 font-mono whitespace-nowrap shrink-0">
                   FY 2026-27
                 </span>
               </div>
-              <h2 id="checklist-title" className="font-serif text-lg sm:text-xl font-bold text-[#F1EBDD]">
+              <h2 id="checklist-title" className="font-serif text-base sm:text-xl font-bold text-[#F1EBDD] leading-snug mt-0.5">
                 Statutory Compliance & Due-Date Checklists
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handlePrint}
-              className="p-2 rounded-xl text-[#F1EBDD]/80 hover:text-[#B49A64] hover:bg-[#183529] transition-colors"
+              className="btn-tactile min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-xl text-[#F1EBDD]/80 hover:text-[#B49A64] hover:bg-[#183529] transition-colors motion-reduce:transition-none"
               title="Print or Save as PDF"
               aria-label="Print or Save Checklist as PDF"
             >
               <Printer className="w-5 h-5" />
             </button>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-[#F1EBDD]/80 hover:text-rose-400 hover:bg-[#183529] transition-colors"
+              className="btn-tactile min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-xl text-[#F1EBDD]/80 hover:text-rose-400 hover:bg-[#183529] transition-colors motion-reduce:transition-none"
               title="Close modal"
               aria-label="Close modal"
             >
@@ -260,59 +320,75 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
         </div>
 
         {/* Tab Selection Bar */}
-        <div className="flex border-b border-[#B49A64]/30 bg-[#071B14] px-4 sm:px-6 pt-3 gap-2 overflow-x-auto scrollbar-none">
+        <div
+          role="tablist"
+          aria-label="Statutory compliance checklists"
+          className="shrink-0 flex flex-wrap border-b border-[#B49A64]/30 bg-[#071B14] px-4 sm:px-6 pt-3 pb-3 sm:pb-0 gap-2"
+        >
           <button
             type="button"
+            role="tab"
+            id="checklist-tab-tax"
+            aria-selected={activeTab === 'tax'}
+            aria-controls="checklist-tabpanel"
             onClick={() => setActiveTab('tax')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold transition-all border-t-2 ${
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-b-none sm:rounded-t-xl text-xs sm:text-sm font-semibold leading-snug transition-colors motion-reduce:transition-none border sm:border-b-0 sm:border-t-2 max-w-full ${
               activeTab === 'tax'
                 ? 'bg-[#F1EBDD] text-[#071B14] border-[#B49A64]'
-                : 'text-[#D8D0BE] border-transparent hover:text-white hover:bg-[#183529]/40'
+                : 'text-[#D8D0BE] border-[#B49A64]/20 sm:border-transparent hover:text-white hover:bg-[#183529]/40'
             }`}
           >
-            <FileText className="w-4 h-4 text-[#B49A64]" />
-            <span>Income Tax & Advance Tax</span>
+            <FileText className="w-4 h-4 text-[#B49A64] shrink-0" />
+            <span className="whitespace-nowrap">Income Tax & Advance Tax</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            id="checklist-tab-incorporation"
+            aria-selected={activeTab === 'incorporation'}
+            aria-controls="checklist-tabpanel"
             onClick={() => setActiveTab('incorporation')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold transition-all border-t-2 ${
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-b-none sm:rounded-t-xl text-xs sm:text-sm font-semibold leading-snug transition-colors motion-reduce:transition-none border sm:border-b-0 sm:border-t-2 max-w-full ${
               activeTab === 'incorporation'
                 ? 'bg-[#F1EBDD] text-[#071B14] border-[#B49A64]'
-                : 'text-[#D8D0BE] border-transparent hover:text-white hover:bg-[#183529]/40'
+                : 'text-[#D8D0BE] border-[#B49A64]/20 sm:border-transparent hover:text-white hover:bg-[#183529]/40'
             }`}
           >
-            <Building2 className="w-4 h-4 text-[#B49A64]" />
-            <span>Company Incorporation (SPICe+)</span>
+            <Building2 className="w-4 h-4 text-[#B49A64] shrink-0" />
+            <span className="whitespace-nowrap">Company Incorporation (SPICe+)</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            id="checklist-tab-gst"
+            aria-selected={activeTab === 'gst'}
+            aria-controls="checklist-tabpanel"
             onClick={() => setActiveTab('gst')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold transition-all border-t-2 ${
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-b-none sm:rounded-t-xl text-xs sm:text-sm font-semibold leading-snug transition-colors motion-reduce:transition-none border sm:border-b-0 sm:border-t-2 max-w-full ${
               activeTab === 'gst'
                 ? 'bg-[#F1EBDD] text-[#071B14] border-[#B49A64]'
-                : 'text-[#D8D0BE] border-transparent hover:text-white hover:bg-[#183529]/40'
+                : 'text-[#D8D0BE] border-[#B49A64]/20 sm:border-transparent hover:text-white hover:bg-[#183529]/40'
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-[#B49A64]" />
-            <span>GST 4-Way Reconciliation</span>
+            <ShieldCheck className="w-4 h-4 text-[#B49A64] shrink-0" />
+            <span className="whitespace-nowrap">GST 4-Way Reconciliation</span>
           </button>
         </div>
 
         {/* Progress Strip */}
-        <div className="bg-[#E4DAC7] px-4 sm:px-6 py-2.5 flex items-center justify-between border-b border-[#B49A64]/30 text-xs text-[#071B14]">
-          <div className="flex items-center gap-2">
-            <span className="font-bold">{currentTabTitle}</span>
+        <div className="shrink-0 bg-[#E4DAC7] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#B49A64]/30 text-xs text-[#071B14]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-bold leading-snug">{currentTabTitle}</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono font-bold text-[#183529]">
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="font-mono font-bold text-[#183529] tabular-nums whitespace-nowrap">
               {completedCount} of {currentList.length} verified ({percentage}%)
             </span>
-            <div className="w-20 sm:w-28 h-2 rounded-full bg-[#D8D0BE] overflow-hidden">
+            <div className="w-20 sm:w-28 h-2 rounded-full bg-[#D8D0BE] overflow-hidden shrink-0">
               <div 
-                className="h-full bg-emerald-700 transition-all duration-300 rounded-full"
+                className="h-full bg-emerald-700 transition-[width] duration-300 ease-editorial motion-reduce:transition-none rounded-full"
                 style={{ width: `${percentage}%` }}
               />
             </div>
@@ -320,14 +396,20 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
         </div>
 
         {/* Checklist Content Body */}
-        <div className="flex-grow overflow-y-auto p-4 sm:p-6 space-y-3 print:overflow-visible">
+        <div
+          role="tabpanel"
+          id="checklist-tabpanel"
+          aria-labelledby={`checklist-tab-${activeTab}`}
+          className="flex-grow min-h-0 overflow-y-auto p-4 sm:p-6 space-y-3 print:overflow-visible"
+        >
           {currentList.map((item, idx) => {
             const isChecked = Boolean(checkedItems[item.id]);
             return (
               <div
                 key={item.id}
+                data-checked={isChecked}
                 onClick={() => toggleItem(item.id)}
-                className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 ${
+                className={`p-3.5 sm:p-4 rounded-2xl border transition-[background-color,border-color,transform] duration-200 active:scale-[0.995] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer flex items-start gap-3.5 ${
                   isChecked
                     ? 'bg-emerald-50/70 border-emerald-500/40 text-[#071B14]'
                     : 'bg-white/80 border-[#B49A64]/20 hover:border-[#B49A64]/60 text-[#183529]'
@@ -336,6 +418,7 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
                 <input
                   type="checkbox"
                   checked={isChecked}
+                  onClick={(e) => e.stopPropagation()}
                   onChange={() => toggleItem(item.id)}
                   className="w-5 h-5 mt-0.5 rounded text-emerald-700 focus:ring-[#B49A64] border-gray-300 shrink-0 cursor-pointer"
                   aria-label={item.label}
@@ -359,19 +442,19 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-6 border-t border-[#B49A64]/30 bg-[#0B241C] flex flex-col sm:flex-row items-center justify-between gap-3 text-[#F1EBDD]">
-          <div className="text-xs text-[#D8D0BE] flex items-center gap-2 text-center sm:text-left">
+        <div className="shrink-0 p-4 sm:p-6 border-t border-[#B49A64]/30 bg-[#0B241C] flex flex-col md:flex-row md:items-center justify-between gap-3 text-[#F1EBDD]">
+          <div className="min-w-0 flex-1 text-xs text-[#D8D0BE] flex items-center justify-center md:justify-start gap-2 text-center md:text-left">
             <AlertCircle className="w-4 h-4 text-[#B49A64] shrink-0" />
             <span>Need independent partner review? CA Kavitha Vijay provides direct statutory certification.</span>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="shrink-0 flex flex-wrap items-center justify-center md:justify-end gap-2.5 w-full md:w-auto">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-[#B49A64]/50 bg-[#183529] hover:bg-[#294B39] text-xs font-semibold transition-colors min-h-[44px]"
+              className="btn-tactile flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-[#B49A64]/50 bg-[#183529] hover:bg-[#294B39] text-xs font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none min-h-[44px]"
             >
-              <Download className="w-3.5 h-3.5 text-[#B49A64]" />
+              <Download className="w-3.5 h-3.5 text-[#B49A64] shrink-0" />
               <span>Print / Save PDF</span>
             </button>
 
@@ -379,15 +462,16 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#B49A64] hover:bg-[#F1EBDD] text-[#071B14] text-xs font-bold uppercase tracking-wider transition-all min-h-[44px] shadow-lg"
+              className="btn-tactile flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#B49A64] hover:bg-[#F1EBDD] text-[#071B14] text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors motion-reduce:transition-none min-h-[44px] shadow-lg"
             >
-              <Share2 className="w-3.5 h-3.5 text-[#071B14]" />
+              <Share2 className="w-3.5 h-3.5 text-[#071B14] shrink-0" />
               <span>Submit for CA Review</span>
             </a>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

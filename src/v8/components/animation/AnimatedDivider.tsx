@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { useInViewReveal } from './useInViewReveal';
 import { MOTION_EASINGS, BOTANICAL_COLORS } from './motionTokens';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
@@ -35,15 +36,13 @@ export const AnimatedDivider: React.FC<AnimatedDividerProps> = ({
   thickness = 1,
   origin,
   hasEndpointDots = false,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   triggerOnce,
   className = '',
   style = {},
 }) => {
   const isReduced = useReducedMotion();
-  const elementRef = useRef<HTMLDivElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(() => isReduced);
 
   const effectiveDuration = duration !== undefined ? duration : durationMs;
   const effectiveDelay = delay !== undefined ? delay : delayMs;
@@ -52,44 +51,13 @@ export const AnimatedDivider: React.FC<AnimatedDividerProps> = ({
   const defaultOrigin = orientation === 'horizontal' ? 'left' : 'top';
   const effectiveOrigin = origin || defaultOrigin;
 
-  useEffect(() => {
-    if (isReduced) {
-      setIsVisible(true);
-      return;
-    }
-
-    const node = elementRef.current;
-    if (!node) return;
-
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry && entry.isIntersecting) {
-          setIsVisible(true);
-          if (shouldTriggerOnce) {
-            observer.unobserve(node);
-          }
-        } else if (!shouldTriggerOnce) {
-          setIsVisible(false);
-        }
-      },
-      {
-        threshold,
-        rootMargin: '0px 0px -30px 0px',
-      }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, shouldTriggerOnce, isReduced]);
+  const { ref: elementRef, isVisible, hasSettled } = useInViewReveal<HTMLDivElement>({
+    threshold,
+    rootMargin: '0px 0px -20px 0px',
+    triggerOnce: shouldTriggerOnce,
+    isReduced,
+    settleMs: effectiveDuration + effectiveDelay + 60,
+  });
 
   const getColor = (): string => {
     switch (variant) {
@@ -146,7 +114,7 @@ export const AnimatedDivider: React.FC<AnimatedDividerProps> = ({
         transitionDuration: `${effectiveDuration}ms`,
         transitionTimingFunction: MOTION_EASINGS.editorial,
         transitionDelay: `${effectiveDelay}ms`,
-        willChange: isVisible ? 'auto' : 'transform',
+        willChange: isVisible && !hasSettled ? 'transform' : 'auto',
         width: isHorizontal ? (typeof length === 'number' ? `${length}px` : length) : `${thickness}px`,
         height: isHorizontal ? `${thickness}px` : (typeof length === 'number' ? `${length}px` : length),
       };
@@ -161,7 +129,7 @@ export const AnimatedDivider: React.FC<AnimatedDividerProps> = ({
     >
       {hasEndpointDots && isHorizontal && (
         <span
-          className="inline-block rounded-full flex-shrink-0 transition-opacity duration-300"
+          className="inline-block rounded-full flex-shrink-0 transition-opacity duration-300 motion-reduce:transition-none"
           style={{
             width: `${thickness + 3}px`,
             height: `${thickness + 3}px`,
@@ -179,7 +147,7 @@ export const AnimatedDivider: React.FC<AnimatedDividerProps> = ({
 
       {hasEndpointDots && isHorizontal && (
         <span
-          className="inline-block rounded-full flex-shrink-0 transition-opacity duration-300"
+          className="inline-block rounded-full flex-shrink-0 transition-opacity duration-300 motion-reduce:transition-none"
           style={{
             width: `${thickness + 3}px`,
             height: `${thickness + 3}px`,

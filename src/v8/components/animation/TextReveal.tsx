@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useReducedMotion } from './useReducedMotion';
+import { useInViewReveal } from './useInViewReveal';
 import { MOTION_EASINGS } from './motionTokens';
 
 export type TextRevealMode = 'word' | 'character' | 'line';
@@ -33,7 +34,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
   delayMs = 0,
   delay,
   triggerOnScroll = true,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   triggerOnce,
   className = '',
@@ -42,10 +43,6 @@ export const TextReveal: React.FC<TextRevealProps> = ({
   highlightClassName = 'text-[#B49A64]',
 }) => {
   const isReduced = useReducedMotion();
-  const elementRef = useRef<HTMLElement | null>(null);
-
-  // If triggerOnScroll is false or reduced motion is active, start visible immediately
-  const [isVisible, setIsVisible] = useState<boolean>(() => !triggerOnScroll || isReduced);
 
   const effectiveDuration = duration !== undefined ? duration : durationMs;
   const effectiveDelay = delay !== undefined ? delay : delayMs;
@@ -53,45 +50,6 @@ export const TextReveal: React.FC<TextRevealProps> = ({
 
   const defaultStagger = mode === 'character' ? 25 : mode === 'line' ? 120 : 60;
   const effectiveStagger = staggerMs !== undefined ? staggerMs : defaultStagger;
-
-  useEffect(() => {
-    if (isReduced || !triggerOnScroll) {
-      setIsVisible(true);
-      return;
-    }
-
-    const node = elementRef.current;
-    if (!node) return;
-
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry && entry.isIntersecting) {
-          setIsVisible(true);
-          if (shouldTriggerOnce) {
-            observer.unobserve(node);
-          }
-        } else if (!shouldTriggerOnce) {
-          setIsVisible(false);
-        }
-      },
-      {
-        threshold,
-        rootMargin: '0px 0px -40px 0px',
-      }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [threshold, shouldTriggerOnce, isReduced, triggerOnScroll]);
 
   // Clean normalized highlight lookup
   const cleanHighlightSet = useMemo(() => {
@@ -109,6 +67,15 @@ export const TextReveal: React.FC<TextRevealProps> = ({
     return text.split(' ');
   }, [text, mode]);
 
+  const { ref: elementRef, isVisible, hasSettled } = useInViewReveal<HTMLElement>({
+    threshold,
+    rootMargin: '0px 0px -20px 0px',
+    triggerOnce: shouldTriggerOnce,
+    disabled: !triggerOnScroll,
+    isReduced,
+    settleMs: effectiveDuration + effectiveDelay + tokens.length * effectiveStagger + 60,
+  });
+
   // Under reduced motion, return plain accessible markup without tokenized spans
   if (isReduced) {
     return (
@@ -119,6 +86,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
             <React.Fragment key={idx}>
               <span className={isHighlighted ? highlightClassName : undefined}>{token}</span>
               {mode === 'word' && idx < tokens.length - 1 ? ' ' : null}
+              {mode === 'line' && idx < tokens.length - 1 ? <br /> : null}
             </React.Fragment>
           );
         })}
@@ -136,26 +104,30 @@ export const TextReveal: React.FC<TextRevealProps> = ({
       <span className="sr-only">{text}</span>
 
       {/* Visual staggered masked tokens */}
-      <span aria-hidden="true" className="inline-block">
+      <span aria-hidden="true" className={mode === 'line' ? 'block' : 'inline-block'}>
         {tokens.map((token, idx) => {
           const isHighlighted = cleanHighlightSet.has(token.replace(/[^a-zA-Z0-9]/g, '').toLowerCase());
           const tokenDelay = effectiveDelay + idx * effectiveStagger;
 
           const innerStyle: React.CSSProperties = {
             display: 'inline-block',
-            transform: isVisible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 105%, 0)',
+            transform: isVisible
+              ? hasSettled
+                ? 'none'
+                : 'translate3d(0, 0, 0)'
+              : 'translate3d(0, 105%, 0)',
             opacity: isVisible ? 1 : 0,
             transitionProperty: 'transform, opacity',
             transitionDuration: `${effectiveDuration}ms`,
             transitionTimingFunction: MOTION_EASINGS.standard,
             transitionDelay: `${tokenDelay}ms`,
-            willChange: isVisible ? 'auto' : 'transform, opacity',
+            willChange: isVisible && !hasSettled ? 'transform, opacity' : 'auto',
           };
 
           return (
             <span
               key={idx}
-              className="inline-block overflow-hidden align-top"
+              className={`${mode === 'line' ? 'block' : 'inline-block'} overflow-hidden align-top pb-[0.08em] -mb-[0.08em]`}
               style={{ verticalAlign: 'top' }}
             >
               <span

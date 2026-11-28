@@ -102,7 +102,7 @@ export const Tabs: React.FC<TabsProps> = ({
               tabIndex={isActive ? 0 : -1}
               onClick={() => handleTabClick(tab.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm transition-all whitespace-nowrap min-h-[44px] shrink-0 ${styleClasses}`}
+              className={`btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm transition-[background-color,color,border-color,box-shadow] duration-150 motion-reduce:transition-none whitespace-nowrap min-h-[44px] shrink-0 ${styleClasses}`}
             >
               {tab.icon && <span className="shrink-0">{tab.icon}</span>}
               <span>{tab.label}</span>

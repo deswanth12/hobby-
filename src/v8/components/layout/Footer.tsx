@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, ShieldCheck, Award, ArrowUp, ExternalLink, MessageSquare } from 'lucide-react';
 import { CrestMonogram } from '../common/CrestMonogram';
 import { useFirmData } from '../../../context/FirmDataContext';
+import { useReducedMotion } from '../animation/useReducedMotion';
 
 export const Footer: React.FC = () => {
   const { data: FIRM_DATA } = useFirmData();
+  const isReduced = useReducedMotion();
   const currentYear = new Date().getFullYear();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: isReduced ? 'auto' : 'smooth' });
   };
 
   const practiceCorridors = [
@@ -48,7 +50,7 @@ export const Footer: React.FC = () => {
             </p>
 
             {/* Lead Partner Credential Card */}
-            <div className="p-3.5 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 hover:border-[#B49A64]/65 transition-all duration-300 space-y-1.5 shadow-xs">
               <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-[#F1EBDD]">
                 <span>CA Kavitha Vijay</span>
               </div>
@@ -71,7 +73,7 @@ export const Footer: React.FC = () => {
               <li>
                 <Link
                   to="/services"
-                  className="text-[#B49A64] hover:underline font-semibold block py-0.5"
+                  className="text-[#B49A64] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none font-semibold block py-0.5"
                 >
                   All Practice Areas Overview →
                 </Link>
@@ -80,7 +82,7 @@ export const Footer: React.FC = () => {
                 <li key={c.path}>
                   <Link
                     to={c.path}
-                    className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5"
+                    className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5"
                   >
                     {c.label}
                   </Link>
@@ -96,38 +98,38 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link to="/" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   Practice Home
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/about" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   About the Chambers
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/services" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   Services Directory
                 </Link>
               </li>
               {/* Mandatory Test Invariant: to="/blog" */}
               <li>
-                <Link to="/blog" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/blog" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   Articles &amp; Regulatory Insights
                 </Link>
               </li>
               <li>
-                <Link to="/industries" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/industries" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   Industry Sectors
                 </Link>
               </li>
               <li>
-                <Link to="/locations" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/locations" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   Chambers &amp; Footprint
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-[#AAB4A0] hover:text-[#F1EBDD] transition-colors block py-0.5">
+                <Link to="/contact" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
                   Consultation Intake Desk
                 </Link>
               </li>
@@ -153,7 +155,7 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif font-bold text-sm uppercase tracking-wider text-[#B49A64] border-b border-[#B49A64]/20 pb-2">
               Chambers Coordinates
             </h4>
-            <div className="space-y-2.5 text-xs text-[#AAB4A0]">
+            <div className="space-y-2.5 text-xs text-[#AAB4A0] select-text">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
                 <address className="not-italic leading-snug">
@@ -207,13 +209,13 @@ export const Footer: React.FC = () => {
                   href={FIRM_DATA.contact.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#0B241C] border border-[#B49A64]/30 text-xs hover:border-[#B49A64]/60 transition-colors"
+                  className="group flex items-center justify-between p-2.5 rounded-lg bg-[#0B241C] border border-[#B49A64]/30 text-xs hover:border-[#B49A64]/60 transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     <MapPin className="w-3.5 h-3.5 text-[#B49A64]" />
                     <span className="font-semibold text-[#F1EBDD] text-[11px]">Verified Chambers Coordinates</span>
                   </div>
-                  <span className="text-[#B49A64] text-[10px] font-semibold">
+                  <span className="text-[#B49A64] text-[10px] font-semibold inline-block transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
                     Directions on Google Maps →
                   </span>
                 </a>
@@ -240,11 +242,11 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={scrollToTop}
-              className="inline-flex items-center gap-1 text-xs text-[#B49A64] hover:text-[#F1EBDD] transition-colors p-1"
+              className="group inline-flex items-center gap-1 text-xs text-[#B49A64] hover:text-[#F1EBDD] transition-colors p-1"
               aria-label="Back to top of page"
             >
               <span>Back to top</span>
-              <ArrowUp className="w-3.5 h-3.5" />
+              <ArrowUp className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
             </button>
           </div>
         </div>

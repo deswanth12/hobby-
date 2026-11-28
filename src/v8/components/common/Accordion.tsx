@@ -49,7 +49,7 @@ export const Accordion: React.FC<AccordionProps> = ({
         return (
           <div
             key={item.id}
-            className="rounded-xl border border-[#B49A64]/30 bg-[#FAF7F0] overflow-hidden transition-all duration-200 hover:border-[#B49A64]/60"
+            className="rounded-xl border border-[#B49A64]/30 bg-[#FAF7F0] overflow-hidden transition-colors duration-200 hover:border-[#B49A64]/60 motion-reduce:transition-none"
           >
             <button
               id={triggerId}
@@ -75,7 +75,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                 )}
               </div>
               <ChevronDown
-                className={`w-4 h-4 text-[#B49A64] shrink-0 transition-transform duration-200 ${
+                className={`w-4 h-4 text-[#B49A64] shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
                   isExpanded ? 'rotate-180 text-[#183529]' : ''
                 }`}
                 aria-hidden="true"

@@ -139,6 +139,8 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
 
   return (
     <div className="w-full bg-[#071B14] text-[#F1EBDD] rounded-3xl border border-[#B49A64]/40 p-4 sm:p-7 lg:p-10 shadow-2xl relative overflow-hidden texture-architectural-lines">
+      {/* Top Metallic Hairline */}
+      <div className="absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent pointer-events-none" aria-hidden="true" />
       {/* Corner Brackets */}
       <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#B49A64]/60 rounded-tl-sm pointer-events-none" aria-hidden="true" />
       <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#B49A64]/60 rounded-tr-sm pointer-events-none" aria-hidden="true" />
@@ -168,7 +170,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#D8D0BE] hover:text-[#B49A64] hover:border-[#B49A64] transition-colors min-h-[44px] shrink-0 self-start md:self-center"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#D8D0BE] hover:text-[#B49A64] hover:border-[#B49A64] transition-colors min-h-[44px] shrink-0 self-start md:self-center btn-tactile"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset Project</span>
@@ -255,7 +257,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             </div>
 
             {calculation.isConstructionCostDisproportionate && (
-              <div className="p-3 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2 v8-panel-reveal">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <p>
                   Warning: Incurred construction expenditure appears disproportionate to Architect/Engineer certified completion percentage ({physicalCompletionPct}%). Form 3 CA audit will require physical measurement books and contractor bill reconciliations.
@@ -306,24 +308,31 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
         </div>
 
         {/* Right Output Assessment Column */}
-        <div className="lg:col-span-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl space-y-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl space-y-5 flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/45 to-transparent pointer-events-none" aria-hidden="true" />
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#B49A64]/20">
               <span className="font-mono text-xs font-bold text-[#B49A64] uppercase tracking-wider">
                 Eligible Escrow Withdrawal
               </span>
-              <span className="font-mono text-sm font-bold text-emerald-300 bg-[#183529] px-2.5 py-0.5 rounded-full border border-[#B49A64]/30">
+              <span
+                key={`pct-${calculation.costCompletionPct.toFixed(1)}`}
+                className="font-mono text-sm font-bold text-emerald-300 bg-[#183529] px-2.5 py-0.5 rounded-full border border-[#B49A64]/30 tabular-nums stat-value-flash"
+              >
                 {calculation.costCompletionPct.toFixed(1)}% Cost Incurred
               </span>
             </div>
 
             {/* Net Eligible Current Tranche Withdrawal Callout */}
-            <div className="p-4 rounded-xl bg-[#183529] border border-[#B49A64]/40 space-y-1">
+            <div className="p-4 rounded-xl bg-[#183529] border border-[#B49A64]/40 space-y-1 surface-sheen relative overflow-hidden">
               <span className="text-[10px] uppercase font-mono tracking-wider text-[#B49A64] block">
                 Net Permissible Current Withdrawal (Form 3)
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-serif font-black text-[#F1EBDD]">
+                <span
+                  key={`net-${calculation.netEligibleCurrentWithdrawal}`}
+                  className="text-2xl sm:text-3xl font-serif font-black text-[#F1EBDD] tabular-nums stat-value-flash inline-block"
+                >
                   ₹{calculation.netEligibleCurrentWithdrawal.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -333,34 +342,37 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             </div>
 
             {/* Breakdown Cards */}
-            <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2 text-xs">
+            <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2 text-xs surface-sheen relative overflow-hidden">
               <div className="flex justify-between items-center">
                 <span className="text-[#AAB4A0]">Total Project Cost (Est.):</span>
-                <span className="font-mono text-[#F1EBDD] font-bold">
+                <span className="font-mono text-[#F1EBDD] font-bold tabular-nums">
                   ₹{(calculation.totalEstimatedCost / 10000000).toFixed(2)} Cr
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-[#AAB4A0]">Total Incurred Cost Till Date:</span>
-                <span className="font-mono text-[#F1EBDD] font-bold">
+                <span className="font-mono text-[#F1EBDD] font-bold tabular-nums">
                   ₹{(calculation.totalIncurredCost / 10000000).toFixed(2)} Cr
                 </span>
               </div>
               <div className="flex justify-between items-center pt-1 border-t border-[#B49A64]/10">
                 <span className="text-[#AAB4A0]">Max Cumulative Permissible:</span>
-                <span className="font-mono text-[#D8D0BE]">
+                <span className="font-mono text-[#D8D0BE] tabular-nums">
                   ₹{(calculation.maxCumulativeWithdrawal / 10000000).toFixed(2)} Cr
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-[#AAB4A0]">Prior Withdrawals Withdrawn:</span>
-                <span className="font-mono text-[#D8D0BE]">
+                <span className="font-mono text-[#D8D0BE] tabular-nums">
                   ₹{(priorWithdrawals / 10000000).toFixed(2)} Cr
                 </span>
               </div>
               <div className="flex justify-between items-center text-[11px] text-[#B49A64] pt-1 border-t border-[#B49A64]/10">
                 <span>Remaining 70% Escrow Funds:</span>
-                <span className="font-mono font-bold">
+                <span
+                  key={`rem-${calculation.remainingInEscrow.toFixed(0)}`}
+                  className="font-mono font-bold tabular-nums stat-value-flash"
+                >
                   ₹{(calculation.remainingInEscrow / 10000000).toFixed(2)} Cr
                 </span>
               </div>
@@ -393,7 +405,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <button
               type="button"
               onClick={handleWhatsAppConsult}
-              className="w-full py-3 px-4 rounded-xl bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border border-[#B49A64]/60 min-h-[44px] shadow-sm hover:shadow-md"
+              className="w-full py-3 px-4 rounded-xl bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 border border-[#B49A64]/60 min-h-[44px] shadow-sm hover:shadow-md btn-tactile"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400" />
               <span>Discuss Form 3 on WhatsApp</span>
@@ -402,16 +414,16 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
             <button
               type="button"
               onClick={handleConsult}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer"
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer btn-tactile"
             >
               <span>Consult Chambers for Form 3 Certification</span>
-              <ArrowRight className="w-4 h-4 text-[#071B14] transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 text-[#071B14] transition-transform motion-safe:group-hover:translate-x-1 motion-reduce:transition-none" />
             </button>
 
             <button
               type="button"
               onClick={handleCopy}
-              className={`w-full py-2.5 px-3 rounded-xl bg-[#183529] hover:bg-[#071B14] border font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px] ${
+              className={`w-full py-2.5 px-3 rounded-xl bg-[#183529] hover:bg-[#071B14] border font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px] btn-tactile ${
                 copyError
                   ? 'border-amber-500/60 text-amber-300'
                   : 'border-[#B49A64]/40 text-[#B49A64]'

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   CheckCircle2, 
@@ -6,8 +6,10 @@ import {
   Copy, 
   Check, 
   Scale, 
-  RotateCcw
+  RotateCcw,
+  AlertTriangle
 } from 'lucide-react';
+import { copyToClipboard } from '../../utils/clipboard';
 
 export type EntityType = 'pvt_ltd' | 'llp' | 'partnership' | 'proprietor';
 export type TurnoverBand = 'under_1cr' | '1cr_to_10cr' | 'above_10cr';
@@ -33,6 +35,14 @@ export const StatutoryAuditScreener: React.FC = () => {
   const [turnoverBand, setTurnoverBand] = useState<TurnoverBand>('1cr_to_10cr');
   const [digitalRatio, setDigitalRatio] = useState<DigitalRatio>('high_digital');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
 
   // Statutory evaluation engine adhering to Companies Act 2013 and Income Tax Act 1961
   const calculateResult = (): StatutoryResult => {
@@ -156,7 +166,7 @@ export const StatutoryAuditScreener: React.FC = () => {
 
   const result = calculateResult();
 
-  const handleCopySummary = () => {
+  const handleCopySummary = async () => {
     const entityLabel = 
       entityType === 'pvt_ltd' ? 'Private Limited Company' :
       entityType === 'llp' ? 'Limited Liability Partnership (LLP)' :
@@ -194,15 +204,27 @@ export const StatutoryAuditScreener: React.FC = () => {
       '======================================================='
     ].join('\n');
 
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+
+    const success = await copyToClipboard(text);
+    if (success) {
+      setCopied(true);
+      setCopyError(false);
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2500);
+    } else {
+      setCopied(false);
+      setCopyError(true);
+      copyTimeoutRef.current = setTimeout(() => setCopyError(false), 3000);
+    }
   };
 
   const handleInitiateScoping = () => {
     const intakeSection = document.getElementById('chambers-contact') || document.getElementById('contact-section');
     if (intakeSection) {
-      intakeSection.scrollIntoView({ behavior: 'smooth' });
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      intakeSection.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
     } else {
       navigate('/contact#intake');
     }
@@ -210,6 +232,8 @@ export const StatutoryAuditScreener: React.FC = () => {
 
   return (
     <div className="w-full bg-[#071B14] text-[#F1EBDD] rounded-3xl border border-[#B49A64]/40 p-4 sm:p-7 lg:p-10 shadow-2xl relative overflow-hidden texture-architectural-lines">
+      {/* Top Metallic Hairline */}
+      <div className="absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent pointer-events-none" aria-hidden="true" />
       {/* Corner Brass Accents */}
       <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#B49A64]/60 rounded-tl-sm pointer-events-none" aria-hidden="true" />
       <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#B49A64]/60 rounded-tr-sm pointer-events-none" aria-hidden="true" />
@@ -245,7 +269,7 @@ export const StatutoryAuditScreener: React.FC = () => {
               setTurnoverBand('1cr_to_10cr');
               setDigitalRatio('high_digital');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#D8D0BE] hover:text-[#B49A64] hover:border-[#B49A64] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#D8D0BE] hover:text-[#B49A64] hover:border-[#B49A64] transition-colors min-h-[44px] btn-tactile"
             title="Reset Screener"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -280,8 +304,9 @@ export const StatutoryAuditScreener: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={entityType === item.id}
                   onClick={() => setEntityType(item.id as EntityType)}
-                  className={`p-3 rounded-xl border text-left transition-all min-h-[52px] flex items-center justify-between ${
+                  className={`p-3 rounded-xl border text-left transition-all min-h-[52px] flex items-center justify-between btn-tactile ${
                     entityType === item.id
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] shadow-md ring-1 ring-[#B49A64]'
                       : 'bg-[#0B241C] border-[#B49A64]/20 text-[#D8D0BE] hover:border-[#B49A64]/60 hover:bg-[#0B241C]/80'
@@ -318,8 +343,9 @@ export const StatutoryAuditScreener: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={turnoverBand === item.id}
                   onClick={() => setTurnoverBand(item.id as TurnoverBand)}
-                  className={`p-3 rounded-xl border text-left transition-all min-h-[52px] flex items-center justify-between ${
+                  className={`p-3 rounded-xl border text-left transition-all min-h-[52px] flex items-center justify-between btn-tactile ${
                     turnoverBand === item.id
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] shadow-md ring-1 ring-[#B49A64]'
                       : 'bg-[#0B241C] border-[#B49A64]/20 text-[#D8D0BE] hover:border-[#B49A64]/60 hover:bg-[#0B241C]/80'
@@ -363,8 +389,9 @@ export const StatutoryAuditScreener: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={digitalRatio === item.id}
                   onClick={() => setDigitalRatio(item.id as DigitalRatio)}
-                  className={`p-3 rounded-xl border text-left transition-all min-h-[52px] flex items-center justify-between ${
+                  className={`p-3 rounded-xl border text-left transition-all min-h-[52px] flex items-center justify-between btn-tactile ${
                     digitalRatio === item.id
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] shadow-md ring-1 ring-[#B49A64]'
                       : 'bg-[#0B241C] border-[#B49A64]/20 text-[#D8D0BE] hover:border-[#B49A64]/60 hover:bg-[#0B241C]/80'
@@ -385,7 +412,7 @@ export const StatutoryAuditScreener: React.FC = () => {
           {/* Live Statutory Radar Strip */}
           <div className="p-3.5 rounded-xl bg-[#0B241C] border border-[#B49A64]/25 flex items-center justify-between text-xs text-[#D8D0BE] flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
               <span className="font-mono text-[11px] font-semibold text-[#B49A64] uppercase tracking-wider">
                 Active Assessment Cycle: AY 2026-27 (FY 2025-26)
               </span>
@@ -397,7 +424,8 @@ export const StatutoryAuditScreener: React.FC = () => {
         </div>
 
         {/* Right Column: Dynamic Statutory Verdict Dossier (5 cols) */}
-        <div className="lg:col-span-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl space-y-5">
+        <div className="lg:col-span-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl space-y-5 relative overflow-hidden">
+          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/45 to-transparent pointer-events-none" aria-hidden="true" />
           
           <div className="flex items-center justify-between pb-3 border-b border-[#B49A64]/20">
             <span className="font-mono text-xs font-bold text-[#B49A64] uppercase tracking-wider">
@@ -409,44 +437,54 @@ export const StatutoryAuditScreener: React.FC = () => {
           </div>
 
           {/* 1. Companies Act Status Plaque */}
-          <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono text-[#AAB4A0] uppercase">
-                Companies Act 2013 (Sec 139)
-              </span>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
-                result.statutoryAuditRequired 
-                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' 
-                  : 'bg-[#183529] text-[#D8D0BE] border border-[#B49A64]/30'
-              }`}>
-                {result.statutoryAuditRequired ? 'MANDATORY' : 'EXEMPT'}
-              </span>
+          <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2 surface-sheen relative overflow-hidden">
+            <div
+              key={`co-${result.statutoryAuditRequired}-${result.statutoryAuditTitle}`}
+              className="space-y-2 stat-value-flash"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono text-[#AAB4A0] uppercase">
+                  Companies Act 2013 (Sec 139)
+                </span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
+                  result.statutoryAuditRequired 
+                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' 
+                    : 'bg-[#183529] text-[#D8D0BE] border border-[#B49A64]/30'
+                }`}>
+                  {result.statutoryAuditRequired ? 'MANDATORY' : 'EXEMPT'}
+                </span>
+              </div>
+              <h4 className="font-serif text-sm sm:text-base font-bold text-[#F1EBDD]">
+                {result.statutoryAuditTitle}
+              </h4>
             </div>
-            <h4 className="font-serif text-sm sm:text-base font-bold text-[#F1EBDD]">
-              {result.statutoryAuditTitle}
-            </h4>
             <p className="font-editorial-body text-xs text-[#D8D0BE] leading-relaxed">
               {result.statutoryAuditDesc}
             </p>
           </div>
 
           {/* 2. Income Tax Act Status Plaque */}
-          <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono text-[#AAB4A0] uppercase">
-                Income Tax Act (Sec 44AB)
-              </span>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
-                result.taxAuditRequired 
-                  ? 'bg-amber-950 text-amber-300 border border-amber-500/40' 
-                  : 'bg-emerald-950 text-emerald-400 border border-emerald-500/40'
-              }`}>
-                {result.taxAuditRequired ? 'MANDATORY' : 'EXEMPT'}
-              </span>
+          <div className="p-4 rounded-xl bg-[#071B14] border border-[#B49A64]/25 space-y-2 surface-sheen relative overflow-hidden">
+            <div
+              key={`tax-${result.taxAuditRequired}-${result.taxAuditTitle}`}
+              className="space-y-2 stat-value-flash"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono text-[#AAB4A0] uppercase">
+                  Income Tax Act (Sec 44AB)
+                </span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
+                  result.taxAuditRequired 
+                    ? 'bg-amber-950 text-amber-300 border border-amber-500/40' 
+                    : 'bg-emerald-950 text-emerald-400 border border-emerald-500/40'
+                }`}>
+                  {result.taxAuditRequired ? 'MANDATORY' : 'EXEMPT'}
+                </span>
+              </div>
+              <h4 className="font-serif text-sm sm:text-base font-bold text-[#F1EBDD]">
+                {result.taxAuditTitle}
+              </h4>
             </div>
-            <h4 className="font-serif text-sm sm:text-base font-bold text-[#F1EBDD]">
-              {result.taxAuditTitle}
-            </h4>
             <p className="font-editorial-body text-xs text-[#D8D0BE] leading-relaxed">
               {result.taxAuditDesc}
             </p>
@@ -472,7 +510,10 @@ export const StatutoryAuditScreener: React.FC = () => {
             <span className="text-[11px] font-mono font-bold text-[#B49A64] uppercase block">
               Critical Statutory Milestones
             </span>
-            <div className="space-y-1.5">
+            <div
+              key={`dl-${entityType}-${turnoverBand}-${digitalRatio}`}
+              className="space-y-1.5 stat-value-flash"
+            >
               {result.keyDeadlines.map((dl, idx) => (
                 <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-[#071B14] border border-[#B49A64]/20 text-xs">
                   <span className="text-[#D8D0BE] text-[11px] truncate mr-2">{dl.label}</span>
@@ -492,20 +533,45 @@ export const StatutoryAuditScreener: React.FC = () => {
             <button
               type="button"
               onClick={handleInitiateScoping}
-              className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer"
+              className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer btn-tactile"
             >
               <span>Schedule Partner Scoping</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform motion-safe:group-hover:translate-x-1 motion-reduce:transition-none" />
             </button>
 
             <button
               type="button"
               onClick={handleCopySummary}
-              className="py-3 px-3.5 rounded-xl bg-[#183529] hover:bg-[#071B14] text-[#B49A64] border border-[#B49A64]/40 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
+              className={`py-3 px-3.5 rounded-xl bg-[#183529] hover:bg-[#071B14] border font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px] btn-tactile ${
+                copyError
+                  ? 'border-amber-500/60 text-amber-300'
+                  : 'border-[#B49A64]/40 text-[#B49A64]'
+              }`}
               title="Copy Assessment Summary"
+              aria-label={
+                copied
+                  ? 'Assessment copied to clipboard'
+                  : copyError
+                  ? 'Unable to copy assessment automatically'
+                  : 'Copy Assessment Summary'
+              }
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-emerald-400" />
+                  <span className="text-emerald-300">Copied</span>
+                </>
+              ) : copyError ? (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-amber-400" />
+                  <span className="text-amber-300">Copy Blocked</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>Copy</span>
+                </>
+              )}
             </button>
           </div>
 

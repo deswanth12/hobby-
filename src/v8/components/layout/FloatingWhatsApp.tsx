@@ -34,32 +34,49 @@ export const FloatingWhatsApp: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null;
+    let ticking = false;
+
+    const updateVisibility = () => {
       if (typeof window !== 'undefined') {
-        setIsVisible(window.scrollY > 150 || window.innerWidth >= 640);
+        const next = window.scrollY > 150 || window.innerWidth >= 768;
+        setIsVisible((prev) => (prev === next ? prev : next));
+      }
+      ticking = false;
+      rafId = null;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        rafId = window.requestAnimationFrame(updateVisibility);
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
-    handleScroll();
+    updateVisibility();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
     };
   }, []);
 
   return (
     <aside
       aria-label="Direct WhatsApp Consultation"
-      className={`hidden sm:flex fixed sm:bottom-6 sm:right-6 md:bottom-8 md:right-8 z-30 flex-col items-end transition-all duration-300 ${
+      className={`hidden md:flex group fixed bottom-8 right-8 z-30 flex-row items-center gap-2 transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
       }`}
     >
-      {/* Dynamic Contextual Tooltip Pill on Hover (Desktop) */}
-      <div className="hidden lg:block mb-2 px-3 py-1 rounded-full bg-[#071B14]/95 text-[#B49A64] text-[11px] font-semibold border border-[#B49A64]/40 shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
-        {contextLabel}
+      {/* Dynamic Contextual Availability Pill on Hover (Left-anchored to avoid pill collision) */}
+      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B14]/95 backdrop-blur-md text-[#B49A64] text-[10px] font-mono uppercase tracking-wider border border-[#B49A64]/45 shadow-lg pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 motion-reduce:transition-none motion-reduce:translate-x-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+        <span>Direct Partner Desk</span>
       </div>
 
       {/* Dynamic Route-Aware WhatsApp Action */}
@@ -67,15 +84,15 @@ export const FloatingWhatsApp: React.FC = () => {
         href={dynamicWhatsAppUrl || FIRM_DATA.contact.whatsappLink}
         target="_blank"
         rel="noopener noreferrer"
-        className="pointer-events-auto group relative flex items-center justify-center gap-2.5 min-w-[48px] min-h-[48px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/60 shadow-editorial transition-all duration-200 hover:-translate-y-0.5 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#B49A64] focus:ring-offset-2 focus:ring-offset-[#F1EBDD]"
+        className="btn-tactile pointer-events-auto relative flex items-center justify-center gap-2.5 min-w-[48px] min-h-[48px] px-4 py-3 rounded-full bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/60 hover:border-[#D4AF37] shadow-editorial hover:shadow-gold-glow transition-all duration-200 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus:outline-none focus:ring-2 focus:ring-[#B49A64] focus:ring-offset-2 focus:ring-offset-[#F1EBDD]"
         aria-label="Chat directly with CA Kavitha Vijay on WhatsApp"
       >
         <span className="relative flex h-3 w-3">
           <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
         </span>
-        <WhatsAppIcon className="w-5 h-5 text-emerald-400 transition-transform group-hover:scale-105" />
-        <span className="text-xs font-semibold tracking-wider hidden sm:inline whitespace-nowrap">
+        <WhatsAppIcon className="w-5 h-5 text-emerald-400 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+        <span className="text-xs font-semibold tracking-wider hidden md:inline whitespace-nowrap">
           {contextLabel}
         </span>
       </a>

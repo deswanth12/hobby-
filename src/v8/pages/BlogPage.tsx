@@ -111,8 +111,13 @@ export const BlogPage: React.FC = () => {
         <section className="py-10 lg:py-14 border-b border-[#D8D0BE] bg-[#F1EBDD]/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal delay={80} duration={650}>
-              <div className="rounded-3xl p-2 sm:p-2.5 bg-[#0B241C]/85 border border-[#B49A64]/30 shadow-2xl transition-all duration-300 hover:border-[#B49A64]/60">
-                <div className="rounded-2xl p-7 sm:p-10 lg:p-12 bg-[#071B14] text-[#F1EBDD] border border-white/10 relative overflow-hidden">
+              <div className="rounded-3xl p-2 sm:p-2.5 bg-[#0B241C]/85 border border-[#B49A64]/30 shadow-2xl transition-all duration-300 hover:border-[#B49A64]/60 motion-reduce:transition-none">
+                <div className="rounded-2xl p-7 sm:p-10 lg:p-12 bg-[#071B14] text-[#F1EBDD] border border-white/10 relative overflow-hidden surface-sheen group">
+                  <div className="absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/50 to-transparent group-hover:via-[#B49A64] transition-all duration-500 motion-reduce:transition-none" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket-tl opacity-40" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket-tr opacity-40" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket-bl opacity-40" aria-hidden="true" />
+                  <span className="corner-bracket corner-bracket-br opacity-40" aria-hidden="true" />
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     
                     {/* Left 7 Columns: Narrative & Metadata */}
@@ -152,7 +157,7 @@ export const BlogPage: React.FC = () => {
                       <div className="pt-4">
                         <Link
                           to={`/blog/${featuredPost.slug}`}
-                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#B49A64] text-[#071B14] hover:bg-[#F1EBDD] font-semibold text-xs tracking-wide transition-all shadow-md min-h-[44px]"
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#B49A64] text-[#071B14] hover:bg-[#F1EBDD] font-semibold text-xs tracking-wide transition-all shadow-md min-h-[44px] btn-tactile motion-reduce:transition-none"
                         >
                           <span>Read Complete Analysis</span>
                           <ArrowRight className="w-4 h-4" />
@@ -174,7 +179,7 @@ export const BlogPage: React.FC = () => {
                           height="600"
                           loading="eager"
                           {...({ fetchpriority: 'high' } as any)}
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                          className="w-full h-full object-cover motion-safe:group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />
                         <div className="absolute top-3.5 left-3.5 z-10">
@@ -196,10 +201,10 @@ export const BlogPage: React.FC = () => {
       {/* 3. INTERACTIVE SEARCH & CATEGORY FILTER CONTROLS */}
       <section className="py-6 bg-[#F1EBDD]/95 sticky top-20 z-20 border-b border-[#D8D0BE] backdrop-blur-md shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             
             {/* Live Search Input with Instant Clear (X) Button */}
-            <div className="relative flex-1 max-w-md">
+            <div className="relative w-full lg:w-80 xl:w-[26rem] shrink-0">
               <Search className="w-4 h-4 text-[#7E5E1E] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
@@ -222,11 +227,15 @@ export const BlogPage: React.FC = () => {
             </div>
 
             {/* Category Filter Pills (WCAG 2.5.5 min 44px Touch Targets) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+            <div
+              role="group"
+              aria-label="Filter articles by topic"
+              className="w-full min-w-0 lg:w-auto lg:flex-1 flex items-center gap-2 overflow-x-auto lg:overflow-visible lg:flex-wrap pb-1 lg:pb-0 scrollbar-none"
+            >
               <button
                 type="button"
                 onClick={() => setSelectedTag(null)}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors btn-tactile motion-reduce:transition-none flex items-center gap-1.5 ${
                   selectedTag === null
                     ? 'bg-[#183529] text-white shadow-sm border border-[#183529]'
                     : 'bg-[#FAF7F0] text-[#525954] hover:bg-[#F1EBDD] hover:text-[#071B14] border border-[#D8D0BE]'
@@ -243,7 +252,7 @@ export const BlogPage: React.FC = () => {
                   key={tag}
                   type="button"
                   onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                  className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors btn-tactile motion-reduce:transition-none flex items-center gap-1.5 ${
                     selectedTag === tag
                       ? 'bg-[#183529] text-white shadow-sm border border-[#183529]'
                       : 'bg-[#FAF7F0] text-[#525954] hover:bg-[#F1EBDD] hover:text-[#071B14] border border-[#D8D0BE]'
@@ -259,7 +268,7 @@ export const BlogPage: React.FC = () => {
 
           {/* Active Filter Indicator */}
           {(searchQuery || selectedTag) && (
-            <div className="mt-3 pt-3 border-t border-[#D8D0BE]/60 flex items-center justify-between text-xs text-[#525954]">
+            <div className="v8-panel-reveal mt-3 pt-3 border-t border-[#D8D0BE]/60 flex items-center justify-between text-xs text-[#525954]">
               <div>
                 Showing <strong className="text-[#35271F]">{filteredPosts.length}</strong> {filteredPosts.length === 1 ? 'article' : 'articles'}
                 {selectedTag && <> in category <strong className="text-[#35271F]">"{selectedTag}"</strong></>}
@@ -282,7 +291,7 @@ export const BlogPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {filteredPosts.length === 0 ? (
-            <div className="max-w-lg mx-auto text-center py-16 bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] shadow-card p-8 space-y-4">
+            <div className="v8-panel-reveal max-w-lg mx-auto text-center py-16 bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] shadow-card p-8 space-y-4">
               <div className="w-14 h-14 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex items-center justify-center mx-auto text-[#7E5E1E]">
                 <FileText className="w-7 h-7 stroke-1" />
               </div>
@@ -296,7 +305,7 @@ export const BlogPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setSearchQuery(''); setSelectedTag(null); }}
-                  className="px-5 py-2.5 rounded-lg bg-[#183529] text-white text-xs font-semibold hover:bg-[#071B14] transition-colors min-h-[44px] inline-flex items-center justify-center"
+                  className="px-5 py-2.5 rounded-lg bg-[#183529] text-white text-xs font-semibold hover:bg-[#071B14] transition-colors min-h-[44px] inline-flex items-center justify-center btn-tactile motion-reduce:transition-none"
                 >
                   Clear All Filters
                 </button>
@@ -307,7 +316,7 @@ export const BlogPage: React.FC = () => {
               {filteredPosts.map((post, i) => (
                 <StaggerItem key={post.slug} index={i} distance={18} durationMs={500}>
                   <article
-                    className="h-full bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] shadow-sm flex flex-col overflow-hidden group relative card-interactive transition-all duration-300 hover:-translate-y-1 hover:border-[#B49A64] hover:shadow-card-hover"
+                    className="h-full bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] shadow-sm flex flex-col overflow-hidden group relative surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     {/* Invisible Full-Card Stretched Link (100% Clickable Overlay) */}
                     <Link
@@ -324,7 +333,7 @@ export const BlogPage: React.FC = () => {
                         loading="eager"
                         width="600"
                         height="375"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       
@@ -380,7 +389,7 @@ export const BlogPage: React.FC = () => {
                         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#183529] group-hover:text-[#071B14] min-h-[44px]">
                           <span>Read More</span>
                           <span className="w-6 h-6 rounded-full bg-[#F1EBDD] border border-[#D8D0BE] flex items-center justify-center group-hover:bg-[#183529] group-hover:border-[#183529] transition-colors duration-200">
-                            <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] group-hover:text-white transition-transform group-hover:translate-x-0.5" />
+                            <ArrowRight className="w-3.5 h-3.5 text-[#B49A64] group-hover:text-white transition-transform motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
                           </span>
                         </div>
                       </div>

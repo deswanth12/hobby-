@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, 
@@ -7,12 +7,14 @@ import {
   RotateCcw, 
   CheckCircle2, 
   BadgePercent,
-  Landmark
+  Landmark,
+  AlertTriangle
 } from 'lucide-react';
 import { 
   CorporateEntityType, 
   calculateApIncorporationCosts 
 } from './rocStampDutyRules';
+import { copyToClipboard } from '../../utils/clipboard';
 
 export const StartupStampDutyEstimator: React.FC = () => {
   const navigate = useNavigate();
@@ -23,6 +25,14 @@ export const StartupStampDutyEstimator: React.FC = () => {
   const [numberOfDirectors, setNumberOfDirectors] = useState<number>(2);
   const [needNameReservationPreApproval, setNeedNameReservationPreApproval] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [copyError, setCopyError] = useState<boolean>(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
 
   // Capital presets
   const CAPITAL_PRESETS = [
@@ -80,12 +90,17 @@ ${result.mandatoryDeliverables.map(d => `• ${d}`).join('\n')}
 Chambers: Bairagi Patteda, Tirupati | CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI)
 URL: https://kavithaassociates.com/services/company-registration-tirupati`;
 
-    try {
-      await navigator.clipboard.writeText(summaryText);
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+
+    const success = await copyToClipboard(summaryText);
+    if (success) {
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
+      setCopyError(false);
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2500);
+    } else {
       setCopied(false);
+      setCopyError(true);
+      copyTimeoutRef.current = setTimeout(() => setCopyError(false), 3000);
     }
   };
 
@@ -98,6 +113,13 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
       id="roc-stamp-estimator"
       className="w-full bg-[#071B14] rounded-2xl sm:rounded-3xl border border-[#B49A64]/40 p-5 sm:p-7 md:p-9 shadow-2xl relative overflow-hidden"
     >
+      {/* Top Metallic Hairline & Corner Brackets */}
+      <div className="absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent pointer-events-none" aria-hidden="true" />
+      <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#B49A64]/60 rounded-tl-sm pointer-events-none" aria-hidden="true" />
+      <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#B49A64]/60 rounded-tr-sm pointer-events-none" aria-hidden="true" />
+      <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#B49A64]/60 rounded-bl-sm pointer-events-none" aria-hidden="true" />
+      <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#B49A64]/60 rounded-br-sm pointer-events-none" aria-hidden="true" />
+
       {/* Background Architectural Watermark */}
       <div 
         className="absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-[#183529]/30 pointer-events-none blur-3xl z-0" 
@@ -129,7 +151,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
         <button
           type="button"
           onClick={handleReset}
-          className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#183529] hover:bg-[#0B241C] text-[#B49A64] border border-[#B49A64]/30 text-xs font-semibold transition-all min-h-[44px]"
+          className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#183529] hover:bg-[#0B241C] text-[#B49A64] border border-[#B49A64]/30 text-xs font-semibold transition-all min-h-[44px] btn-tactile"
           title="Reset to standard startup defaults"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -158,12 +180,13 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                 <button
                   key={ent.id}
                   type="button"
+                  aria-pressed={entityType === ent.id}
                   onClick={() => {
                     setEntityType(ent.id);
                     if (ent.id === 'opc') setNumberOfDirectors(1);
                     else if (numberOfDirectors < 2) setNumberOfDirectors(2);
                   }}
-                  className={`p-3 rounded-xl border text-left transition-all duration-200 min-h-[44px] ${
+                  className={`p-3 rounded-xl border text-left transition-all duration-200 min-h-[44px] btn-tactile ${
                     entityType === ent.id
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] ring-1 ring-[#B49A64]/40 shadow-sm'
                       : 'bg-[#0B241C] border-[#B49A64]/25 text-[#D8D0BE] hover:border-[#B49A64]/60'
@@ -184,11 +207,11 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
               </label>
               <div className="flex items-center gap-2">
                 {result.isRocFeeExempt && (
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/40">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/40 v8-panel-reveal">
                     ZERO ROC FEE QUALIFIED
                   </span>
                 )}
-                <span className="font-mono text-sm sm:text-base font-bold text-[#F1EBDD] bg-[#183529] px-2.5 py-0.5 rounded border border-[#B49A64]/30">
+                <span className="font-mono text-sm sm:text-base font-bold text-[#F1EBDD] bg-[#183529] px-2.5 py-0.5 rounded border border-[#B49A64]/30 tabular-nums">
                   ₹{result.authorizedCapital.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -200,8 +223,9 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                 <button
                   key={preset.value}
                   type="button"
+                  aria-pressed={authorizedCapital === preset.value}
                   onClick={() => setAuthorizedCapital(preset.value)}
-                  className={`p-2 rounded-lg border text-left transition-all min-h-[44px] ${
+                  className={`p-2 rounded-lg border text-left transition-all min-h-[44px] btn-tactile ${
                     authorizedCapital === preset.value
                       ? 'bg-[#B49A64] text-[#071B14] font-bold border-[#B49A64]'
                       : 'bg-[#0B241C] border-[#B49A64]/20 text-[#D8D0BE] hover:border-[#B49A64]/60'
@@ -257,8 +281,9 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                   <button
                     key={num}
                     type="button"
+                    aria-pressed={numberOfDirectors === num}
                     onClick={() => setNumberOfDirectors(num)}
-                    className={`py-2 px-3 rounded-xl border text-center text-xs font-semibold transition-all min-h-[44px] ${
+                    className={`py-2 px-3 rounded-xl border text-center text-xs font-semibold transition-all min-h-[44px] btn-tactile ${
                       numberOfDirectors === num
                         ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] ring-1 ring-[#B49A64]/40'
                         : 'bg-[#0B241C] border-[#B49A64]/25 text-[#D8D0BE] hover:border-[#B49A64]/60'
@@ -281,11 +306,12 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  aria-pressed={!needNameReservationPreApproval}
                   onClick={() => setNeedNameReservationPreApproval(false)}
-                  className={`p-2.5 rounded-xl border text-left text-xs transition-all min-h-[44px] ${
+                  className={`p-2.5 rounded-xl border text-left text-xs transition-all min-h-[44px] btn-tactile ${
                     !needNameReservationPreApproval
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] ring-1 ring-[#B49A64]/40'
-                      : 'bg-[#0B241C] border-[#B49A64]/25 text-[#D8D0BE]'
+                      : 'bg-[#0B241C] border-[#B49A64]/25 text-[#D8D0BE] hover:border-[#B49A64]/60'
                   }`}
                 >
                   <span className="font-semibold block">Integrated SPICe+</span>
@@ -294,11 +320,12 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
 
                 <button
                   type="button"
+                  aria-pressed={needNameReservationPreApproval}
                   onClick={() => setNeedNameReservationPreApproval(true)}
-                  className={`p-2.5 rounded-xl border text-left text-xs transition-all min-h-[44px] ${
+                  className={`p-2.5 rounded-xl border text-left text-xs transition-all min-h-[44px] btn-tactile ${
                     needNameReservationPreApproval
                       ? 'bg-[#183529] border-[#B49A64] text-[#F1EBDD] ring-1 ring-[#B49A64]/40'
-                      : 'bg-[#0B241C] border-[#B49A64]/25 text-[#D8D0BE]'
+                      : 'bg-[#0B241C] border-[#B49A64]/25 text-[#D8D0BE] hover:border-[#B49A64]/60'
                   }`}
                 >
                   <span className="font-semibold block">RUN Pre-Approval</span>
@@ -325,7 +352,8 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
         </div>
 
         {/* Right Column: Statutory Cost Breakdown Dossier (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl">
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-5 bg-[#0B241C] p-5 sm:p-6 rounded-2xl border border-[#B49A64]/40 shadow-xl relative overflow-hidden">
+          <div className="absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#B49A64]/45 to-transparent pointer-events-none" aria-hidden="true" />
           
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-[#B49A64]/20">
@@ -348,7 +376,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                     {result.isRocFeeExempt ? 'Exempt under G.S.R. 208(E)' : 'Calculated per capital slab'}
                   </span>
                 </div>
-                <span className={`font-mono font-bold ${result.isRocFeeExempt ? 'text-emerald-400' : 'text-[#F1EBDD]'}`}>
+                <span className={`font-mono font-bold tabular-nums ${result.isRocFeeExempt ? 'text-emerald-400' : 'text-[#F1EBDD]'}`}>
                   {result.isRocFeeExempt ? '₹0' : `₹${result.rocFilingFee.toLocaleString('en-IN')}`}
                 </span>
               </div>
@@ -359,7 +387,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                   <span className="text-[#F1EBDD] font-medium block">Andhra Pradesh e-MoA Stamp Duty</span>
                   <span className="text-[10px] text-[#AAB4A0]">AP Stamp Act Article 39</span>
                 </div>
-                <span className="font-mono font-semibold text-[#F1EBDD]">
+                <span className="font-mono font-semibold text-[#F1EBDD] tabular-nums">
                   ₹{result.moaStampDuty.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -370,7 +398,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                   <span className="text-[#F1EBDD] font-medium block">Andhra Pradesh e-AoA Stamp Duty</span>
                   <span className="text-[10px] text-[#AAB4A0]">0.15% of Capital (Article 10)</span>
                 </div>
-                <span className="font-mono font-semibold text-[#F1EBDD]">
+                <span className="font-mono font-semibold text-[#F1EBDD] tabular-nums">
                   ₹{result.aoaStampDuty.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -381,7 +409,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                   <span className="text-[#F1EBDD] font-medium block">INC-9 Director Declarations</span>
                   <span className="text-[10px] text-[#AAB4A0]">₹100 per director affidavit</span>
                 </div>
-                <span className="font-mono font-semibold text-[#F1EBDD]">
+                <span className="font-mono font-semibold text-[#F1EBDD] tabular-nums">
                   ₹{result.inc9AffidavitDuty.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -392,7 +420,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                   <span className="text-[#F1EBDD] font-medium block">Corporate PAN &amp; TAN Generation</span>
                   <span className="text-[10px] text-[#AAB4A0]">NSDL / CBDT Integrated Fee</span>
                 </div>
-                <span className="font-mono font-semibold text-[#F1EBDD]">
+                <span className="font-mono font-semibold text-[#F1EBDD] tabular-nums">
                   ₹{result.panTanFee.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -404,7 +432,7 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                     <span className="text-[#F1EBDD] font-medium block">RUN Name Pre-Approval</span>
                     <span className="text-[10px] text-[#AAB4A0]">MCA RUN Portal Fee</span>
                   </div>
-                  <span className="font-mono font-semibold text-[#F1EBDD]">
+                  <span className="font-mono font-semibold text-[#F1EBDD] tabular-nums">
                     ₹{result.nameReservationFee.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -413,7 +441,10 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
               {/* Government Total Subtotal */}
               <div className="flex items-center justify-between pt-2.5 border-t border-[#B49A64]/20 font-bold">
                 <span className="text-[#B49A64]">Total Statutory Government Dues</span>
-                <span className="font-mono text-sm text-[#B49A64]">
+                <span
+                  key={`gov-${result.totalGovernmentStatutoryDues}`}
+                  className="font-mono text-sm text-[#B49A64] tabular-nums stat-value-flash"
+                >
                   ₹{result.totalGovernmentStatutoryDues.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -424,18 +455,21 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
                   <span className="text-[#D8D0BE] block">Class-3 DSC USB Hardware Tokens</span>
                   <span className="text-[10px] text-[#AAB4A0]">{result.numberOfDirectors} Directors (2-Yr Validity)</span>
                 </div>
-                <span className="font-mono">
+                <span className="font-mono tabular-nums">
                   ₹{result.dscEstimatedCost.toLocaleString('en-IN')}
                 </span>
               </div>
 
               {/* Total Estimated All-Inclusive Outlay Plaque */}
-              <div className="p-3.5 rounded-xl bg-[#183529] border border-[#B49A64]/40 mt-3 space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#183529] border border-[#B49A64]/40 mt-3 space-y-1 surface-sheen relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <span className="font-serif font-bold text-xs text-[#F1EBDD]">
                     Total Estimated Formation Outlay
                   </span>
-                  <span className="font-mono text-base sm:text-lg font-bold text-emerald-400">
+                  <span
+                    key={`outlay-${result.estimatedTotalIncorporationOutlay}`}
+                    className="font-mono text-base sm:text-lg font-bold text-emerald-400 tabular-nums stat-value-flash"
+                  >
                     ≈ ₹{result.estimatedTotalIncorporationOutlay.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -473,20 +507,45 @@ URL: https://kavithaassociates.com/services/company-registration-tirupati`;
             <button
               type="button"
               onClick={handleInitiateConsultation}
-              className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer"
+              className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1.5 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] group btn-shimmer btn-tactile"
             >
               <span>Schedule Partner Scoping</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform motion-safe:group-hover:translate-x-1 motion-reduce:transition-none" />
             </button>
 
             <button
               type="button"
               onClick={handleCopySummary}
-              className="py-3 px-3.5 rounded-xl bg-[#183529] hover:bg-[#071B14] text-[#B49A64] border border-[#B49A64]/40 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
+              className={`py-3 px-3.5 rounded-xl bg-[#183529] hover:bg-[#071B14] border font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[44px] btn-tactile ${
+                copyError
+                  ? 'border-amber-500/60 text-amber-300'
+                  : 'border-[#B49A64]/40 text-[#B49A64]'
+              }`}
               title="Copy ROC and Stamp Duty Estimate"
+              aria-label={
+                copied
+                  ? 'Estimate copied to clipboard'
+                  : copyError
+                  ? 'Unable to copy estimate automatically'
+                  : 'Copy ROC and Stamp Duty Estimate'
+              }
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-emerald-400" />
+                  <span className="text-emerald-300">Copied</span>
+                </>
+              ) : copyError ? (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-amber-400" />
+                  <span className="text-amber-300">Copy Blocked</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>Copy</span>
+                </>
+              )}
             </button>
           </div>
 

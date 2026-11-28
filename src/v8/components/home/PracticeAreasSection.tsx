@@ -157,35 +157,35 @@ export const PracticeAreasSection: React.FC = () => {
               <StaggerItem key={cat.code} index={idx} distance={18} durationMs={550} className="h-full flex">
                 <div
                   id={cat.anchorId}
-                  className="w-full bg-[#FAF7F0] hover:bg-[#0A261C] rounded-2xl border border-[#D8D0BE] hover:border-[#B49A64] shadow-card hover:shadow-[0_20px_48px_rgba(7,27,20,0.35)] hover:-translate-y-2.5 transition-all duration-500 relative flex flex-col justify-between group overflow-hidden"
+                  className="w-full surface-sheen bg-[#FAF7F0] hover:bg-[#0A261C] rounded-2xl border border-[#D8D0BE] hover:border-[#B49A64] focus-within:border-[#B49A64] shadow-card hover:shadow-[0_20px_48px_rgba(7,27,20,0.35)] motion-safe:hover:-translate-y-2.5 transition-all duration-500 ease-editorial motion-reduce:transition-none relative flex flex-col justify-between group overflow-hidden"
                 >
                   {/* Top Metallic Hairline Accent */}
                   <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/0 to-transparent group-hover:via-[#B49A64] transition-all duration-500" aria-hidden="true" />
 
                   {/* Watermark Numeral in Background (Refined Cormorant Serif) */}
-                  <div className="absolute right-4 bottom-14 font-serif text-5xl font-bold text-[#B49A64]/10 group-hover:text-[#B49A64]/25 pointer-events-none select-none transition-all duration-500 group-hover:scale-110 group-hover:-translate-y-1" aria-hidden="true">
+                  <div className="absolute right-5 bottom-[76px] font-serif text-5xl font-bold text-[#B49A64]/10 group-hover:text-[#B49A64]/25 pointer-events-none select-none transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:-translate-y-1 motion-reduce:transition-none" aria-hidden="true">
                     {stepNum}
                   </div>
 
                   {/* Dynamic Corner Brass Brackets (Expand on Hover) */}
-                  <div className="absolute top-2 left-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
-                  <div className="absolute bottom-2 right-2 w-3.5 h-3.5 group-hover:w-5 group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300" aria-hidden="true" />
+                  <div className="absolute top-2 left-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-t-2 border-l-2 border-[#B49A64]/40 rounded-tl-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
+                  <div className="absolute bottom-2 right-2 w-3.5 h-3.5 motion-safe:group-hover:w-5 motion-safe:group-hover:h-5 border-b-2 border-r-2 border-[#B49A64]/40 rounded-br-sm pointer-events-none group-hover:border-[#B49A64] transition-all duration-300 motion-reduce:transition-none" aria-hidden="true" />
 
                   <div className="p-5 sm:p-6 flex flex-col h-full justify-between relative z-10">
                     <div>
                       {/* Top Meta Line: Discipline Code & Badge */}
-                      <div className="flex items-center justify-between mb-3.5 flex-wrap gap-2">
-                        <span className="font-mono text-xs font-bold text-[#7E5E1E] group-hover:text-[#B49A64] tracking-wider transition-colors duration-300">
+                      <div className="flex items-center justify-between mb-3.5 gap-1.5">
+                        <span className="font-mono text-[11px] font-bold text-[#7E5E1E] group-hover:text-[#B49A64] tracking-wider transition-colors duration-300 shrink-0">
                           {cat.code}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#7E5E1E] bg-[#FFF6E8] group-hover:bg-[#12382A] group-hover:text-[#E8D5B5] group-hover:border-[#B49A64]/40 border border-[#D8D0BE] px-2 py-0.5 rounded-md truncate max-w-[150px] transition-all duration-300">
+                        <span className="text-[9.5px] font-semibold text-[#7E5E1E] bg-[#FFF6E8] group-hover:bg-[#12382A] group-hover:text-[#E8D5B5] group-hover:border-[#B49A64]/40 border border-[#D8D0BE] px-2 py-0.5 rounded-md truncate max-w-[175px] tracking-tight transition-all duration-300">
                           {cat.badge}
                         </span>
                       </div>
 
                       {/* Icon and Title */}
                       <div className="flex items-start gap-3 mb-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#183529] group-hover:bg-[#B49A64] text-[#B49A64] group-hover:text-[#071B14] flex items-center justify-center shrink-0 border border-[#B49A64]/40 shadow-xs group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.4)] transition-all duration-300">
+                        <div className="w-9 h-9 rounded-xl bg-[#183529] group-hover:bg-[#B49A64] text-[#B49A64] group-hover:text-[#071B14] flex items-center justify-center shrink-0 border border-[#B49A64]/40 shadow-xs motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 group-hover:border-[#C5A059] group-hover:shadow-[0_0_16px_rgba(180,154,100,0.4)] transition-all duration-300 motion-reduce:transition-none">
                           <Icon className="w-5 h-5" aria-hidden="true" />
                         </div>
                         <h3 className="font-serif text-base sm:text-lg font-bold text-[#35271F] group-hover:text-[#F1EBDD] transition-colors duration-300 leading-snug pt-0.5">
@@ -200,7 +200,7 @@ export const PracticeAreasSection: React.FC = () => {
                     </div>
 
                     {/* Smooth Kinetic Bronze Endpoint Accent */}
-                    <div className="h-[2px] w-6 bg-[#B49A64]/40 rounded-full group-hover:w-14 group-hover:bg-[#B49A64] transition-all duration-300 mt-3" />
+                    <div className="h-[2px] w-6 bg-[#B49A64]/40 rounded-full motion-safe:group-hover:w-14 group-hover:bg-[#B49A64] transition-all duration-300 motion-reduce:transition-none mt-3" />
 
                     {/* Direct Dedicated Page Link with Circular Antique Gold Medallion */}
                     <div className="mt-3 pt-3 border-t border-[#D8D0BE]/70 group-hover:border-[#B49A64]/30 flex items-center justify-between transition-colors duration-300">
@@ -208,8 +208,8 @@ export const PracticeAreasSection: React.FC = () => {
                         to={cat.link}
                         className="min-h-[44px] w-full flex items-center justify-between font-editorial-meta text-xs font-semibold text-[#35271F] group-hover:text-[#F1EBDD] transition-colors duration-300 group/link"
                       >
-                        <span className="group-hover/link:translate-x-0.5 transition-transform">Explore Practice Details</span>
-                        <div className="w-8 h-8 rounded-full bg-[#183529] group-hover:bg-[#B49A64] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:text-[#071B14] group-hover:rotate-45 group-hover:scale-110 shadow-xs transition-all duration-300 shrink-0">
+                        <span className="motion-safe:group-hover/link:translate-x-0.5 transition-transform motion-reduce:transition-none">Explore Practice Details</span>
+                        <div className="w-8 h-8 rounded-full bg-[#183529] group-hover:bg-[#B49A64] border border-[#B49A64]/40 flex items-center justify-center text-[#B49A64] group-hover:text-[#071B14] motion-safe:group-hover:rotate-45 motion-safe:group-hover:scale-110 shadow-xs transition-all duration-300 motion-reduce:transition-none shrink-0">
                           <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </div>
                       </Link>
@@ -222,16 +222,19 @@ export const PracticeAreasSection: React.FC = () => {
         </StaggerContainer>
 
         {/* Section Call to Action */}
-        <div className="text-center mt-10">
-          <Button
-            to="/services"
-            variant="secondary"
-            size="md"
-            className="inline-flex text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px]"
-          >
-            Explore Complete Practice Directory
-          </Button>
-        </div>
+        <Reveal delay={100} duration={550}>
+          <div className="text-center mt-10">
+            <Button
+              to="/services"
+              variant="secondary"
+              size="md"
+              showArrow
+              className="inline-flex text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px]"
+            >
+              Explore Complete Practice Directory
+            </Button>
+          </div>
+        </Reveal>
 
       </div>
     </section>

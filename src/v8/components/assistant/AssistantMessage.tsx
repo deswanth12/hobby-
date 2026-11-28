@@ -76,7 +76,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={onHandoffClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-[#071B14] hover:bg-[#183529] text-[#B49A64] hover:text-[#F1EBDD] text-xs font-medium border border-[#B49A64]/40 hover:border-[#B49A64] transition-all shadow-2xs active:scale-95"
+                  className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-[#071B14] hover:bg-[#183529] text-[#B49A64] hover:text-[#F1EBDD] text-xs font-medium border border-[#B49A64]/40 hover:border-[#B49A64] transition-colors shadow-2xs active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
                   title="Connect via Encrypted WhatsApp Consultation"
                   aria-label={handoff.label || 'WhatsApp Consultation'}
                 >
@@ -87,7 +87,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = ({
                 <button
                   type="button"
                   onClick={onHandoffClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-[#071B14] hover:bg-[#183529] text-[#B49A64] hover:text-[#F1EBDD] text-xs font-medium border border-[#B49A64]/40 hover:border-[#B49A64] transition-all shadow-2xs active:scale-95"
+                  className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg bg-[#071B14] hover:bg-[#183529] text-[#B49A64] hover:text-[#F1EBDD] text-xs font-medium border border-[#B49A64]/40 hover:border-[#B49A64] transition-colors shadow-2xs active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
                   title="Connect via Encrypted WhatsApp Consultation"
                   aria-label={handoff.label || 'WhatsApp Consultation'}
                 >
@@ -101,7 +101,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = ({
                 <a
                   href={handoff.phoneUrl}
                   onClick={onPhoneClick}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-[#FAF7F0] text-[#183529] hover:text-[#071B14] text-xs font-medium border border-[#B49A64]/40 hover:border-[#183529] transition-all shadow-2xs active:scale-95"
+                  className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-[#FAF7F0] text-[#183529] hover:text-[#071B14] text-xs font-medium border border-[#B49A64]/40 hover:border-[#183529] transition-colors shadow-2xs active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
                   title={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 96263 50900'}`}
                   aria-label={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 96263 50900'}`}
                 >
@@ -112,7 +112,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = ({
                 <button
                   type="button"
                   onClick={onPhoneClick}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-[#FAF7F0] text-[#183529] hover:text-[#071B14] text-xs font-medium border border-[#B49A64]/40 hover:border-[#183529] transition-all shadow-2xs active:scale-95"
+                  className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-[#FAF7F0] text-[#183529] hover:text-[#071B14] text-xs font-medium border border-[#B49A64]/40 hover:border-[#183529] transition-colors shadow-2xs active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
                   title={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 96263 50900'}`}
                   aria-label={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 96263 50900'}`}
                 >

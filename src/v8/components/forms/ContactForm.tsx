@@ -128,7 +128,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   // SUCCESS STATE VIEW
   if (submitted && savedRecord) {
     return (
-      <div className={`v8-form-success p-8 sm:p-10 rounded-2xl bg-[#0B241C] border border-[#B49A64]/50 shadow-editorial text-center space-y-6 ${className}`.trim()}>
+      <div className={`v8-form-success relative overflow-hidden surface-sheen p-8 sm:p-10 rounded-2xl bg-[#0B241C] border border-[#B49A64]/50 shadow-editorial text-center space-y-6 ${className}`.trim()}>
         <div className="w-16 h-16 rounded-full bg-[#183529] border-2 border-[#B49A64] flex items-center justify-center mx-auto text-[#B49A64] shadow-sm">
           <CheckCircle2 className="w-8 h-8 text-[#B49A64]" />
         </div>
@@ -162,9 +162,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({
               href={generatedWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-[#B49A64]/60 text-xs font-semibold tracking-wider transition-all shadow-sm group min-h-[44px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-[#B49A64]/60 text-xs font-semibold tracking-wider transition-all shadow-sm group min-h-[44px] btn-tactile motion-reduce:transition-none"
             >
-              <MessageSquare className="w-4 h-4 text-[#B49A64] transition-transform group-hover:scale-110" />
+              <MessageSquare className="w-4 h-4 text-[#B49A64] transition-transform motion-safe:group-hover:scale-110 motion-reduce:transition-none" />
               <span>Connect on WhatsApp Now</span>
             </a>
           )}
@@ -172,7 +172,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-transparent hover:bg-[#183529]/50 text-[#F1EBDD] border border-[#AAB4A0]/30 text-xs font-semibold tracking-wider transition-all min-h-[44px]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-transparent hover:bg-[#183529]/50 text-[#F1EBDD] border border-[#AAB4A0]/30 text-xs font-semibold tracking-wider transition-all min-h-[44px] btn-tactile motion-reduce:transition-none"
           >
             <span>Submit Another Brief</span>
           </button>
@@ -199,7 +199,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       </div>
 
       {submissionError && (
-        <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs flex items-start gap-3" role="alert">
+        <div className="v8-panel-reveal p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs flex items-start gap-3" role="alert">
           <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold">{submissionError}</p>
@@ -229,7 +229,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             value={formData.fullName}
             onChange={(e) => handleFieldChange('fullName', e.target.value)}
             placeholder="e.g. R. Sundaram"
-            className={`w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out ${
+            className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none ${
               errors.fullName ? 'border-red-500' : 'border-[#B49A64]/30 hover:border-[#B49A64]/60'
             }`}
           />
@@ -252,7 +252,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             value={formData.phone}
             onChange={(e) => handleFieldChange('phone', e.target.value)}
             placeholder="+91 98765 43210"
-            className={`w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out ${
+            className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none ${
               errors.phone ? 'border-red-500' : 'border-[#B49A64]/30 hover:border-[#B49A64]/60'
             }`}
           />
@@ -278,7 +278,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             value={formData.email}
             onChange={(e) => handleFieldChange('email', e.target.value)}
             placeholder="finance@company.com"
-            className={`w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out ${
+            className={`w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none ${
               errors.email ? 'border-red-500' : 'border-[#B49A64]/30 hover:border-[#B49A64]/60'
             }`}
           />
@@ -296,7 +296,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             name="entityType"
             value={formData.entityType}
             onChange={(e) => handleFieldChange('entityType', e.target.value)}
-            className="w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 hover:border-[#B49A64]/60 text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 hover:border-[#B49A64]/60 text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none"
           >
             <option value="Private Limited Company">Private Limited Company</option>
             <option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option>
@@ -320,7 +320,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             name="serviceCategory"
             value={formData.serviceCategory}
             onChange={(e) => handleFieldChange('serviceCategory', e.target.value)}
-            className="w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 hover:border-[#B49A64]/60 text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 hover:border-[#B49A64]/60 text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none"
           >
             <option value="Statutory Audit & Assurance">Statutory Audit & Assurance (Companies Act 2013)</option>
             <option value="Direct Tax Advisory & Litigation">Direct Tax Advisory & Section 44AB Tax Audit</option>
@@ -341,7 +341,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             name="urgency"
             value={formData.urgency}
             onChange={(e) => handleFieldChange('urgency', e.target.value)}
-            className="w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 hover:border-[#B49A64]/60 text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/30 hover:border-[#B49A64]/60 text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none"
           >
             <option value="Routine Statutory Cycle">Routine Statutory Cycle</option>
             <option value="Priority within 48 Hours">Priority within 48 Hours</option>
@@ -365,7 +365,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           value={formData.message}
           onChange={(e) => handleFieldChange('message', e.target.value)}
           placeholder="Briefly describe your statutory filing, audit, tax dispute, or advisory requirement..."
-          className={`w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-xs focus:outline-none focus:ring-1 focus:ring-[#B49A64] transition-all duration-[180ms] ease-out ${
+          className={`w-full px-4 py-2.5 rounded-lg bg-[#071B14] text-[#F1EBDD] border text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#B49A64]/40 focus:border-[#B49A64] transition-[border-color,box-shadow,background-color] duration-[180ms] ease-out motion-reduce:transition-none ${
             errors.message ? 'border-red-500' : 'border-[#B49A64]/30 hover:border-[#B49A64]/60'
           }`}
         />
@@ -379,17 +379,19 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-semibold text-xs uppercase tracking-wider transition-all duration-200 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] group btn-shimmer"
+          className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] font-semibold text-xs uppercase tracking-wider transition-all duration-200 shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 disabled:opacity-50 disabled:cursor-not-allowed min-h-[46px] group btn-shimmer btn-tactile motion-reduce:transition-none"
         >
           {isSubmitting ? (
             <>
-              <div className="w-4 h-4 border-2 border-[#071B14] border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-[#071B14] border-t-transparent rounded-full motion-safe:animate-spin" />
               <span>Registering Consultation...</span>
             </>
           ) : (
             <>
               <span>Submit Consultation Brief</span>
-              <ArrowRight className="w-4 h-4 text-[#071B14] transition-transform group-hover:translate-x-1" />
+              <span className="w-6 h-6 rounded-full bg-[#071B14] text-[#D4AF37] inline-flex items-center justify-center transition-transform duration-200 motion-safe:group-hover:translate-x-1 motion-reduce:transition-none">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
             </>
           )}
         </button>

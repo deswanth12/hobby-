@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 
 export interface ParallaxLayerProps {
@@ -25,7 +25,6 @@ export const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   const isReduced = useReducedMotion();
   const elementRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
-  const [offset, setOffset] = useState<number>(0);
 
   const isMobileOrTouch = useCallback(() => {
     if (typeof window === 'undefined') return true;
@@ -38,97 +37,162 @@ export const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   }, []);
 
   useEffect(() => {
-    if (disabled || isReduced || isMobileOrTouch()) {
-      setOffset(0);
-      return;
-    }
-
     const node = elementRef.current;
     if (!node) return;
 
+    const resetNode = () => {
+      node.style.transform = 'none';
+      node.style.willChange = 'auto';
+    };
+
+    if (disabled || isReduced || isMobileOrTouch()) {
+      resetNode();
+      return;
+    }
+
+    let isInView = true;
+    let observer: IntersectionObserver | null = null;
+    let ticking = false;
+
+    const applyOffset = (clampedOffset: number) => {
+      const formatted = clampedOffset.toFixed(1);
+      node.style.transform =
+        direction === 'vertical'
+          ? `translate3d(0, ${formatted}px, 0)`
+          : `translate3d(${formatted}px, 0, 0)`;
+    };
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const [entry] = entries;
+          if (!entry) return;
+          isInView = entry.isIntersecting;
+          node.style.willChange = isInView && !isMobileOrTouch() ? 'transform' : 'auto';
+        },
+        { rootMargin: '120px 0px 120px 0px', threshold: 0 }
+      );
+      observer.observe(node);
+    }
+
     if (mode === 'scroll') {
-      let ticking = false;
+      node.style.transition = 'none';
 
       const handleScroll = () => {
+        if (isMobileOrTouch()) {
+          resetNode();
+          return;
+        }
+        if (!isInView) return;
         if (!ticking) {
           ticking = true;
           rafRef.current = requestAnimationFrame(() => {
-            if (!elementRef.current) return;
-            const rect = elementRef.current.getBoundingClientRect();
-            const viewportHeight = window.innerHeight;
+            try {
+              const target = elementRef.current;
+              if (!target || isMobileOrTouch()) {
+                if (target) {
+                  target.style.transform = 'none';
+                  target.style.willChange = 'auto';
+                }
+                return;
+              }
+              const rect = target.getBoundingClientRect();
+              const viewportHeight = window.innerHeight;
+              const elementCenter = rect.top + rect.height / 2;
+              const viewportCenter = viewportHeight / 2;
+              const distanceFromCenter = elementCenter - viewportCenter;
 
-            // Compute relative position to center of viewport
-            const elementCenter = rect.top + rect.height / 2;
-            const viewportCenter = viewportHeight / 2;
-            const distanceFromCenter = elementCenter - viewportCenter;
-
-            const rawOffset = distanceFromCenter * speed;
-            const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, rawOffset));
-
-            setOffset(clampedOffset);
-            ticking = false;
+              const rawOffset = distanceFromCenter * speed;
+              const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, rawOffset));
+              applyOffset(clampedOffset);
+            } finally {
+              ticking = false;
+              rafRef.current = null;
+            }
           });
         }
+      };
+
+      const handleResize = () => {
+        if (isMobileOrTouch()) {
+          resetNode();
+          return;
+        }
+        handleScroll();
       };
 
       window.addEventListener('scroll', handleScroll, { passive: true });
-      window.addEventListener('resize', handleScroll, { passive: true });
+      window.addEventListener('resize', handleResize, { passive: true });
       handleScroll();
 
       return () => {
+        observer?.disconnect();
         window.removeEventListener('scroll', handleScroll);
-        window.removeEventListener('resize', handleScroll);
+        window.removeEventListener('resize', handleResize);
         if (rafRef.current !== null) {
           cancelAnimationFrame(rafRef.current);
           rafRef.current = null;
         }
+        resetNode();
       };
-    } else if (mode === 'mouse') {
-      let ticking = false;
+    }
 
-      const handleMouseMove = (e: MouseEvent) => {
-        if (!ticking) {
-          ticking = true;
-          rafRef.current = requestAnimationFrame(() => {
+    // mode === 'mouse'
+    node.style.transition = 'transform 120ms ease-out';
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isInView || isMobileOrTouch()) return;
+      if (!ticking) {
+        ticking = true;
+        const clientX = e.clientX;
+        const clientY = e.clientY;
+        rafRef.current = requestAnimationFrame(() => {
+          try {
+            if (!elementRef.current || isMobileOrTouch()) return;
             const centerX = window.innerWidth / 2;
             const centerY = window.innerHeight / 2;
-            const delta = direction === 'vertical' ? e.clientY - centerY : e.clientX - centerX;
+            const delta = direction === 'vertical' ? clientY - centerY : clientX - centerX;
 
             const rawOffset = delta * speed;
             const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, rawOffset));
-
-            setOffset(clampedOffset);
+            applyOffset(clampedOffset);
+          } finally {
             ticking = false;
-          });
-        }
-      };
+            rafRef.current = null;
+          }
+        });
+      }
+    };
 
-      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    const handleResize = () => {
+      if (isMobileOrTouch()) {
+        resetNode();
+      }
+    };
 
-      return () => {
-        window.removeEventListener('mousemove', handleMouseMove);
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current);
-          rafRef.current = null;
-        }
-      };
-    }
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('resize', handleResize);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      resetNode();
+    };
   }, [disabled, isReduced, isMobileOrTouch, mode, direction, speed, maxOffset]);
-
-  const transformStyle = isReduced || disabled
-    ? 'none'
-    : direction === 'vertical'
-    ? `translate3d(0, ${offset.toFixed(1)}px, 0)`
-    : `translate3d(${offset.toFixed(1)}px, 0, 0)`;
 
   return (
     <div
       ref={elementRef}
       className={`v8-parallax-layer ${className}`.trim()}
       style={{
-        transform: transformStyle,
-        transition: 'transform 100ms ease-out',
-        willChange: isReduced || disabled ? 'auto' : 'transform',
+        transform: 'none',
+        transition: mode === 'mouse' && !isReduced && !disabled ? 'transform 120ms ease-out' : 'none',
+        willChange: 'auto',
         ...style,
       }}
     >

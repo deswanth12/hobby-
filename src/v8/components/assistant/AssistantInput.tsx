@@ -68,7 +68,7 @@ export const AssistantInput: React.FC<AssistantInputProps> = ({
           <button
             type="submit"
             disabled={!input.trim() || isLoading || disabled}
-            className="w-8 h-8 rounded-lg bg-[#071B14] hover:bg-[#183529] disabled:bg-[#FAF7F0] text-[#B49A64] disabled:text-[#D8D0BE] border border-[#B49A64]/40 disabled:border-[#D8D0BE] flex items-center justify-center transition-all disabled:pointer-events-none active:scale-95"
+            className="btn-tactile w-8 h-8 rounded-lg bg-[#071B14] hover:bg-[#183529] disabled:bg-[#FAF7F0] text-[#B49A64] disabled:text-[#D8D0BE] border border-[#B49A64]/40 disabled:border-[#D8D0BE] flex items-center justify-center transition-colors disabled:pointer-events-none active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
             aria-label="Send Message"
             title="Send message (Enter)"
           >

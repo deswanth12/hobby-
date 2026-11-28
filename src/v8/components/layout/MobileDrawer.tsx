@@ -16,6 +16,9 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
   const location = useLocation();
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const openedPathRef = useRef(location.pathname);
   const [servicesOpen, setServicesOpen] = useState(false);
 
   // Close drawer on route change
@@ -24,6 +27,24 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
       onClose();
     }
   }, [location.pathname]);
+
+  // Restore focus to opener when closed without navigating
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      openedPathRef.current = location.pathname;
+    } else if (!isOpen && wasOpenRef.current) {
+      const target = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (location.pathname === openedPathRef.current && target?.isConnected) {
+        requestAnimationFrame(() => {
+          target.focus();
+        });
+      }
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, location.pathname]);
 
   // Lock body scroll and set up ESC and focus trap
   useEffect(() => {
@@ -79,8 +100,6 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const practiceCorridors = [
     { label: 'Audit & Assurance', path: '/services/audit-assurance', code: 'PRAC-01' },
     { label: 'Direct Tax & ITR', path: '/services/income-tax-consultant-tirupati', code: 'PRAC-02' },
@@ -94,12 +113,17 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
     <div
       role="dialog"
       aria-modal="true"
+      aria-hidden={!isOpen}
       aria-label="Mobile Navigation Menu"
-      className="fixed inset-0 z-[100] flex justify-end"
+      className={`fixed inset-0 z-[100] flex justify-end transition-all duration-300 ease-editorial motion-reduce:transition-none ${
+        isOpen ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
+      }`}
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#071B14]/80 backdrop-blur-sm transition-opacity"
+        className={`fixed inset-0 bg-[#071B14]/80 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -107,7 +131,9 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
       {/* Drawer Panel */}
       <div
         ref={drawerRef}
-        className="relative w-full max-w-sm h-full bg-[#0B241C] text-[#F1EBDD] border-l border-[#B49A64]/40 shadow-2xl flex flex-col justify-between overflow-y-auto select-none"
+        className={`relative w-full max-w-sm h-full bg-[#0B241C] text-[#F1EBDD] border-l border-[#B49A64]/40 shadow-2xl flex flex-col justify-between overflow-y-auto select-none transition-transform duration-300 ease-editorial motion-reduce:transition-none ${
+          isOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
       >
         {/* Header */}
         <div className="p-5 border-b border-[#B49A64]/20 flex items-center justify-between">
@@ -139,34 +165,34 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
           <Link
             to="/"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname === '/' ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>Home</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           <Link
             to="/about"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname === '/about' ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>The Firm</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           <Link
             to="/leadership"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname === '/leadership' ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>Leadership &amp; Credentials</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           {/* Practice Areas Collapsible */}
@@ -179,79 +205,83 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
             >
               <span>Practice Disciplines</span>
               <ChevronDown
-                className={`w-4 h-4 text-[#B49A64] transition-transform duration-200 ${
+                className={`w-4 h-4 text-[#B49A64] transition-transform duration-300 ease-editorial motion-reduce:transition-none ${
                   servicesOpen ? 'rotate-180' : ''
                 }`}
               />
             </button>
 
-            {servicesOpen && (
-              <div className="pl-3 pr-1 py-1 space-y-1 border-l-2 border-[#B49A64]/30 my-1 ml-3">
-                <Link
-                  to="/services"
-                  onClick={onClose}
-                  className="block py-2 px-3 rounded-lg text-xs font-semibold text-[#B49A64] hover:bg-[#183529]/50 transition-colors"
-                >
-                  All Practice Areas Overview →
-                </Link>
-                {practiceCorridors.map((c) => (
+            <div data-expanded={servicesOpen} aria-hidden={!servicesOpen} className="accordion-curtain">
+              <div className="accordion-curtain-inner">
+                <div className="pl-3 pr-1 py-1 space-y-1 border-l-2 border-[#B49A64]/30 my-1 ml-3">
                   <Link
-                    key={c.path}
-                    to={c.path}
+                    to="/services"
+                    tabIndex={servicesOpen ? 0 : -1}
                     onClick={onClose}
-                    className="flex items-center justify-between py-2 px-3 rounded-lg text-xs text-[#AAB4A0] hover:text-[#F1EBDD] hover:bg-[#183529]/40 transition-colors"
+                    className="block py-2 px-3 rounded-lg text-xs font-semibold text-[#B49A64] hover:bg-[#183529]/50 transition-colors"
                   >
-                    <span>{c.label}</span>
-                    <span className="text-[10px] font-mono text-[#B49A64]/80">{c.code}</span>
+                    All Practice Areas Overview →
                   </Link>
-                ))}
+                  {practiceCorridors.map((c) => (
+                    <Link
+                      key={c.path}
+                      to={c.path}
+                      tabIndex={servicesOpen ? 0 : -1}
+                      onClick={onClose}
+                      className="flex items-center justify-between py-2 px-3 rounded-lg text-xs text-[#AAB4A0] hover:text-[#F1EBDD] hover:bg-[#183529]/40 transition-colors"
+                    >
+                      <span>{c.label}</span>
+                      <span className="text-[10px] font-mono text-[#B49A64]/80">{c.code}</span>
+                    </Link>
+                  ))}
+                </div>
               </div>
-            )}
+            </div>
           </div>
 
           <Link
             to="/industries"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname === '/industries' ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>Industries</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           {/* Explicit /blog route link verified by E2E tests */}
           <Link
             to="/blog"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname.startsWith('/blog') ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>Articles &amp; Insights</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           <Link
             to="/locations"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname === '/locations' ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>Chambers &amp; Footprint</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           <Link
             to="/contact"
             onClick={onClose}
-            className={`flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
+            className={`group flex items-center justify-between py-3 px-3.5 rounded-xl text-sm font-medium transition-colors ${
               location.pathname === '/contact' ? 'bg-[#183529] text-[#B49A64] font-semibold' : 'text-[#F1EBDD] hover:bg-[#183529]/50'
             }`}
           >
             <span>Contact Chambers</span>
-            <ArrowRight className="w-4 h-4 text-[#B49A64]/60" />
+            <ArrowRight className="w-4 h-4 text-[#B49A64]/60 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
         </div>
 
