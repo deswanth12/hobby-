@@ -23,10 +23,15 @@ import {
   ShieldCheck,
   UserCheck,
   Copy,
+  Users,
+  Compass,
+  Award,
+  Briefcase,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminStorage } from '../../services/adminStorage';
 import { useFirmData } from '../../context/FirmDataContext';
+import { FIRM_DATA as BASELINE_FIRM_DATA } from '../../data/firmData';
 import { isSafeUrl } from '../../lib/markdown';
 import { ADMIN_ROUTES } from '../../config/adminConfig';
 
@@ -48,6 +53,13 @@ export const AdminSettingsPage: React.FC = () => {
   const [googleMapsUrl, setGoogleMapsUrl] = useState(firmData.contact.googleMapsUrl);
   const [whatsappLink, setWhatsappLink] = useState(firmData.contact.whatsappLink);
   const [openingHours, setOpeningHours] = useState('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
+
+  // Public Firm Metrics & Service Radius states
+  const [happyClientsCount, setHappyClientsCount] = useState<string>(() => String(firmData.stats.happyClientsCount));
+  const [serviceRadiusKm, setServiceRadiusKm] = useState<string>(() => String(firmData.stats.serviceRadiusKm));
+  const [serviceRadiusLabel, setServiceRadiusLabel] = useState<string>(firmData.stats.serviceRadiusLabel);
+  const [corporateAuditsCount, setCorporateAuditsCount] = useState<string>(() => String(firmData.stats.corporateAuditsCount));
+  const [yearsExperience, setYearsExperience] = useState<string>(() => String(firmData.stats.yearsExperience));
 
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -90,8 +102,37 @@ export const AdminSettingsPage: React.FC = () => {
       if (remote.openingHours) {
         setOpeningHours(remote.openingHours);
       }
+      if (typeof remote.happyClientsCount === 'number' && Number.isFinite(remote.happyClientsCount)) {
+        setHappyClientsCount(String(remote.happyClientsCount));
+      }
+      if (typeof remote.serviceRadiusKm === 'number' && Number.isFinite(remote.serviceRadiusKm)) {
+        setServiceRadiusKm(String(remote.serviceRadiusKm));
+      }
+      if (typeof remote.serviceRadiusLabel === 'string' && remote.serviceRadiusLabel.trim()) {
+        setServiceRadiusLabel(remote.serviceRadiusLabel.trim());
+      }
+      if (typeof remote.corporateAuditsCount === 'number' && Number.isFinite(remote.corporateAuditsCount)) {
+        setCorporateAuditsCount(String(remote.corporateAuditsCount));
+      }
+      if (typeof remote.yearsExperience === 'number' && Number.isFinite(remote.yearsExperience)) {
+        setYearsExperience(String(remote.yearsExperience));
+      }
     });
   }, []);
+
+  const parseNonNegativeStat = (raw: string, label: string, max: number): number | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setValidationError(`${label} cannot be blank.`);
+      return null;
+    }
+    const num = Number(trimmed);
+    if (!Number.isFinite(num) || num < 0 || num > max || !Number.isInteger(num)) {
+      setValidationError(`${label} must be a whole number between 0 and ${max.toLocaleString('en-IN')}.`);
+      return null;
+    }
+    return num;
+  };
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,6 +151,15 @@ export const AdminSettingsPage: React.FC = () => {
       return;
     }
 
+    const parsedClients = parseNonNegativeStat(happyClientsCount, 'Happy Clients count', 100000);
+    if (parsedClients === null) return;
+    const parsedRadius = parseNonNegativeStat(serviceRadiusKm, 'Service Radius (km)', 10000);
+    if (parsedRadius === null) return;
+    const parsedAudits = parseNonNegativeStat(corporateAuditsCount, 'Corporate Audits count', 100000);
+    if (parsedAudits === null) return;
+    const parsedYears = parseNonNegativeStat(yearsExperience, 'Years of Experience', 100);
+    if (parsedYears === null) return;
+
     const ok = adminStorage.saveSettingsOverrides({
       primaryPhone: primaryPhone.trim(),
       secondaryPhone: secondaryPhone.trim(),
@@ -118,6 +168,11 @@ export const AdminSettingsPage: React.FC = () => {
       googleMapsUrl: cleanMapsUrl,
       whatsappLink: cleanWhatsapp,
       openingHours: openingHours.trim(),
+      happyClientsCount: parsedClients,
+      serviceRadiusKm: parsedRadius,
+      serviceRadiusLabel: serviceRadiusLabel.trim() || BASELINE_FIRM_DATA.stats.serviceRadiusLabel,
+      corporateAuditsCount: parsedAudits,
+      yearsExperience: parsedYears,
     });
 
     if (ok) {
@@ -145,22 +200,25 @@ export const AdminSettingsPage: React.FC = () => {
   };
 
   const handleResetSettings = () => {
-    if (window.confirm('Reset all practice contact information to original baseline?')) {
+    if (window.confirm('Reset all practice contact details, happy clients count, and service radius to original baseline?')) {
       setValidationError(null);
       adminStorage.resetSettingsOverrides();
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3500);
-      
-      // Update form inputs to baseline
-      setTimeout(() => {
-        setPrimaryPhone(firmData.contact.primaryPhone);
-        setSecondaryPhone(firmData.contact.secondaryPhone || '');
-        setEmail(firmData.contact.email);
-        setPrimaryLocation(firmData.contact.primaryLocation);
-        setGoogleMapsUrl(firmData.contact.googleMapsUrl);
-        setWhatsappLink(firmData.contact.whatsappLink);
-        setOpeningHours('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
-      }, 100);
+
+      // Update form inputs to immutable baseline
+      setPrimaryPhone(BASELINE_FIRM_DATA.contact.primaryPhone);
+      setSecondaryPhone(BASELINE_FIRM_DATA.contact.secondaryPhone || '');
+      setEmail(BASELINE_FIRM_DATA.contact.email);
+      setPrimaryLocation(BASELINE_FIRM_DATA.contact.primaryLocation);
+      setGoogleMapsUrl(BASELINE_FIRM_DATA.contact.googleMapsUrl);
+      setWhatsappLink(BASELINE_FIRM_DATA.contact.whatsappLink);
+      setOpeningHours('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
+      setHappyClientsCount(String(BASELINE_FIRM_DATA.stats.happyClientsCount));
+      setServiceRadiusKm(String(BASELINE_FIRM_DATA.stats.serviceRadiusKm));
+      setServiceRadiusLabel(BASELINE_FIRM_DATA.stats.serviceRadiusLabel);
+      setCorporateAuditsCount(String(BASELINE_FIRM_DATA.stats.corporateAuditsCount));
+      setYearsExperience(String(BASELINE_FIRM_DATA.stats.yearsExperience));
     }
   };
 
@@ -231,8 +289,8 @@ export const AdminSettingsPage: React.FC = () => {
 
   return (
     <AdminLayout 
-      title="Practice Settings & Channels" 
-      subtitle="Manage chambers contact information, official emails, phone channels, and review infrastructure configuration."
+      title="Practice Settings & Metrics" 
+      subtitle="Manage chambers contact channels, Happy Clients counter, audit statistics, coverage radius, and security configuration."
     >
       <div className="space-y-6">
 
@@ -276,19 +334,29 @@ export const AdminSettingsPage: React.FC = () => {
           <div className="space-y-8 animate-fadeIn">
             {/* Success Notification */}
             {saveSuccess && (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-brand-darkgreen flex items-center justify-between shadow-sm animate-in fade-in">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-brand-darkgreen flex items-center justify-between flex-wrap gap-2 shadow-sm animate-in fade-in">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Practice settings saved successfully! Live changes now active across public header, footer, and contact channels.</span>
+                  <span>Practice settings &amp; firm metrics saved! Live changes are now active across homepage metrics, locations, header, and footer.</span>
                 </div>
-                <a
-                  href="/contact"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-emerald-700 hover:underline inline-flex items-center font-bold"
-                >
-                  Verify Public Contact Page <ExternalLink className="w-3 h-3 ml-1" />
-                </a>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-emerald-800 hover:underline inline-flex items-center font-bold"
+                  >
+                    Verify Homepage Stats <ExternalLink className="w-3 h-3 ml-1" />
+                  </a>
+                  <a
+                    href="/contact"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-emerald-700 hover:underline inline-flex items-center font-bold"
+                  >
+                    Verify Contact Page <ExternalLink className="w-3 h-3 ml-1" />
+                  </a>
+                </div>
               </div>
             )}
 
@@ -433,8 +501,153 @@ export const AdminSettingsPage: React.FC = () => {
                       value={whatsappLink}
                       onChange={(e) => setWhatsappLink(e.target.value)}
                       placeholder="https://wa.me/919626350900"
-                      className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono text-[11px]"
+                      className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono text-[11px] min-h-[44px]"
                     />
+                  </div>
+
+                  {/* Public Firm Metrics, Happy Clients & Coverage Radius */}
+                  <div id="firm-metrics" className="pt-5 border-t border-[#D8D0BE] space-y-4">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div>
+                        <h3 className="text-sm font-serif font-bold text-[#071B14] flex items-center gap-2">
+                          <Users className="w-4 h-4 text-[#7E5E1E]" />
+                          Public Metrics, Happy Clients &amp; Service Radius
+                        </h3>
+                        <p className="text-[11px] text-[#525954] mt-0.5">
+                          Controls the live stat counters on the homepage Hero banner and Locations dossier.
+                        </p>
+                      </div>
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F1EBDD] text-[#7E5E1E] border border-[#D8D0BE] font-bold">
+                        Hero Strip
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="happyClientsCount"
+                          className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <Users className="w-3.5 h-3.5 text-brand-darkgreen" />
+                          Happy Clients Count (+)
+                        </label>
+                        <input
+                          id="happyClientsCount"
+                          type="number"
+                          min={0}
+                          max={100000}
+                          required
+                          value={happyClientsCount}
+                          onChange={(e) => setHappyClientsCount(e.target.value)}
+                          placeholder="500"
+                          className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono font-bold min-h-[44px]"
+                        />
+                        <span className="text-[10px] text-gray-500 mt-1 block">
+                          Displayed as {Number(happyClientsCount || 0).toLocaleString('en-IN')}+ Happy Clients
+                        </span>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="serviceRadiusKm"
+                          className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <Compass className="w-3.5 h-3.5 text-brand-darkgreen" />
+                          Service Coverage Radius (km)
+                        </label>
+                        <input
+                          id="serviceRadiusKm"
+                          type="number"
+                          min={0}
+                          max={10000}
+                          required
+                          value={serviceRadiusKm}
+                          onChange={(e) => setServiceRadiusKm(e.target.value)}
+                          placeholder="250"
+                          className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono font-bold min-h-[44px]"
+                        />
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {[100, 250, 500, 1500].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setServiceRadiusKm(String(preset))}
+                              className={`px-3 py-2 min-h-[44px] text-[10px] font-mono font-bold rounded-lg border transition-colors ${
+                                Number(serviceRadiusKm) === preset
+                                  ? 'bg-[#071B14] text-[#F1EBDD] border-[#071B14]'
+                                  : 'bg-white text-[#525954] border-[#D8D0BE] hover:border-[#B49A64]'
+                              }`}
+                            >
+                              {preset} km
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="corporateAuditsCount"
+                          className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <Briefcase className="w-3.5 h-3.5 text-brand-darkgreen" />
+                          Corporate Audits Completed (+)
+                        </label>
+                        <input
+                          id="corporateAuditsCount"
+                          type="number"
+                          min={0}
+                          max={100000}
+                          required
+                          value={corporateAuditsCount}
+                          onChange={(e) => setCorporateAuditsCount(e.target.value)}
+                          placeholder="1500"
+                          className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono font-bold min-h-[44px]"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="yearsExperience"
+                          className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <Award className="w-3.5 h-3.5 text-brand-darkgreen" />
+                          Years of Practice Rigor (+)
+                        </label>
+                        <input
+                          id="yearsExperience"
+                          type="number"
+                          min={0}
+                          max={100}
+                          required
+                          value={yearsExperience}
+                          onChange={(e) => setYearsExperience(e.target.value)}
+                          placeholder="10"
+                          className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono font-bold min-h-[44px]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="serviceRadiusLabel"
+                        className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
+                      >
+                        <Compass className="w-3.5 h-3.5 text-brand-darkgreen" />
+                        Regional Coverage Corridor Label
+                      </label>
+                      <input
+                        id="serviceRadiusLabel"
+                        type="text"
+                        maxLength={80}
+                        value={serviceRadiusLabel}
+                        onChange={(e) => setServiceRadiusLabel(e.target.value)}
+                        placeholder="South India & Pan-India Advisory"
+                        className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-medium min-h-[44px]"
+                      />
+                      <span className="text-[10px] text-gray-500 mt-1 block">
+                        Shown in hero footnote and Locations jurisdiction badge
+                      </span>
+                    </div>
                   </div>
 
                   <div className="pt-4 border-t border-[#D8D0BE] flex flex-wrap items-center justify-between gap-3">
@@ -507,6 +720,56 @@ export const AdminSettingsPage: React.FC = () => {
                       <Clock className="w-3.5 h-3.5 text-[#B49A64] shrink-0 mt-0.5" />
                       <span className="text-[11px] text-[#AAB4A0]">{openingHours}</span>
                     </div>
+                  </div>
+
+                  {/* Live Hero Metric Strip Preview */}
+                  <div className="pt-3 border-t border-[#B49A64]/20 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#B49A64] font-bold">
+                        Live Homepage Metric Strip
+                      </span>
+                      <a
+                        href="/"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[10px] text-[#F1EBDD] hover:text-[#B49A64] inline-flex items-center gap-1 underline"
+                      >
+                        View Live <ExternalLink className="w-2.5 h-2.5" />
+                      </a>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-[#0B241C] border border-[#B49A64]/30 px-2.5 py-2 text-center">
+                        <div className="font-serif text-base font-bold text-[#F1EBDD]">
+                          {Number(yearsExperience || 0).toLocaleString('en-IN')}
+                          <span className="text-[#B49A64]">+</span>
+                        </div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#B49A64] font-semibold">Years Rigor</div>
+                      </div>
+                      <div className="rounded-xl bg-[#0B241C] border border-[#B49A64]/30 px-2.5 py-2 text-center">
+                        <div className="font-serif text-base font-bold text-[#F1EBDD]">
+                          {Number(happyClientsCount || 0).toLocaleString('en-IN')}
+                          <span className="text-[#B49A64]">+</span>
+                        </div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#B49A64] font-semibold">Happy Clients</div>
+                      </div>
+                      <div className="rounded-xl bg-[#0B241C] border border-[#B49A64]/30 px-2.5 py-2 text-center">
+                        <div className="font-serif text-base font-bold text-[#F1EBDD]">
+                          {Number(corporateAuditsCount || 0).toLocaleString('en-IN')}
+                          <span className="text-[#B49A64]">+</span>
+                        </div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#B49A64] font-semibold">Corporate Audits</div>
+                      </div>
+                      <div className="rounded-xl bg-[#0B241C] border border-[#B49A64]/30 px-2.5 py-2 text-center">
+                        <div className="font-serif text-base font-bold text-[#F1EBDD]">
+                          {Number(serviceRadiusKm || 0).toLocaleString('en-IN')}
+                          <span className="text-[#B49A64] text-xs font-mono ml-0.5">km+</span>
+                        </div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#B49A64] font-semibold">Service Radius</div>
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-[#AAB4A0] text-center truncate">
+                      Corridor: {serviceRadiusLabel || 'South India & Pan-India Advisory'}
+                    </p>
                   </div>
                 </div>
 

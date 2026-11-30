@@ -75,6 +75,15 @@ export interface DbPracticeSettings {
   google_maps_url: string;
   whatsapp_link: string;
   opening_hours: string;
+  firm_stats?: {
+    happyClientsCount?: number;
+    corporateAuditsCount?: number;
+    yearsExperience?: number;
+    awardsCount?: number;
+    icmaiRank?: number;
+    serviceRadiusKm?: number;
+    serviceRadiusLabel?: string;
+  };
   updated_at: string;
   updated_by?: string;
 }

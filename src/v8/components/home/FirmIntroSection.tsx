@@ -196,7 +196,7 @@ export const FirmIntroSection: React.FC = () => {
                         {firmProfile.partner.name}
                       </p>
                       <p className="font-editorial-body text-[10px] sm:text-[11px] text-[#AAB4A0] mt-0.5 truncate">
-                        B.Com, CA, CMA (ICMAI AIR 49) • 10+ Years Experience
+                        B.Com, CA, CMA (ICMAI AIR 49) • {firmProfile.stats.yearsExperience}+ Years Experience
                       </p>
                     </div>
                   </div>

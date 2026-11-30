@@ -504,6 +504,14 @@ export const AdminOverviewPage: React.FC = () => {
               </h2>
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
+                  <span className="text-[#525954] font-medium">Happy Clients Counter</span>
+                  <span className="font-mono font-bold text-[#071B14]">{firmData.stats.happyClientsCount.toLocaleString('en-IN')}+</span>
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
+                  <span className="text-[#525954] font-medium">Service Coverage Radius</span>
+                  <span className="font-mono font-bold text-[#7E5E1E]">{firmData.stats.serviceRadiusKm.toLocaleString('en-IN')} km+</span>
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
                   <span className="text-[#525954] font-medium">Active Service Corridors</span>
                   <span className="font-mono font-bold text-[#071B14]">{firmData.serviceCategories.length}</span>
                 </div>
@@ -511,19 +519,23 @@ export const AdminOverviewPage: React.FC = () => {
                   <span className="text-[#525954] font-medium">Statutory Knowledge FAQs</span>
                   <span className="font-mono font-bold text-[#071B14]">{firmData.faqs.length}</span>
                 </div>
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
-                  <span className="text-[#525954] font-medium">Primary Chambers Desk</span>
-                  <span className="font-mono font-bold text-[#7E5E1E]">Tirupati</span>
-                </div>
               </div>
             </div>
 
-            <Link
-              to={ADMIN_ROUTES.content}
-              className="mt-4 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-[#F1EBDD] border border-[#D8D0BE] hover:border-[#B49A64] text-xs font-bold text-[#071B14] transition-all min-h-[44px]"
-            >
-              Manage Practice Content <ArrowRight className="w-3.5 h-3.5 text-[#7E5E1E]" />
-            </Link>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Link
+                to={ADMIN_ROUTES.content}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-[#F1EBDD] border border-[#D8D0BE] hover:border-[#B49A64] text-xs font-bold text-[#071B14] transition-all min-h-[44px]"
+              >
+                Manage Content <ArrowRight className="w-3.5 h-3.5 text-[#7E5E1E]" />
+              </Link>
+              <Link
+                to={ADMIN_ROUTES.settings}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#071B14] hover:bg-[#183529] border border-[#B49A64]/40 text-xs font-bold text-[#F1EBDD] transition-all min-h-[44px]"
+              >
+                Edit Clients &amp; Radius <Sliders className="w-3.5 h-3.5 text-[#B49A64]" />
+              </Link>
+            </div>
           </div>
         </div>
 

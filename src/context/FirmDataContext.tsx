@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { FIRM_DATA, FirmProfile } from '../data/firmData';
 import { adminStorage, FIRM_DATA_UPDATE_EVENT } from '../services/adminStorage';
-import { isSafeUrl } from '../lib/markdown';
+import { applySettingsOverrides } from '../lib/firmOverrides';
 
 interface FirmDataContextType {
   data: FirmProfile;
@@ -27,27 +27,8 @@ export const FirmDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     // Deep copy baseline
     const base: FirmProfile = JSON.parse(JSON.stringify(FIRM_DATA));
 
-    // Merge settings
-    if (settingsOverrides.primaryPhone) {
-      base.contact.primaryPhone = settingsOverrides.primaryPhone;
-      base.contact.primaryPhoneClean = settingsOverrides.primaryPhone.replace(/[^0-9]/g, '');
-    }
-    if (settingsOverrides.secondaryPhone) {
-      base.contact.secondaryPhone = settingsOverrides.secondaryPhone;
-      base.contact.secondaryPhoneClean = settingsOverrides.secondaryPhone.replace(/[^0-9]/g, '');
-    }
-    if (settingsOverrides.email) {
-      base.contact.email = settingsOverrides.email;
-    }
-    if (settingsOverrides.primaryLocation) {
-      base.contact.primaryLocation = settingsOverrides.primaryLocation;
-    }
-    if (settingsOverrides.googleMapsUrl && isSafeUrl(settingsOverrides.googleMapsUrl)) {
-      base.contact.googleMapsUrl = settingsOverrides.googleMapsUrl;
-    }
-    if (settingsOverrides.whatsappLink && isSafeUrl(settingsOverrides.whatsappLink)) {
-      base.contact.whatsappLink = settingsOverrides.whatsappLink;
-    }
+    // Merge settings (contact details + firm stats + coverage radius)
+    applySettingsOverrides(base, settingsOverrides);
 
     // Merge service content overrides
     if (contentOverrides.services) {

@@ -129,6 +129,15 @@ export interface FirmProfile {
     experienceNote: string;
     branchesNote: string;
   };
+  /** Hero metric strip & coverage stats — editable from admin settings */
+  stats: {
+    yearsExperience: number;
+    corporateAuditsCount: number;
+    icmaiRank: number;
+    happyClientsCount: number;
+    serviceRadiusKm: number;
+    serviceRadiusLabel: string;
+  };
 }
 
 export const FIRM_DATA: FirmProfile = {
@@ -679,5 +688,13 @@ export const FIRM_DATA: FirmProfile = {
   verificationNotes: {
     experienceNote: "Pending Client Clarification: The supplied profile states 'more than ten years of robust corporate experience'. As per project guidelines, this claim is set aside from marketing headlines until CA Kavitha Vijay confirms the exact wording, dates, and regulatory scope.",
     branchesNote: "Locations to confirm: Tirupati is presented as the primary practice base; Chennai, Bengaluru, Hyderabad, and Coimbatore are presented as regional client coverage areas. Confirm operational wording with the client."
+  },
+  stats: {
+    yearsExperience: 10,
+    corporateAuditsCount: 1500,
+    icmaiRank: 49,
+    happyClientsCount: 500,
+    serviceRadiusKm: 250,
+    serviceRadiusLabel: "South India & Pan-India Advisory"
   }
 };

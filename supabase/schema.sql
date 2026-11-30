@@ -188,9 +188,13 @@ CREATE TABLE IF NOT EXISTS public.practice_settings (
   google_maps_url TEXT NOT NULL,
   whatsapp_link TEXT NOT NULL,
   opening_hours TEXT NOT NULL DEFAULT 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+  firm_stats JSONB DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_by UUID REFERENCES auth.users(id)
 );
+
+ALTER TABLE IF EXISTS public.practice_settings
+  ADD COLUMN IF NOT EXISTS firm_stats JSONB DEFAULT '{}'::jsonb;
 
 -- -----------------------------------------------------------------------------
 -- 6. AUTOMATIC UPDATED_AT TRIGGER FUNCTION

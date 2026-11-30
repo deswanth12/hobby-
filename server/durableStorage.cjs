@@ -689,6 +689,9 @@ async function reorderFaqs(orderedIds) {
 // =============================================================================
 
 async function readSettings() {
+  const db = readDb();
+  const localStats = db.settings || BASELINE_DATA.settings;
+
   if (isDurableConfigured() && supabaseInstance) {
     try {
       const { data, error } = await supabaseInstance
@@ -698,6 +701,7 @@ async function readSettings() {
         .maybeSingle();
 
       if (!error && data) {
+        const stats = data.firm_stats && typeof data.firm_stats === 'object' ? data.firm_stats : {};
         return {
           primaryPhone: data.primary_phone,
           secondaryPhone: data.secondary_phone || '',
@@ -706,6 +710,12 @@ async function readSettings() {
           googleMapsUrl: data.google_maps_url,
           whatsappLink: data.whatsapp_link,
           openingHours: data.opening_hours,
+          happyClientsCount: stats.happyClientsCount ?? localStats.happyClientsCount ?? BASELINE_DATA.settings.happyClientsCount,
+          corporateAuditsCount: stats.corporateAuditsCount ?? localStats.corporateAuditsCount ?? BASELINE_DATA.settings.corporateAuditsCount,
+          yearsExperience: stats.yearsExperience ?? localStats.yearsExperience ?? BASELINE_DATA.settings.yearsExperience,
+          icmaiRank: stats.icmaiRank ?? localStats.icmaiRank ?? BASELINE_DATA.settings.icmaiRank,
+          serviceRadiusKm: stats.serviceRadiusKm ?? localStats.serviceRadiusKm ?? BASELINE_DATA.settings.serviceRadiusKm,
+          serviceRadiusLabel: stats.serviceRadiusLabel ?? localStats.serviceRadiusLabel ?? BASELINE_DATA.settings.serviceRadiusLabel,
           updatedAt: data.updated_at
         };
       }
@@ -714,8 +724,7 @@ async function readSettings() {
     }
   }
 
-  const db = readDb();
-  return db.settings || BASELINE_DATA.settings;
+  return localStats;
 }
 
 async function saveSettings(settings) {
@@ -728,21 +737,46 @@ async function saveSettings(settings) {
     };
   }
 
+  const db = readDb();
+  const mergedSettings = {
+    ...(db.settings || BASELINE_DATA.settings),
+    ...settings,
+    updatedAt: new Date().toISOString()
+  };
+
   if (isDurableConfigured() && supabaseInstance) {
+    const baseRow = {
+      id: 'primary',
+      primary_phone: mergedSettings.primaryPhone,
+      secondary_phone: mergedSettings.secondaryPhone || null,
+      email: mergedSettings.email,
+      primary_location: mergedSettings.primaryLocation,
+      google_maps_url: mergedSettings.googleMapsUrl,
+      whatsapp_link: mergedSettings.whatsappLink,
+      opening_hours: mergedSettings.openingHours,
+      updated_at: mergedSettings.updatedAt
+    };
+    const firmStats = {
+      happyClientsCount: mergedSettings.happyClientsCount,
+      corporateAuditsCount: mergedSettings.corporateAuditsCount,
+      yearsExperience: mergedSettings.yearsExperience,
+      icmaiRank: mergedSettings.icmaiRank,
+      serviceRadiusKm: mergedSettings.serviceRadiusKm,
+      serviceRadiusLabel: mergedSettings.serviceRadiusLabel
+    };
+
     try {
-      const { error } = await supabaseInstance
+      let { error } = await supabaseInstance
         .from('practice_settings')
-        .upsert({
-          id: 'primary',
-          primary_phone: settings.primaryPhone,
-          secondary_phone: settings.secondaryPhone || null,
-          email: settings.email,
-          primary_location: settings.primaryLocation,
-          google_maps_url: settings.googleMapsUrl,
-          whatsapp_link: settings.whatsappLink,
-          opening_hours: settings.openingHours,
-          updated_at: new Date().toISOString()
-        });
+        .upsert({ ...baseRow, firm_stats: firmStats });
+
+      // Backwards-compatible retry if firm_stats column has not yet been migrated
+      if (error && /firm_stats/i.test(error.message || '')) {
+        const retry = await supabaseInstance
+          .from('practice_settings')
+          .upsert(baseRow);
+        error = retry.error;
+      }
 
       if (error) {
         return { success: false, error: `Durable settings write failed: ${error.message}` };
@@ -756,8 +790,7 @@ async function saveSettings(settings) {
     return { success: false, error: 'CRITICAL: Durable cloud storage unavailable in strict mode.' };
   }
 
-  const db = readDb();
-  db.settings = { ...db.settings, ...settings, updatedAt: new Date().toISOString() };
+  db.settings = mergedSettings;
   writeDb(db);
 
   return { success: true, settings: db.settings };

@@ -19,6 +19,7 @@
 import { FIRM_DATA, FirmProfile } from '../../data/firmData';
 import { adminStorage } from '../../services/adminStorage';
 import { useFirmData } from '../../context/FirmDataContext';
+import { applySettingsOverrides } from '../../lib/firmOverrides';
 import { isSafeUrl } from '../../lib/markdown';
 import { EnquiryRecord } from '../../types/admin';
 
@@ -287,26 +288,7 @@ export function getFirmProfile(): FirmProfile {
   if (typeof window !== 'undefined') {
     try {
       const overrides = adminStorage.getSettingsOverrides();
-      if (overrides.primaryPhone) {
-        profile.contact.primaryPhone = overrides.primaryPhone;
-        profile.contact.primaryPhoneClean = overrides.primaryPhone.replace(/[^0-9]/g, '');
-      }
-      if (overrides.secondaryPhone) {
-        profile.contact.secondaryPhone = overrides.secondaryPhone;
-        profile.contact.secondaryPhoneClean = overrides.secondaryPhone.replace(/[^0-9]/g, '');
-      }
-      if (overrides.email) {
-        profile.contact.email = overrides.email;
-      }
-      if (overrides.primaryLocation) {
-        profile.contact.primaryLocation = overrides.primaryLocation;
-      }
-      if (overrides.googleMapsUrl && isSafeUrl(overrides.googleMapsUrl)) {
-        profile.contact.googleMapsUrl = overrides.googleMapsUrl;
-      }
-      if (overrides.whatsappLink && isSafeUrl(overrides.whatsappLink)) {
-        profile.contact.whatsappLink = overrides.whatsappLink;
-      }
+      applySettingsOverrides(profile, overrides);
     } catch {
       // Graceful fallback to static baseline
     }

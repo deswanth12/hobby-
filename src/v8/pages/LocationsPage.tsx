@@ -17,14 +17,14 @@ import {
   Globe2, 
   MessageSquare
 } from 'lucide-react';
-import { FIRM_DATA } from '../../data/firmData';
+import { useFirmProfile } from '../adapters/backendAdapter';
 import { SEOHead } from '../../components/SEOHead';
 import { Badge } from '../components/common/Badge';
 import { ChambersStatusIndicator } from '../components/common/ChambersStatusIndicator';
 import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
 
 export const LocationsPage: React.FC = () => {
-  const firm = FIRM_DATA;
+  const firm = useFirmProfile();
 
   const regionalCorridors = [
     {
@@ -324,7 +324,11 @@ export const LocationsPage: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] text-[#7E5E1E]">Jurisdiction:</span>
-                    <span className="font-medium text-[#35271F]">Tirupati • Andhra Pradesh &amp; Pan-India Corridors</span>
+                    <span className="font-medium text-[#35271F]">Tirupati • {firm.stats.serviceRadiusLabel}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-[#7E5E1E]">Service Radius:</span>
+                    <span className="font-semibold text-[#183529]">{firm.stats.serviceRadiusKm.toLocaleString('en-IN')} km+ Regional Coverage</span>
                   </div>
                 </div>
 

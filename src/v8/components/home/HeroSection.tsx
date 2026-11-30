@@ -217,7 +217,13 @@ const HeroMetricCard: React.FC<HeroMetricCardProps> = ({
           <>
             <span className="drop-shadow-[0_2px_8px_rgba(180,154,100,0.18)]">{formattedNumber}</span>
             {suffix && (
-              <span className="font-serif text-lg sm:text-xl font-normal text-[#B49A64] ml-0.5 group-hover:text-[#D4AF37] transition-colors">
+              <span
+                className={`text-[#B49A64] group-hover:text-[#D4AF37] transition-colors ${
+                  suffix.trim().length > 2
+                    ? 'font-mono text-xs sm:text-sm font-bold ml-1 tracking-tight'
+                    : 'font-serif text-lg sm:text-xl font-normal ml-0.5'
+                }`}
+              >
                 {suffix}
               </span>
             )}
@@ -421,31 +427,31 @@ export const HeroSection: React.FC = () => {
             {/* Live Interactive Institutional Metric Strip */}
             <div className="v8-hero-cascade grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 pt-4 border-t border-[#B49A64]/20" style={{ animationDelay: '420ms' }}>
               <HeroMetricCard
-                value={10}
+                value={firmProfile.stats.yearsExperience}
                 suffix="+"
                 label="Years Rigor"
                 durationMs={1200}
                 delayMs={100}
               />
               <HeroMetricCard
-                value={1500}
+                value={firmProfile.stats.happyClientsCount}
                 suffix="+"
-                label="Corporate Audits"
-                durationMs={1400}
+                label="Happy Clients"
+                durationMs={1350}
                 delayMs={250}
               />
               <HeroMetricCard
-                value={49}
-                badgePrefix="AIR"
-                label="ICMAI Merit"
-                durationMs={1100}
+                value={firmProfile.stats.corporateAuditsCount}
+                suffix="+"
+                label="Corporate Audits"
+                durationMs={1400}
                 delayMs={400}
               />
               <HeroMetricCard
-                value={100}
-                suffix="%"
-                label="Partner Supervised"
-                durationMs={1000}
+                value={firmProfile.stats.serviceRadiusKm}
+                suffix=" km+"
+                label="Service Radius"
+                durationMs={1150}
                 delayMs={550}
               />
             </div>
@@ -457,9 +463,9 @@ export const HeroSection: React.FC = () => {
                 <span>ICAI &amp; ICMAI Dual Credentials</span>
               </span>
               <span>·</span>
-              <span>Direct Partner Oversight</span>
+              <span>100% Partner Supervised</span>
               <span>·</span>
-              <span>Chambers: Bairagi Patteda, Tirupati</span>
+              <span>Chambers: Bairagi Patteda, Tirupati · {firmProfile.stats.serviceRadiusLabel}</span>
             </div>
 
           </div>

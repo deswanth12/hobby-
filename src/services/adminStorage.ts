@@ -1027,12 +1027,41 @@ export const adminStorage = {
   },
 
   async fetchSettingsRemote(): Promise<SettingsOverrides> {
+    const pickStats = (raw: Record<string, any> | undefined | null): Partial<SettingsOverrides> => {
+      if (!raw || typeof raw !== 'object') return {};
+      const out: Partial<SettingsOverrides> = {};
+      if (typeof raw.happyClientsCount === 'number' && Number.isFinite(raw.happyClientsCount)) {
+        out.happyClientsCount = raw.happyClientsCount;
+      }
+      if (typeof raw.yearsExperience === 'number' && Number.isFinite(raw.yearsExperience)) {
+        out.yearsExperience = raw.yearsExperience;
+      }
+      if (typeof raw.awardsCount === 'number' && Number.isFinite(raw.awardsCount)) {
+        out.awardsCount = raw.awardsCount;
+      }
+      if (typeof raw.corporateAuditsCount === 'number' && Number.isFinite(raw.corporateAuditsCount)) {
+        out.corporateAuditsCount = raw.corporateAuditsCount;
+      }
+      if (typeof raw.icmaiRank === 'number' && Number.isFinite(raw.icmaiRank)) {
+        out.icmaiRank = raw.icmaiRank;
+      }
+      if (typeof raw.serviceRadiusKm === 'number' && Number.isFinite(raw.serviceRadiusKm)) {
+        out.serviceRadiusKm = raw.serviceRadiusKm;
+      }
+      if (typeof raw.serviceRadiusLabel === 'string' && raw.serviceRadiusLabel.trim()) {
+        out.serviceRadiusLabel = raw.serviceRadiusLabel.trim();
+      }
+      return out;
+    };
+
     // 1. Fetch from Shared Server API
     try {
       const res = await fetch('/api/settings');
       if (res.ok) {
         const data = await res.json();
+        const localCurrent = this.getSettingsOverrides();
         const mapped: SettingsOverrides = {
+          ...localCurrent,
           primaryPhone: data.primaryPhone,
           secondaryPhone: data.secondaryPhone,
           email: data.email,
@@ -1040,6 +1069,7 @@ export const adminStorage = {
           googleMapsUrl: data.googleMapsUrl,
           whatsappLink: data.whatsappLink,
           openingHours: data.openingHours,
+          ...pickStats(data),
         };
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(mapped));
         window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
@@ -1059,7 +1089,9 @@ export const adminStorage = {
           .single();
 
         if (!error && data) {
+          const localCurrent = this.getSettingsOverrides();
           const mapped: SettingsOverrides = {
+            ...localCurrent,
             primaryPhone: data.primary_phone,
             secondaryPhone: data.secondary_phone,
             email: data.email,
@@ -1067,6 +1099,7 @@ export const adminStorage = {
             googleMapsUrl: data.google_maps_url,
             whatsappLink: data.whatsapp_link,
             openingHours: data.opening_hours,
+            ...pickStats(data.firm_stats),
           };
 
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(mapped));
@@ -1082,10 +1115,11 @@ export const adminStorage = {
   },
 
   saveSettingsOverrides(settings: SettingsOverrides): boolean {
+    let merged: SettingsOverrides = settings;
     try {
       const current = this.getSettingsOverrides();
-      const updated = { ...current, ...settings };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
+      merged = { ...current, ...settings };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
       window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
     } catch (e) {
       console.error('Failed to save settings overrides:', e);
@@ -1101,21 +1135,39 @@ export const adminStorage = {
         'Content-Type': 'application/json',
         ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
       },
-      body: JSON.stringify(settings)
+      body: JSON.stringify(merged)
     }).catch(() => {});
 
     // Sync to Supabase
     if (isSupabaseConfigured() && supabase) {
-      supabase.from('practice_settings').upsert({
+      const baseRow = {
         id: 'primary',
-        primary_phone: settings.primaryPhone || '+91 96263 50900',
-        secondary_phone: settings.secondaryPhone,
-        email: settings.email || 'cakavithasrj@gmail.com',
-        primary_location: settings.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
-        google_maps_url: settings.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-        whatsapp_link: settings.whatsappLink || 'https://wa.me/919626350900',
-        opening_hours: settings.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
-      }).then();
+        primary_phone: merged.primaryPhone || '+91 96263 50900',
+        secondary_phone: merged.secondaryPhone,
+        email: merged.email || 'cakavithasrj@gmail.com',
+        primary_location: merged.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
+        google_maps_url: merged.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
+        whatsapp_link: merged.whatsappLink || 'https://wa.me/919626350900',
+        opening_hours: merged.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+      };
+      const firmStatsPayload = {
+        happyClientsCount: merged.happyClientsCount,
+        yearsExperience: merged.yearsExperience,
+        awardsCount: merged.awardsCount,
+        corporateAuditsCount: merged.corporateAuditsCount,
+        icmaiRank: merged.icmaiRank,
+        serviceRadiusKm: merged.serviceRadiusKm,
+        serviceRadiusLabel: merged.serviceRadiusLabel,
+      };
+      supabase.from('practice_settings').upsert({
+        ...baseRow,
+        firm_stats: firmStatsPayload,
+      }).then(({ error }) => {
+        // Fallback if Supabase schema hasn't run firm_stats migration yet
+        if (error && supabase) {
+          supabase.from('practice_settings').upsert(baseRow).then();
+        }
+      });
     }
 
     return true;

@@ -16,6 +16,12 @@ const BASELINE_DATA = {
     googleMapsUrl: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
     whatsappLink: 'https://wa.me/919626350900?text=Hello%20CA%20Kavitha%20Vijay%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.',
     openingHours: 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+    happyClientsCount: 500,
+    corporateAuditsCount: 1500,
+    yearsExperience: 10,
+    icmaiRank: 49,
+    serviceRadiusKm: 250,
+    serviceRadiusLabel: 'South India & Pan-India Advisory',
     updatedAt: new Date().toISOString()
   },
   services: [
