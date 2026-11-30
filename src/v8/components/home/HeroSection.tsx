@@ -20,11 +20,12 @@ const HeroMetricCard: React.FC<HeroMetricCardProps> = ({
   label,
   suffix = '',
   badgePrefix,
-  durationMs = 1200,
+  durationMs = 550,
   delayMs = 0,
 }) => {
   const isReduced = useReducedMotion();
-  const [displayValue, setDisplayValue] = useState<number>(() => (isReduced ? value : 0));
+  const initialStart = isReduced ? value : Math.round(value * 0.72);
+  const [displayValue, setDisplayValue] = useState<number>(() => initialStart);
   const [hasStarted, setHasStarted] = useState<boolean>(isReduced);
   const [isComplete, setIsComplete] = useState<boolean>(isReduced);
   const cardRef = React.useRef<HTMLDivElement | null>(null);
@@ -119,6 +120,7 @@ const HeroMetricCard: React.FC<HeroMetricCardProps> = ({
     }
 
     setIsComplete(false);
+    const startVal = Math.round(value * 0.72);
     const duration = customDuration || durationMs;
     let startTime: number | null = null;
 
@@ -132,7 +134,7 @@ const HeroMetricCard: React.FC<HeroMetricCardProps> = ({
       const progressRatio = Math.min(progress / duration, 1);
       // easeOutQuart: 1 - (1 - t)^4 (silky mechanical deceleration)
       const easeOut = 1 - Math.pow(1 - progressRatio, 4);
-      const current = Math.round(value * easeOut);
+      const current = Math.round(startVal + (value - startVal) * easeOut);
       setDisplayValue(current);
 
       if (progressRatio < 1) {
@@ -372,18 +374,18 @@ export const HeroSection: React.FC = () => {
           <div className="lg:col-span-7 space-y-5 sm:space-y-6">
             
             {/* Institutional Kicker & Eyebrow Pill */}
-            <div className="v8-hero-cascade flex items-center gap-2.5 flex-wrap" style={{ animationDelay: '0ms' }}>
+            <div className="v8-hero-cascade flex items-center gap-2 flex-wrap" style={{ animationDelay: '0ms' }}>
               <Badge variant="kicker">CHARTERED ACCOUNTANTS · TIRUPATI</Badge>
-              <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-[#B49A64] motion-safe:animate-pulse" />
-                <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-widest uppercase">
-                  INDEPENDENT CHARTERED ACCOUNTANCY PRACTICE • TIRUPATI
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-[#B49A64] motion-safe:animate-pulse shrink-0" />
+                <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider sm:tracking-widest uppercase">
+                  INDEPENDENT PRACTICE • TIRUPATI
                 </span>
               </div>
             </div>
 
             {/* Master Headline: Display Serif */}
-            <div className="v8-hero-cascade space-y-1" style={{ animationDelay: '120ms' }}>
+            <div className="v8-hero-cascade space-y-1" style={{ animationDelay: '50ms' }}>
               <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif leading-[1.12]">
                 <span className="block text-[#F1EBDD]">
                   Clarity in Finance.
@@ -395,20 +397,20 @@ export const HeroSection: React.FC = () => {
             </div>
 
             {/* Authoritative Supporting Copy: Exactly 20 words */}
-            <p className="font-editorial-body v8-hero-cascade text-[#D8D0BE] max-w-xl font-normal leading-relaxed text-sm sm:text-base border-l-2 border-[#B49A64]/40 pl-3.5 sm:pl-4" style={{ animationDelay: '240ms' }}>
+            <p className="font-editorial-body v8-hero-cascade text-[#D8D0BE] max-w-xl font-normal leading-relaxed text-sm sm:text-base border-l-2 border-[#B49A64]/40 pl-3.5 sm:pl-4" style={{ animationDelay: '100ms' }}>
               Partner-led Chartered Accountancy and statutory counsel in Tirupati, advising growth enterprises and established businesses across India.
             </p>
 
             {/* Hero Double-Rule Accent */}
-            <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3 opacity-60" />
+            <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-2.5 opacity-60" />
 
             {/* Staggered Dual CTA Action Cluster: Exactly 2 CTAs */}
-            <div className="v8-hero-cascade flex flex-col sm:flex-row sm:items-center flex-wrap gap-3.5 pt-2" style={{ animationDelay: '360ms' }}>
+            <div className="v8-hero-cascade flex flex-col sm:flex-row sm:items-center flex-wrap gap-3.5 pt-1" style={{ animationDelay: '140ms' }}>
               <Button
                 to="#practice-areas"
                 variant="primary-bronze"
                 size="md"
-                className="w-full sm:w-auto text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px] whitespace-nowrap shadow-md inline-flex items-center motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] transition-all motion-reduce:transition-none"
+                className="w-full sm:w-auto text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px] whitespace-nowrap shadow-md inline-flex items-center motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] transition-[transform,box-shadow] duration-[180ms] ease-out motion-reduce:transition-none"
                 showArrow
               >
                 Explore Practice Areas
@@ -418,46 +420,46 @@ export const HeroSection: React.FC = () => {
                 to="/contact"
                 variant="secondary-outline"
                 size="md"
-                className="w-full sm:w-auto text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px] whitespace-nowrap inline-flex items-center motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] transition-all motion-reduce:transition-none"
+                className="w-full sm:w-auto text-xs sm:text-sm font-semibold justify-center py-2.5 px-6 min-h-[46px] whitespace-nowrap inline-flex items-center motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] transition-[transform,background-color,border-color] duration-[180ms] ease-out motion-reduce:transition-none"
               >
                 Contact the Firm
               </Button>
             </div>
 
             {/* Live Interactive Institutional Metric Strip */}
-            <div className="v8-hero-cascade grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 pt-4 border-t border-[#B49A64]/20" style={{ animationDelay: '420ms' }}>
+            <div className="v8-hero-cascade grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 pt-4 border-t border-[#B49A64]/20" style={{ animationDelay: '180ms' }}>
               <HeroMetricCard
                 value={firmProfile.stats.yearsExperience}
                 suffix="+"
                 label="Years Rigor"
-                durationMs={1200}
-                delayMs={100}
+                durationMs={500}
+                delayMs={0}
               />
               <HeroMetricCard
                 value={firmProfile.stats.happyClientsCount}
                 suffix="+"
                 label="Happy Clients"
-                durationMs={1350}
-                delayMs={250}
+                durationMs={550}
+                delayMs={45}
               />
               <HeroMetricCard
                 value={firmProfile.stats.corporateAuditsCount}
                 suffix="+"
                 label="Corporate Audits"
-                durationMs={1400}
-                delayMs={400}
+                durationMs={600}
+                delayMs={90}
               />
               <HeroMetricCard
                 value={firmProfile.stats.serviceRadiusKm}
                 suffix=" km+"
                 label="Service Radius"
-                durationMs={1150}
-                delayMs={550}
+                durationMs={520}
+                delayMs={135}
               />
             </div>
 
             {/* Institutional Credentials Footnote */}
-            <div className="v8-hero-cascade pt-1 flex items-center gap-4 text-xs text-[#AAB4A0] flex-wrap" style={{ animationDelay: '480ms' }}>
+            <div className="v8-hero-cascade pt-1 flex items-center gap-3 sm:gap-4 text-xs text-[#C5CDC0] flex-wrap" style={{ animationDelay: '220ms' }}>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#B49A64]" />
                 <span>ICAI &amp; ICMAI Dual Credentials</span>

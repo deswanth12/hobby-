@@ -99,7 +99,7 @@ export const WhyChooseUsSection: React.FC = () => {
               <StaggerItem key={item.num} index={idx} distance={20} durationMs={550} className="h-full flex">
                 <div
                   onPointerMove={handleCardPointerMove}
-                  className="w-full surface-sheen p-5 sm:p-6 rounded-2xl bg-[#0B241C] border border-[#B49A64]/30 shadow-card hover:border-[#C5A059] focus-within:border-[#C5A059] hover:shadow-[0_14px_32px_rgba(180,154,100,0.24)] motion-safe:hover:-translate-y-1.5 transition-all duration-300 ease-editorial motion-reduce:transition-none relative group flex flex-col justify-between overflow-hidden"
+                  className="w-full surface-sheen p-5 sm:p-6 rounded-2xl bg-[#0B241C] border border-[#B49A64]/30 shadow-card hover:border-[#C5A059] focus-within:border-[#C5A059] hover:shadow-[0_14px_32px_rgba(180,154,100,0.24)] motion-safe:hover:-translate-y-1.5 transition-[transform,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none relative group flex flex-col justify-between overflow-hidden"
                 >
                   {/* Interactive Cursor-Tracking Radial Antique Bronze Spotlight */}
                   {!isReduced && (

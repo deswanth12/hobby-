@@ -7,7 +7,8 @@ import {
   MessageSquare,
   CheckSquare,
   Search,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import { SEOHead } from '../../components/SEOHead';
 import { 
@@ -393,9 +394,10 @@ export const ServicesPage: React.FC = () => {
               </a>
               <a 
                 href="#statutory-audit-screener" 
-                className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#B49A64] text-[#071B14] font-bold text-xs hover:bg-[#F1EBDD] transition-colors btn-tactile motion-reduce:transition-none shadow-xs"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#B49A64] text-[#071B14] font-bold text-xs hover:bg-[#F1EBDD] transition-colors btn-tactile motion-reduce:transition-none shadow-xs"
               >
-                <span>⚡ Audit Screener</span>
+                <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Audit Screener</span>
               </a>
             </div>
           </div>

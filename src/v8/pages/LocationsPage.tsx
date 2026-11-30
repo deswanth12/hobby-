@@ -15,7 +15,8 @@ import {
   CheckCircle2, 
   Lock, 
   Globe2, 
-  MessageSquare
+  MessageSquare,
+  Star
 } from 'lucide-react';
 import { useFirmProfile } from '../adapters/backendAdapter';
 import { SEOHead } from '../../components/SEOHead';
@@ -411,7 +412,11 @@ export const LocationsPage: React.FC = () => {
                           <span className="font-serif font-black text-[#183529] text-base">G</span>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="text-amber-500 font-bold text-xs">★★★★★</span>
+                              <span className="inline-flex items-center gap-0.5 text-[#7E5E1E]" aria-label="Rated 5 out of 5 stars">
+                                {Array.from({ length: 5 }).map((_, sIdx) => (
+                                  <Star key={sIdx} className="w-3.5 h-3.5 fill-[#B49A64] text-[#7E5E1E]" aria-hidden="true" />
+                                ))}
+                              </span>
                               <span className="font-bold text-[#183529] font-mono text-xs">5.0 / 5.0</span>
                             </div>
                             <span className="text-[11px] text-[#525954] block">

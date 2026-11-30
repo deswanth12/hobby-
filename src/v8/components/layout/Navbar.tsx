@@ -95,25 +95,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
     <header className="sticky top-0 z-40 w-full transition-all duration-300">
       {/* Top Utility Desk (Desktop / Tablet) */}
       <div className="hidden md:block bg-[#04100C] text-[#AAB4A0] border-b border-[#B49A64]/20 text-[11px] py-1.5 px-4 sm:px-6 lg:px-6 xl:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 lg:gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 lg:gap-3 min-w-0">
           {/* Credentials attribution */}
-          <div className="flex items-center gap-2 lg:gap-2.5 shrink-0 min-w-0">
+          <div className="flex items-center gap-2 lg:gap-2.5 min-w-0">
             <span className="flex items-center gap-1.5 text-[#F1EBDD] font-medium whitespace-nowrap">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#B49A64] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#B49A64] shrink-0" aria-hidden="true" />
               <span className="hidden 2xl:inline">Chartered Accountants (ICAI) &amp; Cost Accountants (ICMAI)</span>
-              <span className="2xl:hidden">ICAI &amp; ICMAI Dual Practice</span>
+              <span className="2xl:hidden">ICAI &amp; ICMAI Practice</span>
             </span>
-            <span className="text-[#B49A64]/40" aria-hidden="true">•</span>
-            <span className="text-[#B49A64] font-semibold whitespace-nowrap">CA Kavitha Vijay, CMA AIR 49</span>
+            <span className="hidden lg:inline text-[#B49A64]/40" aria-hidden="true">•</span>
+            <span className="hidden lg:inline text-[#B49A64] font-semibold whitespace-nowrap">CA Kavitha Vijay, CMA AIR 49</span>
           </div>
 
           {/* Direct channels & location */}
-          <div className="flex items-center gap-2 lg:gap-2.5 xl:gap-3.5 shrink-0">
+          <div className="flex items-center gap-2 lg:gap-2.5 xl:gap-3.5 shrink-0 min-w-0">
             <a
               href={`tel:${FIRM_DATA.contact.primaryPhone.replace(/\s+/g, '')}`}
-              className="flex items-center gap-1 hover:text-[#F1EBDD] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 hover:text-[#F1EBDD] transition-colors whitespace-nowrap py-0.5"
             >
-              <Phone className="w-3 h-3 text-[#B49A64] shrink-0" />
+              <Phone className="w-3 h-3 text-[#B49A64] shrink-0" aria-hidden="true" />
               <span>{FIRM_DATA.contact.primaryPhone}</span>
             </a>
 
@@ -121,23 +121,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             <a
               href={`mailto:${FIRM_DATA.contact.email}`}
-              className="hidden xl:flex items-center gap-1 hover:text-[#F1EBDD] transition-colors whitespace-nowrap"
+              className="hidden xl:inline-flex items-center gap-1 hover:text-[#F1EBDD] transition-colors whitespace-nowrap py-0.5"
             >
-              <Mail className="w-3 h-3 text-[#B49A64] shrink-0" />
+              <Mail className="w-3 h-3 text-[#B49A64] shrink-0" aria-hidden="true" />
               <span>{FIRM_DATA.contact.email}</span>
             </a>
 
             <span className="hidden 2xl:inline text-[#B49A64]/40" aria-hidden="true">|</span>
 
             <span className="hidden 2xl:flex items-center gap-1 whitespace-nowrap">
-              <MapPin className="w-3 h-3 text-[#B49A64] shrink-0" />
+              <MapPin className="w-3 h-3 text-[#B49A64] shrink-0" aria-hidden="true" />
               <span>Tirupati Chambers</span>
             </span>
 
             <span className="text-[#B49A64]/40" aria-hidden="true">|</span>
 
             <div className="shrink-0 min-w-0">
-              <ChambersStatusIndicator variant="compact" theme="dark" showDetail={true} />
+              <ChambersStatusIndicator variant="compact" theme="dark" showDetail={false} className="lg:hidden" />
+              <ChambersStatusIndicator variant="compact" theme="dark" showDetail={true} className="hidden lg:inline-flex" />
             </div>
           </div>
         </div>
@@ -154,8 +155,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-6 xl:px-8 flex items-center justify-between gap-2 lg:gap-3 xl:gap-6 min-w-0">
           {/* Brand Mark with CrestMonogram */}
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0" aria-label="Kavitha & Associates Homepage">
-            <div className="transition-transform duration-300 ease-editorial group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0 min-h-[44px]" aria-label="Kavitha & Associates Homepage">
+            <div className="transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
               <CrestMonogram variant="compact" size="md" />
             </div>
             <div className="shrink-0">
@@ -173,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             <Link
               to="/"
               data-active={location.pathname === '/' ? 'true' : 'false'}
-              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`nav-link-underline min-h-[44px] inline-flex items-center px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                 location.pathname === '/' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -183,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             <Link
               to="/about"
               data-active={location.pathname === '/about' ? 'true' : 'false'}
-              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`nav-link-underline min-h-[44px] inline-flex items-center px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                 location.pathname === '/about' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -193,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             <Link
               to="/leadership"
               data-active={location.pathname === '/leadership' ? 'true' : 'false'}
-              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`nav-link-underline min-h-[44px] inline-flex items-center px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                 location.pathname === '/leadership' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -229,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
                 to="/services"
                 onClick={() => setServicesDropdownOpen(false)}
                 data-active={location.pathname.startsWith('/services') ? 'true' : 'false'}
-                className={`nav-link-underline inline-flex items-center gap-1 px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                className={`nav-link-underline min-h-[44px] inline-flex items-center gap-1 px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                   location.pathname.startsWith('/services')
                     ? 'text-[#B49A64] bg-[#183529]'
                     : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
@@ -284,7 +285,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             <Link
               to="/industries"
               data-active={location.pathname === '/industries' ? 'true' : 'false'}
-              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`nav-link-underline min-h-[44px] inline-flex items-center px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                 location.pathname === '/industries' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -295,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             <Link
               to="/blog"
               data-active={location.pathname.startsWith('/blog') ? 'true' : 'false'}
-              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`nav-link-underline min-h-[44px] inline-flex items-center px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                 location.pathname.startsWith('/blog') ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -305,7 +306,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
             <Link
               to="/contact"
               data-active={location.pathname === '/contact' ? 'true' : 'false'}
-              className={`nav-link-underline px-2 py-1.5 xl:px-2.5 2xl:px-3 xl:py-2 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+              className={`nav-link-underline min-h-[44px] inline-flex items-center px-2.5 py-2 2xl:px-3 rounded-lg text-[11px] xl:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
                 location.pathname === '/contact' ? 'text-[#B49A64] bg-[#183529]' : 'text-[#F1EBDD] hover:text-[#B49A64] hover:bg-[#183529]/40'
               }`}
             >
@@ -324,17 +325,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
               href={getRouteWhatsAppUrl(location.pathname)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 xl:px-3 xl:py-2 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-emerald-500/40 text-[11px] xl:text-xs font-medium transition-colors min-h-[40px] xl:min-h-[44px] shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-emerald-500/40 text-[11px] xl:text-xs font-medium transition-colors duration-150 min-h-[44px] shrink-0"
               aria-label="Direct WhatsApp consultation"
               title="Direct WhatsApp consultation"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <MessageSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
               <span className="hidden xl:inline">WhatsApp</span>
             </a>
 
             <Link
               to="/contact"
-              className="consultation-cta btn-tactile inline-flex items-center gap-1.5 px-3 py-2 xl:px-4 2xl:px-5 xl:py-2.5 rounded-full bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] text-[11px] xl:text-xs font-semibold uppercase tracking-wider transition-all shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[40px] xl:min-h-[44px] shrink-0 btn-shimmer whitespace-nowrap group"
+              className="consultation-cta btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 xl:px-4 2xl:px-5 xl:py-2.5 rounded-full bg-[#B49A64] bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] text-[#071B14] text-[11px] xl:text-xs font-semibold uppercase tracking-wider transition-[transform,box-shadow,border-color] duration-200 ease-out shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 min-h-[44px] shrink-0 btn-shimmer whitespace-nowrap group"
             >
               <span className="hidden xl:inline">Request Consultation</span>
               <span className="xl:hidden">Consultation</span>

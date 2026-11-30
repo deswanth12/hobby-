@@ -2236,17 +2236,16 @@ a:hover .dual-arrow-badge .arrow-secondary,
   transform: translateX(2px) translateY(-1px);
 }
 
-/* Tactile Button Press Physics */
+/* Tactile Button Press Physics (Emil Kowalski-grade 160ms press feedback) */
 .btn-tactile {
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+              box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
               background-color 180ms ease-out,
               border-color 180ms ease-out;
-  will-change: transform;
 }
 
 .btn-tactile:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 /* Architectural Corner Brackets */
@@ -2536,9 +2535,11 @@ a:hover .dual-arrow-badge .arrow-secondary,
   pointer-events: none;
   z-index: 2;
 }
-.surface-sheen:hover::before,
-.group:hover > .surface-sheen::before {
-  transform: translate3d(260%, 0, 0) skewX(-18deg);
+@media (hover: hover) and (pointer: fine) {
+  .surface-sheen:hover::before,
+  .group:hover > .surface-sheen::before {
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+  }
 }
 
 /* Desktop Navigation Animated Antique Bronze Underline */

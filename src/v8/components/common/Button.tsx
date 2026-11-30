@@ -50,7 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   // Base classes with tactile physics and WCAG minimum 44px hit area
   const baseClasses =
-    'inline-flex items-center justify-center font-medium rounded-full btn-tactile transition-all duration-200 select-none group min-h-[44px]';
+    'inline-flex items-center justify-center font-medium rounded-full btn-tactile transition-[transform,background-color,border-color,color,box-shadow] duration-[180ms] ease-out select-none group min-h-[44px] cursor-pointer';
 
   // Size specifications
   const sizeClasses = {
@@ -59,12 +59,12 @@ export const Button: React.FC<ButtonProps> = ({
     lg: 'text-sm sm:text-base px-8 py-3.5 gap-2.5 min-h-[50px]',
   }[size];
 
-  // Variant specifications
+  // Variant specifications (solid bg-[#B49A64] fallback guarantees contrast behind gradients)
   const variantClasses: Record<ButtonVariant, string> = {
     'primary-bronze':
-      'btn-gold-contrast bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
+      'btn-gold-contrast bg-[#B49A64] bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
     primary:
-      'btn-gold-contrast bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
+      'btn-gold-contrast bg-[#B49A64] bg-gradient-to-br from-[#C5A059] via-[#B49A64] to-[#9E844E] hover:from-[#D4AF37] hover:via-[#C5A059] hover:to-[#B49A64] active:from-[#9E844E] active:to-[#8D733F] text-[#071B14] font-semibold shadow-md hover:shadow-gold-glow border border-[#C5A059]/60 btn-shimmer',
     'secondary-outline':
       'bg-transparent hover:bg-[#183529]/40 active:bg-[#183529]/70 text-[#F1EBDD] border border-[#B49A64]/40 hover:border-[#B49A64] hover:shadow-gold-glow',
     secondary:

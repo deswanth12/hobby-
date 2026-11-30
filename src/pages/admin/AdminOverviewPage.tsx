@@ -19,6 +19,7 @@ import {
   Check,
   ShieldCheck,
   FileJson,
+  Zap,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminStorage, FIRM_DATA_UPDATE_EVENT } from '../../services/adminStorage';
@@ -164,7 +165,8 @@ export const AdminOverviewPage: React.FC = () => {
               </span>
               <div>
                 <div className="text-xs font-bold text-red-900 flex items-center gap-1.5">
-                  <span>⚡ Priority Action Radar:</span>
+                  <Zap className="w-3.5 h-3.5 text-red-600 shrink-0" aria-hidden="true" />
+                  <span>Priority Action Radar:</span>
                   <span className="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
                     {urgentEnquiries} Critical {urgentEnquiries === 1 ? 'Matter' : 'Matters'}
                   </span>
@@ -213,7 +215,8 @@ export const AdminOverviewPage: React.FC = () => {
                 <span>New Action Required</span>
                 {urgentEnquiries > 0 && (
                   <span className="inline-flex items-center gap-1 bg-red-100 text-red-700 border border-red-200 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                    ⚡ {urgentEnquiries} Urgent
+                    <Zap className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                    {urgentEnquiries} Urgent
                   </span>
                 )}
               </div>

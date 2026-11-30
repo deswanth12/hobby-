@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Phone, MessageSquare, CheckSquare, Calendar } from 'lucide-react';
-import { FIRM_DATA } from '../../../data/firmData';
+import { useFirmData } from '../../../context/FirmDataContext';
 import { getRouteWhatsAppUrl } from '../../adapters/backendAdapter';
 import { useReducedMotion } from '../animation/useReducedMotion';
 
@@ -10,12 +10,13 @@ interface MobileActionBarProps {
 }
 
 export const MobileActionBar: React.FC<MobileActionBarProps> = ({ onOpenChecklist }) => {
+  const { data: firmData } = useFirmData();
   const location = useLocation();
   const navigate = useNavigate();
   const isReduced = useReducedMotion();
 
   const dynamicWhatsAppUrl = getRouteWhatsAppUrl(location.pathname);
-  const cleanPhone = (FIRM_DATA.contact.primaryPhoneClean || '919626350900').replace(/[^0-9]/g, '');
+  const cleanPhone = (firmData.contact.primaryPhoneClean || '919626350900').replace(/[^0-9]/g, '');
 
   const handleConsultClick = () => {
     if (location.pathname === '/') {

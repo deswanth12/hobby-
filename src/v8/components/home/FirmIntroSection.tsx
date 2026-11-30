@@ -170,8 +170,8 @@ export const FirmIntroSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Floating Partner Credential Plaque */}
-                <div className="absolute -bottom-5 right-2 sm:right-6 z-20 bg-gradient-to-b from-[#183529] to-[#0E271F] rounded-2xl p-3.5 sm:p-4 text-white border border-[#B49A64]/60 shadow-[0_16px_36px_rgba(7,27,20,0.45)] max-w-[320px] sm:max-w-md motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-[1.02] hover:border-[#D4AF37] hover:shadow-[0_20px_48px_rgba(7,27,20,0.6)] transition-all duration-300 motion-reduce:transition-none">
+                {/* Floating Partner Credential Plaque (bg-[#183529] fallback guarantees WCAG contrast behind gradient) */}
+                <div className="absolute -bottom-5 right-2 sm:right-6 z-20 bg-[#183529] bg-gradient-to-b from-[#183529] to-[#0E271F] rounded-2xl p-3.5 sm:p-4 text-white border border-[#B49A64]/60 shadow-[0_16px_36px_rgba(7,27,20,0.45)] max-w-[320px] sm:max-w-md motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-[1.02] hover:border-[#D4AF37] hover:shadow-[0_20px_48px_rgba(7,27,20,0.6)] transition-[transform,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none">
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0B241C] border-2 border-[#B49A64] flex items-center justify-center shadow-md shrink-0">
                       <img 

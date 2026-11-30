@@ -230,11 +230,11 @@ export const KnowledgeBankPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#AAB4A0]">
-            <Link to="/" className="hover:text-[#F1EBDD] transition-colors flex items-center gap-1">
-              <Home className="w-3.5 h-3.5 text-[#B49A64]" />
+            <Link to="/" className="hover:text-[#F1EBDD] transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
+              <Home className="w-3.5 h-3.5 text-[#B49A64]" aria-hidden="true" />
               <span>Home</span>
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#B49A64]/40" />
+            <ChevronRight className="w-3.5 h-3.5 text-[#B49A64]/40" aria-hidden="true" />
             <span className="text-[#B49A64] font-medium" aria-current="page">
               Knowledge Bank
             </span>
@@ -264,21 +264,21 @@ export const KnowledgeBankPage: React.FC = () => {
           <div
             role="group"
             aria-label="Knowledge Bank sections"
-            className="pt-4 flex flex-wrap items-center gap-2.5 sm:gap-2 pb-2"
+            className="pt-4 flex flex-wrap xl:flex-nowrap items-center gap-2 pb-2"
           >
             {[
-              { key: 'tools', label: 'Interactive Calculators', icon: <Calculator className="w-4 h-4 shrink-0" /> },
-              { key: 'calendar', label: 'Statutory Compliance Calendar', icon: <Calendar className="w-4 h-4 shrink-0" /> },
-              { key: 'shorts', label: '1-Minute Chambers Shorts', icon: <Zap className="w-4 h-4 shrink-0" /> },
-              { key: 'portals', label: 'Statutory Portals Directory', icon: <Globe className="w-4 h-4 shrink-0" /> },
-              { key: 'monographs', label: 'Technical Monographs', icon: <FileText className="w-4 h-4 shrink-0" /> },
+              { key: 'tools', label: 'Interactive Calculators', icon: <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" /> },
+              { key: 'calendar', label: 'Compliance Calendar', icon: <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" /> },
+              { key: 'shorts', label: '1-Min Chambers Shorts', icon: <Zap className="w-4 h-4 shrink-0" aria-hidden="true" /> },
+              { key: 'portals', label: 'Statutory Portals', icon: <Globe className="w-4 h-4 shrink-0" aria-hidden="true" /> },
+              { key: 'monographs', label: 'Technical Monographs', icon: <FileText className="w-4 h-4 shrink-0" aria-hidden="true" /> },
             ].map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 aria-pressed={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key as TabKey)}
-                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all motion-reduce:transition-none min-h-[44px] max-w-full text-left btn-tactile relative ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-[transform,background-color,color,border-color,box-shadow] duration-[180ms] ease-out motion-reduce:transition-none min-h-[44px] whitespace-nowrap btn-tactile relative ${
                   activeTab === tab.key
                     ? 'bg-[#B49A64] text-[#071B14] shadow-md border border-[#C5A059]'
                     : 'bg-[#0B241C] text-[#D8D0BE] hover:text-[#F1EBDD] hover:bg-[#183529] border border-[#B49A64]/20'
@@ -329,7 +329,7 @@ export const KnowledgeBankPage: React.FC = () => {
                     type="button"
                     aria-pressed={activeTool === t.key}
                     onClick={() => setActiveTool(t.key as ToolKey)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[38px] btn-tactile ${
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-[transform,background-color,color,border-color] duration-[180ms] ease-out min-h-[44px] btn-tactile ${
                       activeTool === t.key
                         ? 'bg-[#183529] text-[#F1EBDD] border border-[#B49A64] shadow-xs'
                         : 'bg-white text-[#35271F] border border-[#D8D0BE] hover:border-[#B49A64]'
@@ -383,10 +383,10 @@ export const KnowledgeBankPage: React.FC = () => {
                     <div className="absolute top-2 left-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-t-2 border-l-2 border-[#B49A64]/35 group-hover:border-[#B49A64] rounded-tl-sm pointer-events-none transition-all duration-300" aria-hidden="true" />
                     <div className="absolute bottom-2 right-2 w-3 h-3 group-hover:w-4 group-hover:h-4 border-b-2 border-r-2 border-[#B49A64]/35 group-hover:border-[#B49A64] rounded-br-sm pointer-events-none transition-all duration-300" aria-hidden="true" />
                     <div className="space-y-2.5">
-                      <div className="flex items-center justify-between text-[11px] text-[#7E5E1E] font-mono">
+                      <div className="flex items-center justify-between text-[11px] text-[#6B4E16] font-mono">
                         <span>{short.category}</span>
-                        <span className="flex items-center gap-1 text-[#AAB4A0]">
-                          <Clock className="w-3 h-3 text-[#B49A64]" />
+                        <span className="flex items-center gap-1 text-[#525954] font-medium">
+                          <Clock className="w-3 h-3 text-[#7E5E1E]" aria-hidden="true" />
                           <span>{short.readTime}</span>
                         </span>
                       </div>
@@ -395,7 +395,7 @@ export const KnowledgeBankPage: React.FC = () => {
                         {short.title}
                       </h3>
 
-                      <div className="text-[10px] font-mono text-[#B49A64] bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-[#D8D0BE] inline-block">
+                      <div className="text-[10px] font-mono font-semibold text-[#6B4E16] bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-[#D8D0BE] inline-block">
                         {short.statute}
                       </div>
 
@@ -406,13 +406,13 @@ export const KnowledgeBankPage: React.FC = () => {
 
                     <div className="pt-3 border-t border-[#D8D0BE]/60 space-y-2">
                       <div className="flex items-start gap-1.5 text-xs text-[#183529] font-medium">
-                        <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#7E5E1E] shrink-0 mt-0.5" aria-hidden="true" />
                         <span className="text-[11px] font-serif font-bold">{short.keyTakeaway}</span>
                       </div>
 
                       <Link
                         to="/contact"
-                        className="text-xs text-[#7E5E1E] font-semibold hover:text-[#183529] transition-colors motion-reduce:transition-none flex items-center gap-1 pt-1 min-h-[36px]"
+                        className="text-xs text-[#6B4E16] font-semibold hover:text-[#183529] transition-colors motion-reduce:transition-none inline-flex items-center gap-1 pt-1 min-h-[44px]"
                       >
                         <span>Inquire with Chambers →</span>
                       </Link>

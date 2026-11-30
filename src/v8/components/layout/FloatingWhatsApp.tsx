@@ -69,12 +69,12 @@ export const FloatingWhatsApp: React.FC = () => {
   return (
     <aside
       aria-label="Direct WhatsApp Consultation"
-      className={`hidden md:flex group fixed bottom-8 right-8 z-30 flex-row items-center gap-2 transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+      className={`hidden md:flex group fixed bottom-6 right-6 z-30 flex-row items-center gap-2 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
       }`}
     >
       {/* Dynamic Contextual Availability Pill on Hover (Left-anchored to avoid pill collision) */}
-      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B14]/95 backdrop-blur-md text-[#B49A64] text-[10px] font-mono uppercase tracking-wider border border-[#B49A64]/45 shadow-lg pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 motion-reduce:transition-none motion-reduce:translate-x-0">
+      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#071B14]/95 backdrop-blur-md text-[#B49A64] text-[10px] font-mono uppercase tracking-wider border border-[#B49A64]/45 shadow-lg pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none motion-reduce:translate-x-0">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
         <span>Direct Partner Desk</span>
       </div>
@@ -84,7 +84,7 @@ export const FloatingWhatsApp: React.FC = () => {
         href={dynamicWhatsAppUrl || FIRM_DATA.contact.whatsappLink}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn-tactile pointer-events-auto relative flex items-center justify-center gap-2.5 min-w-[48px] min-h-[48px] px-4 py-3 rounded-full bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/60 hover:border-[#D4AF37] shadow-editorial hover:shadow-gold-glow transition-all duration-200 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus:outline-none focus:ring-2 focus:ring-[#B49A64] focus:ring-offset-2 focus:ring-offset-[#F1EBDD]"
+        className="btn-tactile pointer-events-auto relative flex items-center justify-center gap-2.5 min-w-[44px] min-h-[44px] px-4 py-2.5 rounded-full bg-[#183529] hover:bg-[#071B14] text-[#F1EBDD] border border-[#B49A64]/60 hover:border-[#D4AF37] shadow-editorial hover:shadow-gold-glow transition-[transform,background-color,border-color,box-shadow] duration-[180ms] ease-out hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A64] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F1EBDD]"
         aria-label="Chat directly with CA Kavitha Vijay on WhatsApp"
       >
         <span className="relative flex h-3 w-3">

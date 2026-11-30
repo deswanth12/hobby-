@@ -416,10 +416,10 @@ export const IncomeTaxCalculator: React.FC = () => {
                   <tr className="bg-brand-surface border-b border-brand-border">
                     <th className="p-3 font-bold text-brand-forest">Tax Component</th>
                     <th className={`p-3 font-bold ${result.recommendedRegime === 'NEW' ? 'text-emerald-800 bg-emerald-100/50' : 'text-brand-forest'}`}>
-                      New Tax Regime {result.recommendedRegime === 'NEW' && '★'}
+                      New Tax Regime {result.recommendedRegime === 'NEW' && '(Recommended)'}
                     </th>
                     <th className={`p-3 font-bold ${result.recommendedRegime === 'OLD' ? 'text-amber-800 bg-amber-100/50' : 'text-brand-forest'}`}>
-                      Old Tax Regime {result.recommendedRegime === 'OLD' && '★'}
+                      Old Tax Regime {result.recommendedRegime === 'OLD' && '(Recommended)'}
                     </th>
                   </tr>
                 </thead>

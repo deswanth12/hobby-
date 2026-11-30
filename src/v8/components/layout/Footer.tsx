@@ -69,11 +69,11 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif font-bold text-sm uppercase tracking-wider text-[#B49A64] border-b border-[#B49A64]/20 pb-2">
               Practice Disciplines
             </h4>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1 md:space-y-2 text-xs">
               <li>
                 <Link
                   to="/services"
-                  className="text-[#B49A64] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none font-semibold block py-0.5"
+                  className="text-[#B49A64] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none font-semibold flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5"
                 >
                   All Practice Areas Overview →
                 </Link>
@@ -82,7 +82,7 @@ export const Footer: React.FC = () => {
                 <li key={c.path}>
                   <Link
                     to={c.path}
-                    className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5"
+                    className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5"
                   >
                     {c.label}
                   </Link>
@@ -96,40 +96,40 @@ export const Footer: React.FC = () => {
             <h4 className="font-serif font-bold text-sm uppercase tracking-wider text-[#B49A64] border-b border-[#B49A64]/20 pb-2">
               Navigation &amp; Directory
             </h4>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1 md:space-y-2 text-xs">
               <li>
-                <Link to="/" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   Practice Home
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/about" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   About the Chambers
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/services" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   Services Directory
                 </Link>
               </li>
               {/* Mandatory Test Invariant: to="/blog" */}
               <li>
-                <Link to="/blog" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/blog" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   Articles &amp; Regulatory Insights
                 </Link>
               </li>
               <li>
-                <Link to="/industries" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/industries" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   Industry Sectors
                 </Link>
               </li>
               <li>
-                <Link to="/locations" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/locations" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   Chambers &amp; Footprint
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-200 ease-editorial motion-reduce:transition-none block py-0.5">
+                <Link to="/contact" className="text-[#AAB4A0] hover:text-[#F1EBDD] hover:translate-x-1 motion-reduce:hover:translate-x-0 transition-[color,transform] duration-[180ms] ease-out motion-reduce:transition-none flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5">
                   Consultation Intake Desk
                 </Link>
               </li>

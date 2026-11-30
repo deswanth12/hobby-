@@ -78,7 +78,7 @@ export const NotFoundPage: React.FC = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F1EBDD]/50 hover:bg-[#F1EBDD] border border-transparent hover:border-[#B49A64]/30 text-xs font-medium text-[#35271F] transition-all group btn-tactile motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="min-h-[44px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#F1EBDD]/50 hover:bg-[#F1EBDD] border border-transparent hover:border-[#B49A64]/30 text-xs font-medium text-[#35271F] transition-[transform,background-color,border-color,box-shadow] duration-[180ms] ease-out group btn-tactile motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {item.icon}
                 <span>{item.label}</span>

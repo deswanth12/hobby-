@@ -26,6 +26,7 @@ import {
   Check,
   CheckSquare,
   RotateCcw,
+  Zap,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminStorage, FIRM_DATA_UPDATE_EVENT } from '../../services/adminStorage';
@@ -63,8 +64,8 @@ export const getUrgencyBadge = (urgency?: string, size: 'sm' | 'md' = 'sm') => {
         <span className={`inline-flex items-center gap-1 font-bold uppercase tracking-wider rounded-full bg-red-100 text-red-800 border border-red-300 shadow-[0_0_8px_rgba(239,68,68,0.25)] ${
           size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs'
         }`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
-          <span>⚡ Urgent Notice</span>
+          <Zap className="w-3 h-3 text-red-600 shrink-0" aria-hidden="true" />
+          <span>Urgent Notice</span>
         </span>
       );
     case 'priority':
@@ -72,7 +73,8 @@ export const getUrgencyBadge = (urgency?: string, size: 'sm' | 'md' = 'sm') => {
         <span className={`inline-flex items-center gap-1 font-bold uppercase tracking-wider rounded-full bg-amber-100 text-amber-800 border border-amber-300 ${
           size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs'
         }`}>
-          <span>⏱️ 48h Priority</span>
+          <Clock className="w-3 h-3 text-amber-700 shrink-0" aria-hidden="true" />
+          <span>48h Priority</span>
         </span>
       );
     case 'routine':
@@ -498,7 +500,7 @@ export const AdminEnquiriesPage: React.FC = () => {
               className="min-h-[44px] py-2 px-3 rounded-lg border border-[#D8D0BE] text-xs font-semibold focus:outline-none focus:border-[#B49A64] bg-white text-[#071B14]"
             >
               <option value="all">All Urgencies ({enquiries.length})</option>
-              <option value="urgent">⚡ Urgent / Deadline ({enquiries.filter(e => getUrgencyTier(e.urgency) === 'urgent' || getUrgencyTier(e.urgency) === 'priority').length})</option>
+              <option value="urgent">Urgent / Deadline ({enquiries.filter(e => getUrgencyTier(e.urgency) === 'urgent' || getUrgencyTier(e.urgency) === 'priority').length})</option>
               <option value="routine">Routine Cycle ({enquiries.filter(e => getUrgencyTier(e.urgency) === 'routine').length})</option>
             </select>
 
@@ -509,14 +511,15 @@ export const AdminEnquiriesPage: React.FC = () => {
                 setSortByUrgency(!sortByUrgency);
                 setCurrentPage(1);
               }}
-              className={`min-h-[44px] px-3.5 rounded-lg border text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3.5 rounded-lg border text-xs font-bold transition-colors duration-150 inline-flex items-center gap-1.5 ${
                 sortByUrgency 
                   ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs' 
                   : 'bg-white text-[#071B14] border-[#D8D0BE] hover:bg-[#F1EBDD]/40'
               }`}
               title="Toggle priority sorting: brings urgent notices to the top"
             >
-              <span>⚡ {sortByUrgency ? 'Urgent First' : 'Sort: Date'}</span>
+              <Zap className="w-3.5 h-3.5 text-[#7E5E1E] shrink-0" aria-hidden="true" />
+              <span>{sortByUrgency ? 'Urgent First' : 'Sort: Date'}</span>
             </button>
 
             {/* Reset Filters */}
@@ -966,12 +969,14 @@ export const AdminEnquiriesPage: React.FC = () => {
                       Declared by Assessee: <strong className="text-[#071B14]">{selectedEnquiry.urgency || 'Routine Statutory Cycle'}</strong>
                     </span>
                     {getUrgencyTier(selectedEnquiry.urgency) === 'urgent' ? (
-                      <span className="text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded border border-red-200">
-                        ⚡ 24h Action SLA
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded border border-red-200">
+                        <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>24h Action SLA</span>
                       </span>
                     ) : getUrgencyTier(selectedEnquiry.urgency) === 'priority' ? (
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
-                        ⏱️ 48h Follow-up SLA
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
+                        <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>48h Follow-up SLA</span>
                       </span>
                     ) : (
                       <span className="text-[10px] text-[#525954] font-medium">
