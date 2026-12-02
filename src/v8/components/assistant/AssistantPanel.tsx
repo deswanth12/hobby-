@@ -144,7 +144,7 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Kavitha & Associates Firm Assistant"
-      className="fixed bottom-20 right-3.5 sm:bottom-24 sm:right-6 md:bottom-28 md:right-8 z-40 w-[calc(100vw-28px)] sm:w-[400px] md:w-[420px] max-h-[82vh] sm:max-h-[640px] flex flex-col bg-[#F1EBDD] rounded-2xl border-2 border-[#B49A64]/60 shadow-2xl overflow-hidden font-sans v8-panel-reveal"
+      className="fixed bottom-20 right-3.5 sm:bottom-24 sm:right-6 md:bottom-24 md:right-8 z-50 w-[calc(100vw-28px)] sm:w-[400px] md:w-[420px] max-h-[calc(100dvh-6.5rem)] sm:max-h-[min(600px,calc(100dvh-var(--ka-nav-height,104px)-7.5rem))] flex flex-col bg-[#F1EBDD] rounded-2xl border-2 border-[#B49A64]/60 shadow-2xl overflow-hidden font-sans v8-panel-reveal"
     >
       {/* 1. Header Desk: Deep Evergreen with Antique Bronze */}
       <div className="bg-[#071B14] text-[#F1EBDD] p-3.5 sm:p-4 border-b border-[#B49A64]/30 flex items-center justify-between gap-2 shrink-0">
@@ -189,10 +189,10 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
       {/* 2. Scrollable Conversation Workspace */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#FAF7F0] overscroll-contain"
+        className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto space-y-3 bg-[#FAF7F0] overscroll-contain"
       >
         {/* Welcome Plaque: Authoritative CA Chambers Standards */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-white border border-[#D8D0BE] text-xs leading-relaxed space-y-2.5 shadow-2xs">
+        <div className="p-3 sm:p-3.5 rounded-xl bg-white border border-[#D8D0BE] text-xs leading-relaxed space-y-2 shadow-2xs">
           <div className="flex items-center justify-between border-b border-[#D8D0BE]/60 pb-2">
             <div className="flex items-center gap-1.5 font-serif font-bold text-sm text-[#071B14]">
               <ShieldCheck className="w-4 h-4 text-[#B49A64]" />
@@ -247,7 +247,7 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
               </a>
               <span className="text-[#AAB4A0]">•</span>
               <a
-                href={`tel:${FIRM_DATA.contact.primaryPhoneClean || '919626350900'}`}
+                href={`tel:${FIRM_DATA.contact.primaryPhoneClean?.startsWith('+') ? FIRM_DATA.contact.primaryPhoneClean : `+${FIRM_DATA.contact.primaryPhoneClean || '919626350900'}`}`}
                 className="inline-flex items-center gap-1 font-semibold text-[#183529] hover:text-[#071B14] underline underline-offset-2"
               >
                 <span>Call Chambers</span>
@@ -282,7 +282,8 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
             }}
             onPhoneClick={() => {
               if (!msg.handoff?.phoneUrl) {
-                const phoneHref = `tel:${FIRM_DATA.contact.primaryPhoneClean || '919626350900'}`;
+                const rawClean = FIRM_DATA.contact.primaryPhoneClean || '919626350900';
+                const phoneHref = `tel:${rawClean.startsWith('+') ? rawClean : `+${rawClean}`}`;
                 window.location.href = phoneHref;
               }
             }}
