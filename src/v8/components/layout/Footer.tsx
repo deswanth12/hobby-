@@ -187,7 +187,7 @@ export const Footer: React.FC = () => {
                 </a>
               </div>
 
-              <div className="pt-2 flex flex-col sm:flex-row gap-2">
+              <div className="pt-2 flex flex-col sm:flex-row flex-wrap gap-2">
                 <a
                   href={FIRM_DATA.contact.whatsappLink}
                   target="_blank"
@@ -205,6 +205,15 @@ export const Footer: React.FC = () => {
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#B49A64]" />
                   <span>Google Maps</span>
+                </a>
+                <a
+                  href={FIRM_DATA.partner.linkedinUrl || 'https://www.linkedin.com/in/ca-kavitha-srj-770988199'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B241C] hover:bg-[#183529] text-[#AAB4A0] hover:text-[#F1EBDD] border border-[#B49A64]/30 text-xs transition-colors min-h-[44px]"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#B49A64]" />
+                  <span>LinkedIn</span>
                 </a>
               </div>
 

@@ -8,7 +8,8 @@ import {
   FileCheck2, 
   ArrowRight, 
   Home,
-  ChevronRight
+  ChevronRight,
+  ExternalLink
 } from 'lucide-react';
 import { SEOHead } from '../../components/SEOHead';
 import { Badge } from '../components/common/Badge';
@@ -168,6 +169,18 @@ export const LeadershipPage: React.FC = () => {
                     </div>
                   </StaggerItem>
                 </StaggerContainer>
+
+                <div className="pt-2">
+                  <a
+                    href={firmProfile.partner.linkedinUrl || 'https://www.linkedin.com/in/ca-kavitha-srj-770988199'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F1EBDD] hover:bg-[#E8D5B5] text-[#071B14] border border-[#D8D0BE] text-xs font-semibold transition-colors min-h-[44px]"
+                  >
+                    <span>Connect on LinkedIn</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#7E5E1E]" />
+                  </a>
+                </div>
 
               </div>
 

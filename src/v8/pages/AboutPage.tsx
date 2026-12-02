@@ -65,6 +65,7 @@ export const AboutPage: React.FC = () => {
                 jobTitle: 'Practicing Chartered Accountant & Senior Partner',
                 honorificPrefix: 'CA',
                 description: 'B.Com, CA, CMA (AIR 49, The Institute of Cost Accountants of India - ICMAI)',
+                sameAs: ['https://www.linkedin.com/in/ca-kavitha-srj-770988199'],
               },
             },
           },

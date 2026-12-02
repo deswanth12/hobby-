@@ -95,6 +95,16 @@ export const LeadershipProfile: React.FC = () => {
               <span>Connect on WhatsApp</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#7E5E1E]" />
             </a>
+
+            <a
+              href={partner.linkedinUrl || 'https://www.linkedin.com/in/ca-kavitha-srj-770988199'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF7F0] text-[#071B14] hover:bg-[#E8D5B5] font-semibold border border-[#D8D0BE] btn-tactile motion-reduce:transition-none"
+            >
+              <span>LinkedIn Profile</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#7E5E1E]" />
+            </a>
           </div>
         </div>
 
