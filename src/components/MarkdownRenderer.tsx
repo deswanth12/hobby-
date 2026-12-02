@@ -251,21 +251,32 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, dem
     }
 
     // Regular Paragraph
+    const isBlockStart = (raw: string) => {
+      const t = raw.trim();
+      return (
+        /^#{1,6}\s/.test(t) ||
+        t.startsWith('```') ||
+        t === '---' ||
+        t === '***' ||
+        t.startsWith('>') ||
+        (t.startsWith('|') && t.endsWith('|')) ||
+        /^\s*[-*]\s/.test(raw) ||
+        /^\s*\d+\.\s/.test(raw) ||
+        /^!\[.*?\]\(.*?\)$/.test(t)
+      );
+    };
+
     const paraLines: string[] = [];
-    while (
-      i < lines.length &&
-      lines[i].trim() &&
-      !lines[i].trim().startsWith('#') &&
-      !lines[i].trim().startsWith('```') &&
-      !lines[i].trim().startsWith('---') &&
-      !lines[i].trim().startsWith('***') &&
-      !lines[i].trim().startsWith('>') &&
-      !lines[i].trim().startsWith('|') &&
-      !/^\s*[-*]\s/.test(lines[i]) &&
-      !/^\s*\d+\.\s/.test(lines[i]) &&
-      !lines[i].trim().startsWith('![')
-    ) {
+    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) {
       paraLines.push(lines[i].trim());
+      i++;
+    }
+
+    // Defensive forward-progress guarantee so malformed lines never stall the parser
+    if (paraLines.length === 0 && i < lines.length) {
+      if (lines[i].trim()) {
+        paraLines.push(lines[i].trim());
+      }
       i++;
     }
 
