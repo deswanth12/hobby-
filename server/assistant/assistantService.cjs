@@ -12,7 +12,7 @@ const { retrieveRelevantChunks } = require('./retrievalService.cjs');
 const { generateAnswer } = require('./generationService.cjs');
 const { buildCitations, validateCitations } = require('./sourceCitationService.cjs');
 
-const DEFAULT_WHATSAPP_URL = 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates), I would like to schedule a statutory consultation.');
+const DEFAULT_WHATSAPP_URL = 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates), I would like to schedule a statutory consultation.');
 const DEFAULT_PHONE_URL = 'tel:+919626350900';
 const DEFAULT_PHONE_DISPLAY = '+91 96263 50900';
 

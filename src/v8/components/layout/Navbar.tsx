@@ -18,7 +18,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const servicesTriggerRef = useRef<HTMLAnchorElement>(null);
   const servicesContainerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const suppressFocusOpenRef = useRef(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const updateHeight = () => {
+      document.documentElement.style.setProperty('--ka-nav-height', `${Math.round(el.getBoundingClientRect().height)}px`);
+    };
+    updateHeight();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeight) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', updateHeight, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, []);
 
   const closeServicesDropdown = (restoreFocus: boolean) => {
     setServicesDropdownOpen(false);
@@ -92,10 +109,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-300">
+    <header ref={headerRef} className="sticky top-0 z-40 w-full transition-all duration-300">
       {/* Top Utility Desk (Desktop / Tablet) */}
       <div className="hidden md:block bg-[#04100C] text-[#AAB4A0] border-b border-[#B49A64]/20 text-[11px] py-1.5 px-4 sm:px-6 lg:px-6 xl:px-8">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 lg:gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto flex flex-nowrap items-center justify-between gap-2 lg:gap-3 min-w-0">
           {/* Credentials attribution */}
           <div className="flex items-center gap-2 lg:gap-2.5 min-w-0">
             <span className="flex items-center gap-1.5 text-[#F1EBDD] font-medium whitespace-nowrap">
@@ -131,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileDrawer }) => {
 
             <span className="hidden 2xl:flex items-center gap-1 whitespace-nowrap">
               <MapPin className="w-3 h-3 text-[#B49A64] shrink-0" aria-hidden="true" />
-              <span>Tirupati Chambers</span>
+              <span>Pan-India Practice</span>
             </span>
 
             <span className="text-[#B49A64]/40" aria-hidden="true">|</span>

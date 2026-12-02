@@ -511,8 +511,8 @@ export const AdminOverviewPage: React.FC = () => {
                   <span className="font-mono font-bold text-[#071B14]">{firmData.stats.happyClientsCount.toLocaleString('en-IN')}+</span>
                 </div>
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
-                  <span className="text-[#525954] font-medium">Service Coverage Radius</span>
-                  <span className="font-mono font-bold text-[#7E5E1E]">{firmData.stats.serviceRadiusKm.toLocaleString('en-IN')} km+</span>
+                  <span className="text-[#525954] font-medium">Industries Served</span>
+                  <span className="font-mono font-bold text-[#7E5E1E]">{firmData.stats.industriesCount.toLocaleString('en-IN')}+</span>
                 </div>
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EAE5D9]">
                   <span className="text-[#525954] font-medium">Active Service Corridors</span>

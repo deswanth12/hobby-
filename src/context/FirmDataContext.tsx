@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { FIRM_DATA, FirmProfile } from '../data/firmData';
 import { adminStorage, FIRM_DATA_UPDATE_EVENT } from '../services/adminStorage';
 import { applySettingsOverrides } from '../lib/firmOverrides';
@@ -27,23 +27,40 @@ export const FirmDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     // Deep copy baseline
     const base: FirmProfile = JSON.parse(JSON.stringify(FIRM_DATA));
 
-    // Merge settings (contact details + firm stats + coverage radius)
+    // Merge settings (contact details + firm stats + practice coverage)
     applySettingsOverrides(base, settingsOverrides);
 
     // Merge service content overrides
-    if (contentOverrides.services) {
-      const deletedIds = new Set((contentOverrides.deletedServices || []).map(d => d.id));
-      const existingIds = new Set(base.serviceCategories.map(c => c.id));
+    if (
+      contentOverrides.services ||
+      (contentOverrides.deletedServices && contentOverrides.deletedServices.length > 0) ||
+      (contentOverrides.slugRedirects && Object.keys(contentOverrides.slugRedirects).length > 0)
+    ) {
+      const servicesMap = contentOverrides.services || {};
+      const deletedIds = new Set(
+        (contentOverrides.deletedServices || [])
+          .map(d => (d?.id || '').toLowerCase().trim())
+          .filter(Boolean)
+      );
+      const renamedOldIds = new Set(
+        Object.keys(contentOverrides.slugRedirects || {})
+          .map(k => k.toLowerCase().trim())
+          .filter(Boolean)
+      );
+      const excludedIds = new Set([...deletedIds, ...renamedOldIds]);
+      const existingIds = new Set(base.serviceCategories.map(c => c.id.toLowerCase().trim()));
 
       // 1. Update existing baseline services
       const mergedExisting = base.serviceCategories
         .filter((cat) => {
-          if (deletedIds.has(cat.id)) return false;
-          const override = contentOverrides.services?.[cat.id];
+          const cleanId = cat.id.toLowerCase().trim();
+          if (excludedIds.has(cleanId)) return false;
+          const override = servicesMap[cat.id] || servicesMap[cleanId];
           return override ? override.status !== 'draft' : true;
         })
         .map((cat) => {
-          const override = contentOverrides.services?.[cat.id];
+          const cleanId = cat.id.toLowerCase().trim();
+          const override = servicesMap[cat.id] || servicesMap[cleanId];
           if (override) {
             return {
               ...cat,
@@ -62,8 +79,12 @@ export const FirmDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         });
 
       // 2. Add new dynamically created published services
-      const dynamicNew = Object.values(contentOverrides.services)
-        .filter(s => s && s.id && !existingIds.has(s.id) && !deletedIds.has(s.id) && s.status === 'published')
+      const dynamicNew = Object.values(servicesMap)
+        .filter(s => {
+          if (!s || !s.id) return false;
+          const cleanId = s.id.toLowerCase().trim();
+          return !existingIds.has(cleanId) && !excludedIds.has(cleanId) && s.status === 'published';
+        })
         .map(s => ({
           id: s.id,
           title: s.title || s.id,
@@ -129,9 +150,9 @@ export const FirmDataProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   const [{ merged, modified }, setState] = useState(computeMergedData);
 
-  const reload = () => {
+  const reload = useCallback(() => {
     setState(computeMergedData());
-  };
+  }, []);
 
   useEffect(() => {
     // Synchronize with shared database on startup
@@ -153,7 +174,7 @@ export const FirmDataProvider: React.FC<{ children: ReactNode }> = ({ children }
       window.removeEventListener(FIRM_DATA_UPDATE_EVENT, handleUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
-  }, []);
+  }, [reload]);
 
   return (
     <FirmDataContext.Provider value={{ data: merged, reload, isModified: modified }}>

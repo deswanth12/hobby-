@@ -144,7 +144,7 @@ export const StatutoryComplianceCalendar: React.FC = () => {
 
   const getWhatsAppLink = (deadline: StatutoryDeadline) => {
     const text = `Hello CA Kavitha Vijay, I am reviewing upcoming statutory deadlines on your website. I need professional assistance from your chambers regarding "${deadline.title}" (${deadline.statute}). Please let me know the documentation required.`;
-    return `https://wa.me/919626350900?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/917989453906?text=${encodeURIComponent(text)}`;
   };
 
   return (

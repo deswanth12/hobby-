@@ -152,21 +152,21 @@ export const GSTServicesPage: React.FC = () => {
   const breadcrumbs = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
-    { name: 'GST Services in Tirupati', path: '/services/gst-consultant-tirupati' }
+    { name: 'GST & Indirect Tax Advisory', path: '/services/gst-consultant-tirupati' }
   ];
 
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="GST Consultant in Tirupati | GST Filing | Kavitha & Associates"
-        description="Expert GST consultant in Tirupati: GST registration, monthly GSTR-1/3B filing, GSTR-9/9C annual reconciliation, ITC 2B matching, and departmental scrutiny defense."
+        title="GST Advisory, Filings & Scrutiny Defense | Kavitha & Associates"
+        description="Pan-India GST practice: GST registration, monthly GSTR-1/3B filing, GSTR-9/9C annual reconciliation, ITC 2B matching, and departmental scrutiny defense."
         canonicalPath="/services/gst-consultant-tirupati"
         breadcrumbs={breadcrumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            name: 'GST Consulting & Return Filing Services in Tirupati',
+            name: 'GST Consulting & Return Filing Services Across India',
             serviceType: 'Goods & Services Tax Compliance',
             provider: {
               '@type': 'AccountingService',
@@ -175,7 +175,7 @@ export const GSTServicesPage: React.FC = () => {
               url: 'https://kavithaassociates.com/',
               telephone: firm.contact.primaryPhone,
             },
-            areaServed: ['Tirupati', 'Sri City', 'Renigunta', 'Chittoor', 'Nellore', 'Andhra Pradesh', 'India'],
+            areaServed: ['India', 'Pan-India', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Karnataka'],
             description: 'Comprehensive GST advisory, monthly return preparation, annual GSTR-9/9C audits, and departmental representation led by CA Kavitha Vijay.'
           },
           {
@@ -227,16 +227,16 @@ export const GSTServicesPage: React.FC = () => {
               <Badge variant="kicker">PRAC-03 / GST &amp; INDIRECT TAX</Badge>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#B49A64]">
                 <Receipt className="w-4 h-4 text-[#B49A64] shrink-0" />
-                <span>Indirect Tax Practice • Tirupati Chambers</span>
+                <span>Indirect Tax Practice • Pan-India GST Advisory</span>
               </div>
             </div>
 
             <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-tight v8-hero-cascade" style={{ animationDelay: '160ms' }}>
-              Indirect Tax &amp; GST Compliance in Tirupati
+              Indirect Tax &amp; GST Compliance Across India
             </h1>
 
             <p className="font-editorial-body text-sm sm:text-base text-[#F1EBDD]/80 leading-relaxed v8-hero-cascade" style={{ animationDelay: '240ms' }}>
-              Partner-led Goods and Services Tax advisory, periodic return compliance, Input Tax Credit reconciliation, and departmental scrutiny defense. Supervised directly by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI) for businesses in Tirupati, Renigunta, and the Rayalaseema commercial corridor.
+              Partner-led Goods and Services Tax advisory, periodic return compliance, Input Tax Credit reconciliation, and departmental scrutiny defense. Supervised directly by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI) for businesses across India.
             </p>
             <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3 opacity-60" />
           </div>

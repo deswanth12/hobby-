@@ -36,7 +36,7 @@ export const VirtualCFOPage: React.FC = () => {
       statute: 'Tandon & Chore Committee Credit Appraisal Norms',
       scope: 'Comprehensive Credit Monitoring Arrangement (CMA) data preparation for MSME working capital limits (Cash Credit / Overdraft) and Term Loans. Projected balance sheets, operating statements, MPBF (Maximum Permissible Bank Finance) calculations, DSCR ratios, and sensitivity analysis.',
       deliverable: 'Multi-Year Detailed CMA Data Pack, Bank Project Report & CA Certification for Loan Sanctions',
-      threshold: 'Growing MSMEs, Manufacturers & Contractors Seeking Working Capital from ₹25 Lakhs to ₹50 Crores',
+      threshold: 'Growing MSMEs, Manufacturers & Enterprises Seeking Structured Working Capital',
       documents: ['Audited Financial Statements for past 3 years', 'Provisional Financials for current Financial Year', 'Projected Sales and Expense Estimates for next 3-5 years', 'Sanction Letters of Existing Bank Facilities']
     },
     {
@@ -45,7 +45,7 @@ export const VirtualCFOPage: React.FC = () => {
       statute: 'ICMAI Cost Accounting Standards (CAS)',
       scope: 'Led by CA Kavitha Vijay (All India Rank 49 in ICMAI). Identification of operational cost leakage, standard costing, variance analysis, bill of materials (BOM) cost verification, product-wise profitability analysis, and break-even modeling.',
       deliverable: 'Executive Cost Audit Report, Margin Leakage Matrix & Departmental Variance Dashboards',
-      threshold: 'Manufacturers, Process Industries, Logistics & Multi-Branch Retailers in Tirupati & Sri City',
+      threshold: 'Manufacturers, Process Industries, Logistics & Multi-Branch Retailers Across India',
       documents: ['Raw Material Purchase Ledgers & Consumption Records', 'Direct Labor Payroll and Overhead Allocation Schedules', 'Production Volume Reports and Scrap Loss Registers', 'Standard Selling Price vs Actual Realization Data']
     },
     {
@@ -89,11 +89,11 @@ export const VirtualCFOPage: React.FC = () => {
   const cfoFaqItems: AccordionItem[] = [
     {
       id: 'faq-what-is-vcfo',
-      title: 'What is a Virtual CFO, and why is it beneficial for growing businesses in Tirupati?',
+      title: 'What is a Virtual CFO, and how does it support growing businesses across India?',
       statuteReference: 'Management Accounting & Financial Governance Standards',
       content: (
         <p>
-          A Virtual CFO (Chief Financial Officer) provides high-level financial leadership, cash flow planning, cost governance, and strategic advisory on an outsourced, fractional basis. Rather than incurring the heavy cost of a full-time executive (₹25L–₹50L+ annually), growing businesses in Tirupati access senior CA and CMA competence tailored to their exact scale, ensuring enterprise-grade controls, bank loan readiness, and margin improvement.
+          A Virtual CFO (Chief Financial Officer) provides high-level financial leadership, cash flow planning, cost governance, and strategic advisory on an outsourced, fractional basis. Growing businesses gain direct access to senior CA and CMA competence tailored to their operating complexity—delivering enterprise-grade controls, bank loan readiness, and margin visibility.
         </p>
       )
     },
@@ -109,7 +109,7 @@ export const VirtualCFOPage: React.FC = () => {
     },
     {
       id: 'faq-bank-cma-report',
-      title: 'What is a CMA Report for bank loans, and why is it required by banks in Andhra Pradesh?',
+      title: 'What is a CMA Report for bank loans, and why is it required by banks across India?',
       statuteReference: 'Reserve Bank of India (RBI) Lending Norms & Tandon Committee Guidelines',
       content: (
         <p>
@@ -130,7 +130,7 @@ export const VirtualCFOPage: React.FC = () => {
   ];
 
   const cfoFaqAnswers: Record<string, string> = {
-    'faq-what-is-vcfo': 'A Virtual CFO (Chief Financial Officer) provides high-level financial leadership, cash flow planning, cost governance, and strategic advisory on an outsourced, fractional basis. Rather than incurring the heavy cost of a full-time executive, growing businesses in Tirupati access senior CA and CMA competence tailored to their exact scale.',
+    'faq-what-is-vcfo': 'A Virtual CFO (Chief Financial Officer) provides high-level financial leadership, cash flow planning, cost governance, and strategic advisory on an outsourced, fractional basis so growing businesses access senior CA and CMA competence tailored to their scale.',
     'faq-cma-benefit': 'CA Kavitha Vijay holds dual qualifications as a Chartered Accountant (ICAI) and a Cost & Management Accountant (specifically attributed to ICMAI), securing All India Rank 49 in the CMA examination. A Cost Accountant provides forward-looking operational cost accounting: analyzing raw material yield, standard costing variances, break-even thresholds, and unit profitability.',
     'faq-bank-cma-report': 'A CMA (Credit Monitoring Arrangement) report is a standardized multi-year financial document mandated by banks to evaluate loan applications for Cash Credit (CC) limits, Overdraft (OD), and Term Loans. It analyzes past, current, and projected operating statements, working capital cycles, and DSCR.',
     'faq-fractional-scope': 'We integrate directly with your accounting team. Your in-house accountants handle daily voucher entry while our team reviews reconciliations weekly, closes monthly MIS by the 5th of every month, monitors cash flow runways, and coordinates monthly board-level strategy reviews.'
@@ -139,21 +139,21 @@ export const VirtualCFOPage: React.FC = () => {
   const breadcrumbs = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
-    { name: 'Virtual CFO Services in Tirupati', path: '/services/virtual-cfo-tirupati' }
+    { name: 'Virtual CFO Services', path: '/services/virtual-cfo-tirupati' }
   ];
 
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="Virtual CFO Services in Tirupati | CMA | Kavitha & Associates"
-        description="Outsourced Virtual CFO services in Tirupati led by CA Kavitha Vijay (CMA AIR 49 ICMAI). Bank CMA data, monthly MIS, cash flow forecasting & unit-cost modeling."
+        title="Virtual CFO Services & CMA Advisory | Kavitha & Associates"
+        description="Pan-India Virtual CFO services led by CA Kavitha Vijay (CMA AIR 49 ICMAI). Bank CMA data, monthly MIS, cash flow forecasting & unit-cost modeling."
         canonicalPath="/services/virtual-cfo-tirupati"
         breadcrumbs={breadcrumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            name: 'Virtual CFO & Strategic Financial Governance in Tirupati',
+            name: 'Virtual CFO & Strategic Financial Governance',
             serviceType: 'Strategic Business Advisory & Virtual CFO',
             provider: {
               '@type': 'AccountingService',
@@ -162,7 +162,7 @@ export const VirtualCFOPage: React.FC = () => {
               url: 'https://kavithaassociates.com/',
               telephone: firm.contact.primaryPhone,
             },
-            areaServed: ['Tirupati', 'Sri City', 'Renigunta', 'Chittoor', 'Nellore', 'Andhra Pradesh', 'India'],
+            areaServed: ['India', 'Pan-India', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Karnataka'],
             description: 'Outsourced financial controllership, bank CMA data syndication, unit cost modeling, and executive MIS advisory led by CA Kavitha Vijay (CMA AIR 49 ICMAI).'
           },
           {
@@ -400,70 +400,61 @@ export const VirtualCFOPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Virtual CFO vs Full-Time CFO Economic Comparison Matrix */}
+      {/* 4. Business Scalability & Structured Growth Architecture */}
       <section className="py-12 sm:py-16 bg-[#FAF7F0] border-b border-[#D8D0BE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <Reveal delay={60} duration={650}>
-            <div className="max-w-3xl space-y-2">
-              <Badge variant="gold">ECONOMIC &amp; COMPETENCE COMPARISON</Badge>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <Reveal direction="left" delay={60} duration={650} className="lg:col-span-6 space-y-4">
+              <Badge variant="gold">BUSINESS SCALABILITY ARCHITECTURE</Badge>
               <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
-                Virtual CFO vs. Full-Time CFO
+                Financial Controllership Built for Scale
               </h2>
-              <p className="font-editorial-body text-xs sm:text-sm text-[#525954]">
-                Clear comparative analysis demonstrating why growing enterprises choose the fractional advisory model.
+              <p className="font-editorial-body text-xs sm:text-sm text-[#525954] leading-relaxed">
+                Sustainable expansion requires disciplined unit economics, working capital visibility, and institutional internal controls long before operational complexity outpaces reporting.
               </p>
-            </div>
-          </Reveal>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#35271F]">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
+                  <span>Dual CA + CMA AIR 49 (ICMAI) competence combining statutory audit compliance with operational cost modeling</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
+                  <span>Backed by multi-disciplinary Audit, Direct Tax, GST, and Corporate Law teams across India</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
+                  <span>Scalable monthly MIS governance aligned to multi-location, multi-entity business expansion</span>
+                </li>
+              </ul>
+            </Reveal>
 
-          <Reveal delay={80} duration={650}>
-            <div className="overflow-x-auto bg-[#FFFFFF] rounded-2xl border border-[#D8D0BE] shadow-xs">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-[#D8D0BE] bg-[#FAF7F0] text-[#7E5E1E] font-mono">
-                    <th className="p-4">Decision Dimension</th>
-                    <th className="p-4 text-[#183529]">CA Kavitha &amp; Associates (Virtual CFO)</th>
-                    <th className="p-4">Traditional Full-Time In-House CFO</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D8D0BE]/60 text-[#35271F]">
-                  <tr className="hover:bg-[#FAF7F0]/70 transition-colors motion-reduce:transition-none">
-                    <td className="p-4 font-semibold text-[#183529]">Annual Financial Outlay</td>
-                    <td className="p-4 font-bold text-emerald-800 tabular-nums">₹4–12 Lakhs / year (Predictable Retainer)</td>
-                    <td className="p-4 text-[#525954] tabular-nums">₹30–60+ Lakhs / year + Bonus + Benefits</td>
-                  </tr>
-                  <tr className="hover:bg-[#FAF7F0]/70 transition-colors motion-reduce:transition-none">
-                    <td className="p-4 font-semibold text-[#183529]">Technical Competence Depth</td>
-                    <td className="p-4 font-bold text-[#183529]">Dual CA + CMA AIR 49 (ICMAI) + Big 4 IPO Experience</td>
-                    <td className="p-4 text-[#525954]">Single executive generalist qualification</td>
-                  </tr>
-                  <tr className="hover:bg-[#FAF7F0]/70 transition-colors motion-reduce:transition-none">
-                    <td className="p-4 font-semibold text-[#183529]">Multi-Statute Firm Support</td>
-                    <td className="p-4 font-bold text-[#183529]">Backed by in-house Audit, Direct Tax, GST &amp; ROC teams</td>
-                    <td className="p-4 text-[#525954]">Must still hire external CA firms for statutory filings</td>
-                  </tr>
-                  <tr className="hover:bg-[#FAF7F0]/70 transition-colors motion-reduce:transition-none">
-                    <td className="p-4 font-semibold text-[#183529]">Commitment &amp; Flexibility</td>
-                    <td className="p-4 font-bold text-[#183529]">Month-to-month or annual scalable retainers</td>
-                    <td className="p-4 text-[#525954]">Long-term employment liability and severance risk</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </Reveal>
+            <Reveal direction="right" delay={100} duration={650} className="lg:col-span-6">
+              <div className="rounded-2xl overflow-hidden border border-[#D8D0BE] shadow-md bg-[#071B14] p-2">
+                <img
+                  src="/images/illustrations/business-scalability.svg"
+                  alt="Architectural illustration showing structured business scalability and enterprise financial growth"
+                  width="800"
+                  height="450"
+                  loading="lazy"
+                  className="w-full h-auto rounded-xl object-cover"
+                />
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* 5. The 3 Retainer Tiers */}
+      {/* 5. Structured Engagement Scopes */}
       <section className="py-12 sm:py-16 md:py-20 bg-[#F1EBDD] border-b border-[#D8D0BE] texture-warm-ivory">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <Reveal delay={60} duration={650}>
             <div className="max-w-3xl space-y-2">
-              <Badge variant="gold">STRUCTURED ENGAGEMENT TIERS</Badge>
+              <Badge variant="gold">STRUCTURED ENGAGEMENT SCOPES</Badge>
               <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
-                Virtual CFO Retainership Tiers
+                Virtual CFO Engagement Models
               </h2>
               <p className="font-editorial-body text-xs sm:text-sm text-[#525954]">
-                Select the governance tier matched to your operating revenue and financial complexity.
+                Select the governance framework matched to your operating scale and financial complexity. Contact chambers directly for custom scope proposals.
               </p>
             </div>
           </Reveal>
@@ -524,7 +515,7 @@ export const VirtualCFOPage: React.FC = () => {
                     MSME Growth Retainer
                   </h3>
                   <p className="font-editorial-body text-xs text-[#F1EBDD]/80 leading-relaxed">
-                    Designed for established manufacturing, retail, and trading enterprises with revenues between ₹5 Cr and ₹50 Cr seeking working capital maximization and margin control.
+                    Designed for established manufacturing, retail, and trading enterprises seeking working capital maximization, banking readiness, and margin control.
                   </p>
                   <ul className="space-y-2 text-xs text-[#F1EBDD]/90 pt-2">
                     <li className="flex items-center gap-2">

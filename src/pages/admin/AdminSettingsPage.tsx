@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Phone, 
   Mail, 
@@ -37,13 +37,27 @@ import { ADMIN_ROUTES } from '../../config/adminConfig';
 
 export const AdminSettingsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { data: firmData, isModified } = useFirmData();
   const session = adminStorage.getSession();
+  const redirectTimerRef = useRef<number | null>(null);
 
   // Active tab state: 'channels' | 'security'
   const [activeTab, setActiveTab] = useState<'channels' | 'security'>(() => {
     return window.location.search.includes('tab=security') ? 'security' : 'channels';
   });
+
+  useEffect(() => {
+    setActiveTab(location.search.includes('tab=security') ? 'security' : 'channels');
+  }, [location.search]);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearInterval(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   // Settings form states
   const [primaryPhone, setPrimaryPhone] = useState(firmData.contact.primaryPhone);
@@ -54,10 +68,10 @@ export const AdminSettingsPage: React.FC = () => {
   const [whatsappLink, setWhatsappLink] = useState(firmData.contact.whatsappLink);
   const [openingHours, setOpeningHours] = useState('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
 
-  // Public Firm Metrics & Service Radius states
+  // Public Firm Metrics & Industries states
   const [happyClientsCount, setHappyClientsCount] = useState<string>(() => String(firmData.stats.happyClientsCount));
-  const [serviceRadiusKm, setServiceRadiusKm] = useState<string>(() => String(firmData.stats.serviceRadiusKm));
-  const [serviceRadiusLabel, setServiceRadiusLabel] = useState<string>(firmData.stats.serviceRadiusLabel);
+  const [industriesCount, setIndustriesCount] = useState<string>(() => String(firmData.stats.industriesCount));
+  const [practiceCoverageLabel, setPracticeCoverageLabel] = useState<string>(firmData.stats.practiceCoverageLabel);
   const [corporateAuditsCount, setCorporateAuditsCount] = useState<string>(() => String(firmData.stats.corporateAuditsCount));
   const [yearsExperience, setYearsExperience] = useState<string>(() => String(firmData.stats.yearsExperience));
 
@@ -105,11 +119,11 @@ export const AdminSettingsPage: React.FC = () => {
       if (typeof remote.happyClientsCount === 'number' && Number.isFinite(remote.happyClientsCount)) {
         setHappyClientsCount(String(remote.happyClientsCount));
       }
-      if (typeof remote.serviceRadiusKm === 'number' && Number.isFinite(remote.serviceRadiusKm)) {
-        setServiceRadiusKm(String(remote.serviceRadiusKm));
+      if (typeof remote.industriesCount === 'number' && Number.isFinite(remote.industriesCount)) {
+        setIndustriesCount(String(remote.industriesCount));
       }
-      if (typeof remote.serviceRadiusLabel === 'string' && remote.serviceRadiusLabel.trim()) {
-        setServiceRadiusLabel(remote.serviceRadiusLabel.trim());
+      if (typeof remote.practiceCoverageLabel === 'string' && remote.practiceCoverageLabel.trim()) {
+        setPracticeCoverageLabel(remote.practiceCoverageLabel.trim());
       }
       if (typeof remote.corporateAuditsCount === 'number' && Number.isFinite(remote.corporateAuditsCount)) {
         setCorporateAuditsCount(String(remote.corporateAuditsCount));
@@ -153,8 +167,8 @@ export const AdminSettingsPage: React.FC = () => {
 
     const parsedClients = parseNonNegativeStat(happyClientsCount, 'Happy Clients count', 100000);
     if (parsedClients === null) return;
-    const parsedRadius = parseNonNegativeStat(serviceRadiusKm, 'Service Radius (km)', 10000);
-    if (parsedRadius === null) return;
+    const parsedIndustries = parseNonNegativeStat(industriesCount, 'Industries Served count', 10000);
+    if (parsedIndustries === null) return;
     const parsedAudits = parseNonNegativeStat(corporateAuditsCount, 'Corporate Audits count', 100000);
     if (parsedAudits === null) return;
     const parsedYears = parseNonNegativeStat(yearsExperience, 'Years of Experience', 100);
@@ -169,8 +183,8 @@ export const AdminSettingsPage: React.FC = () => {
       whatsappLink: cleanWhatsapp,
       openingHours: openingHours.trim(),
       happyClientsCount: parsedClients,
-      serviceRadiusKm: parsedRadius,
-      serviceRadiusLabel: serviceRadiusLabel.trim() || BASELINE_FIRM_DATA.stats.serviceRadiusLabel,
+      industriesCount: parsedIndustries,
+      practiceCoverageLabel: practiceCoverageLabel.trim() || BASELINE_FIRM_DATA.stats.practiceCoverageLabel,
       corporateAuditsCount: parsedAudits,
       yearsExperience: parsedYears,
     });
@@ -200,7 +214,7 @@ export const AdminSettingsPage: React.FC = () => {
   };
 
   const handleResetSettings = () => {
-    if (window.confirm('Reset all practice contact details, happy clients count, and service radius to original baseline?')) {
+    if (window.confirm('Reset all practice contact details, happy clients count, and industries metrics to original baseline?')) {
       setValidationError(null);
       adminStorage.resetSettingsOverrides();
       setSaveSuccess(true);
@@ -215,8 +229,8 @@ export const AdminSettingsPage: React.FC = () => {
       setWhatsappLink(BASELINE_FIRM_DATA.contact.whatsappLink);
       setOpeningHours('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
       setHappyClientsCount(String(BASELINE_FIRM_DATA.stats.happyClientsCount));
-      setServiceRadiusKm(String(BASELINE_FIRM_DATA.stats.serviceRadiusKm));
-      setServiceRadiusLabel(BASELINE_FIRM_DATA.stats.serviceRadiusLabel);
+      setIndustriesCount(String(BASELINE_FIRM_DATA.stats.industriesCount));
+      setPracticeCoverageLabel(BASELINE_FIRM_DATA.stats.practiceCoverageLabel);
       setCorporateAuditsCount(String(BASELINE_FIRM_DATA.stats.corporateAuditsCount));
       setYearsExperience(String(BASELINE_FIRM_DATA.stats.yearsExperience));
     }
@@ -256,6 +270,7 @@ export const AdminSettingsPage: React.FC = () => {
       return;
     }
 
+    if (passwordChangeLoading) return;
     setPasswordChangeLoading(true);
 
     try {
@@ -267,11 +282,17 @@ export const AdminSettingsPage: React.FC = () => {
         setConfirmPassword('');
         setRedirectCountdown(3);
 
+        if (redirectTimerRef.current !== null) {
+          window.clearInterval(redirectTimerRef.current);
+        }
         let remaining = 3;
-        const intervalId = setInterval(() => {
+        redirectTimerRef.current = window.setInterval(() => {
           remaining -= 1;
           if (remaining <= 0) {
-            clearInterval(intervalId);
+            if (redirectTimerRef.current !== null) {
+              window.clearInterval(redirectTimerRef.current);
+              redirectTimerRef.current = null;
+            }
             navigate(ADMIN_ROUTES.login);
           } else {
             setRedirectCountdown(remaining);
@@ -290,7 +311,7 @@ export const AdminSettingsPage: React.FC = () => {
   return (
     <AdminLayout 
       title="Practice Settings & Metrics" 
-      subtitle="Manage chambers contact channels, Happy Clients counter, audit statistics, coverage radius, and security configuration."
+      subtitle="Manage chambers contact channels, Happy Clients counter, audit statistics, industries served, and security configuration."
     >
       <div className="space-y-6">
 
@@ -500,21 +521,21 @@ export const AdminSettingsPage: React.FC = () => {
                       required
                       value={whatsappLink}
                       onChange={(e) => setWhatsappLink(e.target.value)}
-                      placeholder="https://wa.me/919626350900"
+                      placeholder="https://wa.me/917989453906"
                       className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono text-[11px] min-h-[44px]"
                     />
                   </div>
 
-                  {/* Public Firm Metrics, Happy Clients & Coverage Radius */}
+                  {/* Public Firm Metrics, Happy Clients & Industries Served */}
                   <div id="firm-metrics" className="pt-5 border-t border-[#D8D0BE] space-y-4">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div>
                         <h3 className="text-sm font-serif font-bold text-[#071B14] flex items-center gap-2">
                           <Users className="w-4 h-4 text-[#7E5E1E]" />
-                          Public Metrics, Happy Clients &amp; Service Radius
+                          Public Metrics, Happy Clients &amp; Industries
                         </h3>
                         <p className="text-[11px] text-[#525954] mt-0.5">
-                          Controls the live stat counters on the homepage Hero banner and Locations dossier.
+                          Controls the live stat counters on the homepage Hero banner and Overview summary.
                         </p>
                       </div>
                       <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F1EBDD] text-[#7E5E1E] border border-[#D8D0BE] font-bold">
@@ -539,7 +560,7 @@ export const AdminSettingsPage: React.FC = () => {
                           required
                           value={happyClientsCount}
                           onChange={(e) => setHappyClientsCount(e.target.value)}
-                          placeholder="500"
+                          placeholder="5000"
                           className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono font-bold min-h-[44px]"
                         />
                         <span className="text-[10px] text-gray-500 mt-1 block">
@@ -549,36 +570,36 @@ export const AdminSettingsPage: React.FC = () => {
 
                       <div>
                         <label
-                          htmlFor="serviceRadiusKm"
+                          htmlFor="industriesCount"
                           className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
                         >
                           <Compass className="w-3.5 h-3.5 text-brand-darkgreen" />
-                          Service Coverage Radius (km)
+                          Industries Served (+)
                         </label>
                         <input
-                          id="serviceRadiusKm"
+                          id="industriesCount"
                           type="number"
                           min={0}
                           max={10000}
                           required
-                          value={serviceRadiusKm}
-                          onChange={(e) => setServiceRadiusKm(e.target.value)}
-                          placeholder="250"
+                          value={industriesCount}
+                          onChange={(e) => setIndustriesCount(e.target.value)}
+                          placeholder="100"
                           className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono font-bold min-h-[44px]"
                         />
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                          {[100, 250, 500, 1500].map((preset) => (
+                          {[50, 100, 150, 250].map((preset) => (
                             <button
                               key={preset}
                               type="button"
-                              onClick={() => setServiceRadiusKm(String(preset))}
+                              onClick={() => setIndustriesCount(String(preset))}
                               className={`px-3 py-2 min-h-[44px] text-[10px] font-mono font-bold rounded-lg border transition-colors ${
-                                Number(serviceRadiusKm) === preset
+                                Number(industriesCount) === preset
                                   ? 'bg-[#071B14] text-[#F1EBDD] border-[#071B14]'
                                   : 'bg-white text-[#525954] border-[#D8D0BE] hover:border-[#B49A64]'
                               }`}
                             >
-                              {preset} km
+                              {preset}+
                             </button>
                           ))}
                         </div>
@@ -629,19 +650,19 @@ export const AdminSettingsPage: React.FC = () => {
 
                     <div>
                       <label
-                        htmlFor="serviceRadiusLabel"
+                        htmlFor="practiceCoverageLabel"
                         className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5"
                       >
                         <Compass className="w-3.5 h-3.5 text-brand-darkgreen" />
-                        Regional Coverage Corridor Label
+                        Pan-India Advisory Descriptor
                       </label>
                       <input
-                        id="serviceRadiusLabel"
+                        id="practiceCoverageLabel"
                         type="text"
                         maxLength={80}
-                        value={serviceRadiusLabel}
-                        onChange={(e) => setServiceRadiusLabel(e.target.value)}
-                        placeholder="South India & Pan-India Advisory"
+                        value={practiceCoverageLabel}
+                        onChange={(e) => setPracticeCoverageLabel(e.target.value)}
+                        placeholder="Pan-India Statutory & Advisory Practice"
                         className="w-full text-xs p-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-medium min-h-[44px]"
                       />
                       <span className="text-[10px] text-gray-500 mt-1 block">
@@ -761,14 +782,14 @@ export const AdminSettingsPage: React.FC = () => {
                       </div>
                       <div className="rounded-xl bg-[#0B241C] border border-[#B49A64]/30 px-2.5 py-2 text-center">
                         <div className="font-serif text-base font-bold text-[#F1EBDD]">
-                          {Number(serviceRadiusKm || 0).toLocaleString('en-IN')}
-                          <span className="text-[#B49A64] text-xs font-mono ml-0.5">km+</span>
+                          {Number(industriesCount || 0).toLocaleString('en-IN')}
+                          <span className="text-[#B49A64]">+</span>
                         </div>
-                        <div className="text-[9px] uppercase tracking-wider text-[#B49A64] font-semibold">Service Radius</div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#B49A64] font-semibold">Industries</div>
                       </div>
                     </div>
                     <p className="text-[10px] text-[#AAB4A0] text-center truncate">
-                      Corridor: {serviceRadiusLabel || 'South India & Pan-India Advisory'}
+                      {practiceCoverageLabel || 'Pan-India Statutory & Advisory Practice'}
                     </p>
                   </div>
                 </div>
@@ -906,7 +927,7 @@ export const AdminSettingsPage: React.FC = () => {
                   </span>
                 </div>
 
-                <form onSubmit={handleChangePassword} className="space-y-5">
+                <form noValidate onSubmit={handleChangePassword} className="space-y-5">
                   
                   {/* Field 1: Current Password */}
                   <div>

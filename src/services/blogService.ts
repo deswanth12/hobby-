@@ -142,6 +142,27 @@ function calculateReadingTime(text: string): number {
 }
 
 /**
+ * Normalizes readingTime values (numbers or strings such as "5 min read") to integer minutes >= 1.
+ */
+export function normalizeReadingTime(raw: unknown, content: string = ''): number {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 1) {
+    return Math.round(raw);
+  }
+  if (typeof raw === 'string' && !/^\s*-/.test(raw)) {
+    const match = raw.match(/\d+/);
+    if (match) {
+      const parsed = parseInt(match[0], 10);
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        return parsed;
+      }
+    }
+  }
+  const trimmed = (content || '').trim();
+  if (!trimmed) return 5;
+  return calculateReadingTime(trimmed);
+}
+
+/**
  * Fail-closed draft verification helper.
  * Missing, undefined, null, or malformed draft fields default to quarantined draft: true.
  */
@@ -196,16 +217,27 @@ const allLoadedPosts: BlogPost[] = Object.entries(rawPostFiles).map(([filePath, 
  */
 function getEffectivePosts(): BlogPost[] {
   const map = new Map<string, BlogPost>();
-  // 1. Static posts from repository
+  const deletedSet = new Set<string>(
+    typeof window !== 'undefined'
+      ? adminStorage.getDeletedPosts().map(s => s.toLowerCase().trim()).filter(Boolean)
+      : []
+  );
+
+  // 1. Static posts from repository (excluding deleted tombstones)
   allLoadedPosts.forEach(p => {
-    map.set(p.slug.toLowerCase().trim(), p);
+    const key = p.slug.toLowerCase().trim();
+    if (!deletedSet.has(key)) {
+      map.set(key, p);
+    }
   });
   // 2. Dynamic posts and overrides from adminStorage
   if (typeof window !== 'undefined') {
     try {
       const customPosts = adminStorage.getPosts();
       customPosts.forEach(cp => {
-        map.set(cp.slug.toLowerCase().trim(), {
+        const key = cp.slug.toLowerCase().trim();
+        if (deletedSet.has(key)) return;
+        map.set(key, {
           slug: cp.slug,
           title: cp.title,
           date: cp.date,
@@ -217,7 +249,7 @@ function getEffectivePosts(): BlogPost[] {
           tags: cp.tags,
           draft: cp.draft,
           content: cp.content,
-          readingTime: cp.readingTime || calculateReadingTime(cp.content),
+          readingTime: normalizeReadingTime(cp.readingTime, cp.content),
           seo: cp.seo
         });
       });

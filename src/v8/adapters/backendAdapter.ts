@@ -193,7 +193,7 @@ export function checkAntiSpam(payload: EnquirySubmissionPayload, minVelocityMs: 
  */
 export function generateWhatsAppUrl(options: WhatsAppUrlOptions = {}): string {
   const firmProfile = getFirmProfile();
-  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 96263 50900';
+  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 79894 53906';
   const cleanPhone = rawNumber.replace(/[^0-9]/g, '');
 
   if (options.customMessage) {
@@ -237,7 +237,7 @@ export function generateWhatsAppUrl(options: WhatsAppUrlOptions = {}): string {
  */
 export function getRouteWhatsAppUrl(pathname: string = '', extraContext?: string): string {
   const firmProfile = getFirmProfile();
-  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 96263 50900';
+  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 79894 53906';
   const cleanPhone = rawNumber.replace(/[^0-9]/g, '');
   const path = (pathname || '').toLowerCase().trim();
 
@@ -260,14 +260,14 @@ export function getRouteWhatsAppUrl(pathname: string = '', extraContext?: string
   } else if (path.includes('strategic-advisory')) {
     text = 'Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Institutional Succession Planning / Business Valuation (DCF) / Family Trusts.';
   } else if (path.includes('locations')) {
-    text = 'Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI am reaching out regarding industrial accounting / statutory compliance in Sri City SEZ / Renigunta EMC / Tirupati Chambers.';
+    text = 'Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI am reaching out regarding corporate accounting, tax advisory, or statutory compliance services across India.';
   } else if (path.includes('industries')) {
     text = 'Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on sector-specific regulatory compliance and statutory accounting for our enterprise.';
   } else if (path.includes('insights') || path.includes('blog')) {
     const titleText = extraContext ? ` on "${extraContext}"` : '';
     text = `Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI was reviewing your statutory insight publication${titleText} and would like to schedule a consultation.`;
   } else {
-    text = 'Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to schedule a confidential statutory consultation at your Tirupati chambers.';
+    text = 'Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to schedule a confidential statutory consultation with your practice desk.';
   }
 
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;

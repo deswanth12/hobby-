@@ -29,7 +29,7 @@ export const ContactPage: React.FC = () => {
     <div className="bg-[#F1EBDD] text-[#071B14] min-h-screen page-reveal">
       <SEOHead
         title="Chambers Intake & Contact | Kavitha & Associates Chartered Accountants"
-        description="Reach Kavitha & Associates in Tirupati, Andhra Pradesh. Direct telephone (+91 96263 50900), email (cakavithasrj@gmail.com), WhatsApp quick connect, and confidential consultation brief registration."
+        description="Reach Kavitha & Associates for pan-India CA & CMA advisory. Telephone (+91 96263 50900), WhatsApp (+91 79894 53906), email (cakavithasrj@gmail.com), and confidential brief registration."
         canonicalPath="/contact"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -118,14 +118,14 @@ export const ContactPage: React.FC = () => {
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-[#B49A64] motion-safe:animate-pulse" />
                   <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider uppercase">
-                    DIRECT PARTNER ACCESS • TIRUPATI
+                    DIRECT PARTNER ACCESS • PAN-INDIA
                   </span>
                 </div>
                 <ChambersStatusIndicator variant="pill" theme="dark" showDetail={true} />
               </div>
 
               <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-[1.15]">
-                Reach Our Practicing Chambers in Tirupati
+                Connect With Our Practicing Chambers
               </h1>
 
               <p className="font-editorial-body text-sm sm:text-base text-[#D8D0BE] leading-relaxed border-l-2 border-[#B49A64]/50 pl-4">
@@ -273,10 +273,10 @@ export const ContactPage: React.FC = () => {
                         WhatsApp Quick Connect
                       </span>
                       <span className="font-serif text-sm font-bold text-[#071B14] block">
-                        Direct Practice Handshake Link
+                        {contact.whatsappNumber || '+91 79894 53906'}
                       </span>
                       <span className="text-xs text-[#525954] block">
-                        Rapid document submission &amp; schedule verification
+                        Business WhatsApp desk for rapid document sharing &amp; scheduling
                       </span>
                     </div>
                   </div>

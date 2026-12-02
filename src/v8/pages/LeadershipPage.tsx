@@ -18,13 +18,13 @@ import { Reveal, StaggerContainer, StaggerItem, AnimatedDivider, CountUp } from 
 
 export const LeadershipPage: React.FC = () => {
   const firmProfile = useFirmProfile();
-  const { contact } = firmProfile;
+  const { contact, coPartner } = firmProfile;
 
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen texture-warm-ivory page-reveal">
       <SEOHead
         title="Leadership & Credentials | Kavitha & Associates Chartered Accountants"
-        description="Professional credentials and career background of CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI), Managing Partner of Kavitha & Associates in Tirupati."
+        description="Leadership profiles of CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI) and Managing Partner Vijay at Kavitha & Associates, serving businesses across India."
         canonicalPath="/leadership"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -163,8 +163,8 @@ export const LeadershipPage: React.FC = () => {
                   </StaggerItem>
                   <StaggerItem index={3} distance={12} durationMs={450}>
                     <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                      <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Practice Base</span>
-                      <span className="font-serif text-sm font-bold text-[#35271F]">Tirupati, AP</span>
+                      <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Coverage</span>
+                      <span className="font-serif text-sm font-bold text-[#35271F]">Pan-India</span>
                     </div>
                   </StaggerItem>
                 </StaggerContainer>
@@ -312,6 +312,114 @@ export const LeadershipPage: React.FC = () => {
               </div>
             </div>
 
+          </div>
+        </Reveal>
+
+        {/* Managing Partner Profile: Vijay */}
+        {coPartner && (
+          <Reveal delay={120} duration={650}>
+            <div className="relative overflow-hidden surface-sheen bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-6 sm:p-10 shadow-sm mb-12 transition-all duration-300 hover:border-[#B49A64]/60 motion-reduce:transition-none">
+              <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#B49A64]/60 to-transparent pointer-events-none" aria-hidden="true" />
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <div className="md:col-span-4 flex flex-col items-center justify-center">
+                  <div className="w-48 h-56 sm:w-56 sm:h-64 rounded-2xl bg-[#071B14] border-2 border-[#B49A64]/60 p-2 shadow-xl overflow-hidden relative group">
+                    <div className="w-full h-full rounded-xl overflow-hidden border border-[#B49A64]/40 bg-[#0B241C] relative">
+                      <img
+                        src={coPartner.image}
+                        alt={`${coPartner.name} - ${coPartner.role}`}
+                        width="400"
+                        height="480"
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-editorial motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#525954] mt-2.5 text-center italic font-medium">
+                    {coPartner.name} · {coPartner.role}
+                  </p>
+                </div>
+
+                <div className="md:col-span-8 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-[#7E5E1E] bg-[#F1EBDD] px-3 py-1 rounded-md border border-[#D8D0BE] uppercase">
+                      {coPartner.role}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#183529] bg-emerald-100/80 px-3 py-1 rounded-md border border-emerald-300">
+                      OPERATIONS &amp; SCALABILITY
+                    </span>
+                  </div>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#35271F] leading-tight">
+                    {coPartner.name}
+                  </h2>
+                  <p className="font-editorial-meta text-sm font-semibold text-[#7E5E1E]">
+                    {coPartner.designation}
+                  </p>
+                  <p className="font-editorial-body text-sm sm:text-base text-[#525954] leading-relaxed">
+                    {coPartner.summary}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    {coPartner.focusAreas.map((area) => (
+                      <div key={area} className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] text-xs font-semibold text-[#183529]">
+                        {area}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        )}
+
+        {/* Team Collaboration & Business Scalability Visual Showcase */}
+        <Reveal delay={140} duration={650}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-5 shadow-xs space-y-3 overflow-hidden">
+              <div className="rounded-xl overflow-hidden border border-[#D8D0BE] aspect-[16/9] bg-[#071B14]">
+                <img
+                  src="/images/ai-generated/hero/hero-consultation.webp"
+                  alt="Kavitha and Associates multi-disciplinary audit and tax advisory team"
+                  width="800"
+                  height="450"
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#7E5E1E]">
+                  DEDICATED PRACTICE TEAM
+                </span>
+                <h3 className="font-serif text-lg font-bold text-[#071B14] mt-0.5">
+                  Multi-Disciplinary Audit &amp; Tax Desk
+                </h3>
+                <p className="font-editorial-body text-xs text-[#525954] leading-relaxed mt-1">
+                  Coordinated teams supporting corporate compliance, statutory audits, tax litigation prep, and monthly financial reporting across India.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-5 shadow-xs space-y-3 overflow-hidden">
+              <div className="rounded-xl overflow-hidden border border-[#D8D0BE] aspect-[16/9] bg-[#071B14]">
+                <img
+                  src="/images/illustrations/business-scalability.svg"
+                  alt="Architectural illustration showing structured business scalability and financial growth"
+                  width="800"
+                  height="450"
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#7E5E1E]">
+                  ENTERPRISE SCALABILITY
+                </span>
+                <h3 className="font-serif text-lg font-bold text-[#071B14] mt-0.5">
+                  Built for Sustainable Business Scale
+                </h3>
+                <p className="font-editorial-body text-xs text-[#525954] leading-relaxed mt-1">
+                  Financial governance systems, internal controls, and CMA modeling designed to support businesses scaling across stages and regions.
+                </p>
+              </div>
+            </div>
           </div>
         </Reveal>
 

@@ -1,4 +1,4 @@
-const { readDb, writeDb, AUTHORIZED_USERS, getAuthorizedUsers, setUserPassword, hashPassword, verifyPassword, BASELINE_DATA, SESSION_SECRET } = require('./db.cjs');
+const { readDb, writeDb, AUTHORIZED_USERS, getAuthorizedUsers, setUserPassword, hashPassword, verifyPassword, BASELINE_DATA, SESSION_SECRET, getSessionSecret, pruneSessions } = require('./db.cjs');
 const durable = require('./durableStorage.cjs');
 const crypto = require('crypto');
 const assistant = require('./assistant/assistantController.cjs');
@@ -181,6 +181,33 @@ function sendJson(res, statusCode, data, req) {
   res.end(JSON.stringify(data));
 }
 
+function isSecureRequest(req) {
+  const origin = req?.headers?.['origin'] || '';
+  const forwardedHost = req?.headers?.['x-forwarded-host'] || req?.headers?.['host'] || '';
+  const isProdDomain = origin.includes('kavithaassociates.com') || origin.includes('pages.dev') ||
+                       forwardedHost.includes('kavithaassociates.com') || forwardedHost.includes('pages.dev');
+  return Boolean(
+    isProdDomain ||
+    req?.headers?.['x-forwarded-proto'] === 'https' ||
+    req?.socket?.encrypted ||
+    process.env.NODE_ENV === 'production'
+  );
+}
+
+function buildSessionCookie(encodedValue, maxAgeSec, req) {
+  const cookieFlags = [
+    `ka_admin_session=${encodedValue}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Strict',
+    `Max-Age=${maxAgeSec}`
+  ];
+  if (isSecureRequest(req)) {
+    cookieFlags.push('Secure');
+  }
+  return cookieFlags.join('; ');
+}
+
 // Extract session token from Authorization Header or HttpOnly Cookie
 function extractSessionToken(req) {
   const authHeader = req.headers['authorization'] || '';
@@ -215,7 +242,7 @@ function signSessionToken(user, db) {
     exp
   };
   const payloadB64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payloadB64).digest('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payloadB64).digest('base64url');
   return {
     token: `ka_jwt.${payloadB64}.${sig}`,
     payload
@@ -232,7 +259,7 @@ async function verifySessionToken(token, db) {
     const [, payloadB64, sig] = parts;
 
     // 1. Cryptographic HMAC-SHA256 Verification
-    const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payloadB64).digest('base64url');
+    const expectedSig = crypto.createHmac('sha256', getSessionSecret()).update(payloadB64).digest('base64url');
     const sigBuf = Buffer.from(sig);
     const expectedBuf = Buffer.from(expectedSig);
     if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
@@ -318,17 +345,12 @@ function revokeSessionToken(token, db) {
     } catch {
       // ignore
     }
-  } else if (db.sessions && Object.prototype.hasOwnProperty.call(db.sessions, token)) {
+  }
+  if (db.sessions && Object.prototype.hasOwnProperty.call(db.sessions, token)) {
     delete db.sessions[token];
   }
 
-  // Prune expired revocations
-  const nowSec = Math.floor(Date.now() / 1000);
-  for (const id in db.revokedTokens) {
-    if (db.revokedTokens[id] < nowSec) {
-      delete db.revokedTokens[id];
-    }
-  }
+  pruneSessions(db);
   writeDb(db);
 }
 
@@ -399,7 +421,7 @@ async function handleApiRequest(req, res) {
       storage: durableStatus,
       totalEnquiries: allEnqs.length,
       timestamp: new Date().toISOString()
-    });
+    }, req);
   }
 
   // 2. Public Content Endpoint (Returns published items)
@@ -411,10 +433,13 @@ async function handleApiRequest(req, res) {
     const slugRedirects = await durable.readSlugRedirects();
     const settings = await durable.readSettings();
     const posts = typeof durable.readAllPosts === 'function' ? await durable.readAllPosts() : (db.posts || []);
+    const deletedPosts = typeof durable.readDeletedPosts === 'function' ? await durable.readDeletedPosts() : (db.deletedPosts || []);
+    const deletedPostSet = new Set(deletedPosts.map(s => String(s || '').toLowerCase().trim()).filter(Boolean));
 
     const publishedServices = (services || db.services || []).filter(s => s.status === 'published' && !s.deletedAt).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const publishedFaqs = (faqs || db.faqs || []).filter(f => f.status === 'published' && !f.deletedAt).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    const publishedPosts = (posts || db.posts || []).filter(p => !p.draft && !p.deletedAt);
+    const activePosts = (posts || db.posts || []).filter(p => p.slug && !deletedPostSet.has(p.slug.toLowerCase().trim()));
+    const publishedPosts = activePosts.filter(p => !p.draft && !p.deletedAt);
 
     if (session) {
       // Authenticated admin: include full administrative management datasets
@@ -428,8 +453,9 @@ async function handleApiRequest(req, res) {
         slugRedirects: slugRedirects || db.slugRedirects || {},
         settings: settings || db.settings,
         posts: publishedPosts,
-        allPosts: posts || db.posts || []
-      });
+        allPosts: activePosts,
+        deletedPosts
+      }, req);
     }
 
     // Unauthenticated caller: return ONLY published, non-deleted items (zero draft or deleted leaks)
@@ -438,14 +464,15 @@ async function handleApiRequest(req, res) {
       faqs: publishedFaqs,
       slugRedirects: slugRedirects || db.slugRedirects || {},
       settings: settings || db.settings,
-      posts: publishedPosts
-    });
+      posts: publishedPosts,
+      deletedPosts
+    }, req);
   }
 
   // 3. Public Practice Settings Endpoint
   if (method === 'GET' && pathname === '/api/settings') {
     const settings = await durable.readSettings();
-    return sendJson(res, 200, settings);
+    return sendJson(res, 200, settings, req);
   }
 
   // 3b. Public Assistant Status Endpoint
@@ -591,16 +618,16 @@ async function handleApiRequest(req, res) {
       return sendJson(res, 429, {
         success: false,
         error: `Account locked due to consecutive failed attempts. Please retry in ${remainingMinutes} minute(s).`
-      });
+      }, req);
     }
 
-    // Distributed Rate Limiting Check (Across Serverless Containers)
+    // Distributed Rate Limiting Check (Across Serverless Containers; also clears expired lockouts)
     const durableRate = await durable.checkLoginRateLimit(rateKey);
     if (durableRate.locked) {
       return sendJson(res, 429, {
         success: false,
         error: `Account locked due to consecutive failed attempts. Please retry in ${durableRate.remainingMinutes} minute(s).`
-      });
+      }, req);
     }
 
     const authorizedUsers = await durable.readAuthorizedUsers();
@@ -615,7 +642,7 @@ async function handleApiRequest(req, res) {
       return sendJson(res, 401, {
         success: false,
         error: `Invalid credentials. (${remaining} attempts remaining before security lockout)`
-      });
+      }, req);
     }
 
     // Fail-Closed Enforcement: If account credentials are not configured in environment or database, deny login
@@ -633,12 +660,11 @@ async function handleApiRequest(req, res) {
       return sendJson(res, 401, {
         success: false,
         error: `Invalid credentials. (${remaining} attempts remaining before security lockout)`
-      });
+      }, req);
     }
 
     // Success: Reset rate limits across local and distributed stores
     delete db.rateLimits[rateKey];
-    writeDb(db);
     await durable.clearLoginRateLimit(rateKey);
 
     // Issue stateless cryptographic token with embedded claims and HMAC signature
@@ -654,27 +680,13 @@ async function handleApiRequest(req, res) {
       expiresAt: payload.exp * 1000
     };
 
-    // Also persist in db.sessions for audit and backward compatibility
+    // Also persist in db.sessions for audit and backward compatibility (pruning expired/revoked entries first)
     db.sessions = db.sessions || {};
+    pruneSessions(db);
     db.sessions[token] = session;
     writeDb(db);
 
-    const origin = req.headers['origin'] || '';
-    const forwardedHost = req.headers['x-forwarded-host'] || req.headers['host'] || '';
-    const isProdDomain = origin.includes('kavithaassociates.com') || origin.includes('pages.dev') ||
-                         forwardedHost.includes('kavithaassociates.com') || forwardedHost.includes('pages.dev');
-    const isSecure = isProdDomain || req.headers['x-forwarded-proto'] === 'https' || req.socket?.encrypted || process.env.NODE_ENV === 'production';
-    const cookieFlags = [
-      `ka_admin_session=${encodeURIComponent(token)}`,
-      'Path=/',
-      'HttpOnly',
-      'SameSite=Strict',
-      'Max-Age=3600'
-    ];
-    if (isSecure) {
-      cookieFlags.push('Secure');
-    }
-    res.setHeader('Set-Cookie', cookieFlags.join('; '));
+    res.setHeader('Set-Cookie', buildSessionCookie(encodeURIComponent(token), 3600, req));
 
     return sendJson(res, 200, { success: true, session }, req);
   }
@@ -695,22 +707,7 @@ async function handleApiRequest(req, res) {
         } catch {}
       }
     }
-    const origin = req.headers['origin'] || '';
-    const forwardedHost = req.headers['x-forwarded-host'] || req.headers['host'] || '';
-    const isProdDomain = origin.includes('kavithaassociates.com') || origin.includes('pages.dev') ||
-                         forwardedHost.includes('kavithaassociates.com') || forwardedHost.includes('pages.dev');
-    const isSecure = isProdDomain || req.headers['x-forwarded-proto'] === 'https' || req.socket?.encrypted || process.env.NODE_ENV === 'production';
-    const cookieFlags = [
-      'ka_admin_session=',
-      'Path=/',
-      'HttpOnly',
-      'SameSite=Strict',
-      'Max-Age=0'
-    ];
-    if (isSecure) {
-      cookieFlags.push('Secure');
-    }
-    res.setHeader('Set-Cookie', cookieFlags.join('; '));
+    res.setHeader('Set-Cookie', buildSessionCookie('', 0, req));
     return sendJson(res, 200, { success: true, message: 'Session terminated and revoked in persistent ledger.' }, req);
   }
 
@@ -1102,13 +1099,7 @@ async function handleApiRequest(req, res) {
       return sendJson(res, 500, { success: false, error: updateRes.error || 'Failed to persist password update in durable store.' }, req);
     }
 
-    res.setHeader('Set-Cookie', [
-      'ka_admin_session=',
-      'Path=/',
-      'HttpOnly',
-      'SameSite=Strict',
-      'Max-Age=0'
-    ].join('; '));
+    res.setHeader('Set-Cookie', buildSessionCookie('', 0, req));
 
     return sendJson(res, 200, {
       success: true,
@@ -1121,13 +1112,7 @@ async function handleApiRequest(req, res) {
     await durable.revokeAllUserSessionsDurable('kavitha');
     await durable.revokeAllUserSessionsDurable('admin');
 
-    res.setHeader('Set-Cookie', [
-      'ka_admin_session=',
-      'Path=/',
-      'HttpOnly',
-      'SameSite=Strict',
-      'Max-Age=0'
-    ].join('; '));
+    res.setHeader('Set-Cookie', buildSessionCookie('', 0, req));
 
     return sendJson(res, 200, {
       success: true,
@@ -1177,44 +1162,47 @@ async function handleApiRequest(req, res) {
       total,
       page,
       totalPages
-    });
+    }, req);
   }
 
   // --- B. Update Enquiry Status / Notes ---
   if (method === 'PATCH' && pathname.startsWith('/api/admin/enquiries/')) {
-    const id = pathname.replace('/api/admin/enquiries/', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/enquiries/', ''));
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const ALLOWED_STATUSES = ['new', 'contacted', 'in-progress', 'closed'];
     if (body.status !== undefined && !ALLOWED_STATUSES.includes(body.status)) {
       return sendJson(res, 400, {
         success: false,
         error: `Invalid status '${body.status}'. Status must be one of: ${ALLOWED_STATUSES.join(', ')}.`
-      });
+      }, req);
     }
 
     const updateRes = await durable.updateEnquiryStatus(id, body.status, body.followUpNotes);
 
     if (!updateRes.success) {
-      return sendJson(res, 500, { success: false, error: updateRes.error || 'Failed to update enquiry in durable storage.' });
+      return sendJson(res, 500, { success: false, error: updateRes.error || 'Failed to update enquiry in durable storage.' }, req);
     }
 
     const allEnqs = await durable.readAllEnquiries();
     const enquiry = allEnqs.find(e => e.id === id);
     if (!enquiry) {
-      return sendJson(res, 404, { success: false, error: 'Enquiry record not found.' });
+      return sendJson(res, 404, { success: false, error: 'Enquiry record not found.' }, req);
     }
 
-    return sendJson(res, 200, { success: true, enquiry });
+    return sendJson(res, 200, { success: true, enquiry }, req);
   }
 
   // --- C. Delete Enquiry ---
   if (method === 'DELETE' && pathname.startsWith('/api/admin/enquiries/')) {
-    const id = pathname.replace('/api/admin/enquiries/', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/enquiries/', ''));
     const delRes = await durable.deleteEnquiry(id);
     if (!delRes.success) {
-      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete enquiry from durable storage.' });
+      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete enquiry from durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, message: `Enquiry ${id} deleted.` });
+    return sendJson(res, 200, { success: true, message: `Enquiry ${id} deleted.` }, req);
   }
 
   // --- D. Service Management (CRUD, Reorder, Recovery) ---
@@ -1222,36 +1210,42 @@ async function handleApiRequest(req, res) {
   // Reorder Services
   if (method === 'PUT' && pathname === '/api/admin/content/services-reorder') {
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const orderedIds = Array.isArray(body?.orderedIds) ? body.orderedIds : [];
     if (!orderedIds.length) {
-      return sendJson(res, 400, { success: false, error: 'orderedIds array required' });
+      return sendJson(res, 400, { success: false, error: 'orderedIds array required' }, req);
     }
     const reorderRes = await durable.reorderServices(orderedIds);
     if (!reorderRes.success) {
-      return sendJson(res, 500, { success: false, error: reorderRes.error || 'Failed to reorder services in durable storage.' });
+      return sendJson(res, 500, { success: false, error: reorderRes.error || 'Failed to reorder services in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, services: reorderRes.services });
+    return sendJson(res, 200, { success: true, services: reorderRes.services }, req);
   }
 
   // Create Service
   if (method === 'POST' && pathname === '/api/admin/content/services') {
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const title = (body?.title || '').trim();
     if (!title || title.length < 2 || title.length > 150) {
-      return sendJson(res, 400, { success: false, error: 'Service title must be between 2 and 150 characters.' });
+      return sendJson(res, 400, { success: false, error: 'Service title must be between 2 and 150 characters.' }, req);
     }
 
-    let slug = (body?.slug || '').trim().toLowerCase();
+    let slug = (body?.slug || body?.id || '').trim().toLowerCase();
     if (!slug) {
       slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      return sendJson(res, 400, { success: false, error: 'Invalid slug format. Use lowercase letters, numbers, and single hyphens.' });
+      return sendJson(res, 400, { success: false, error: 'Invalid slug format. Use lowercase letters, numbers, and single hyphens.' }, req);
     }
 
     const { active: existingServices } = await durable.readAllServices();
     if (existingServices.some(s => s.id === slug)) {
-      return sendJson(res, 400, { success: false, error: `Service slug "${slug}" already exists.` });
+      return sendJson(res, 400, { success: false, error: `Service slug "${slug}" already exists.` }, req);
     }
 
     const maxOrder = existingServices.reduce((max, s) => Math.max(max, s.order || 0), 0);
@@ -1268,8 +1262,8 @@ async function handleApiRequest(req, res) {
       status: body?.status === 'draft' ? 'draft' : 'published',
       order: typeof body?.order === 'number' ? body.order : maxOrder + 1,
       seo: {
-        metaTitle: (body?.seo?.metaTitle || `${title} in Tirupati | CA Kavitha & Associates`).trim(),
-        metaDescription: (body?.seo?.metaDescription || body?.shortDescription || `Professional ${title} services in Tirupati, AP.`).trim(),
+        metaTitle: (body?.seo?.metaTitle || `${title} | CA Kavitha & Associates`).trim(),
+        metaDescription: (body?.seo?.metaDescription || body?.shortDescription || `Professional ${title} services across India.`).trim(),
         canonicalUrl: (body?.seo?.canonicalUrl || `https://kavithaassociates.com/services/${slug}`).trim()
       },
       createdAt: new Date().toISOString(),
@@ -1278,60 +1272,67 @@ async function handleApiRequest(req, res) {
 
     const saveRes = await durable.saveService(newService);
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to save service in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to save service in durable storage.' }, req);
     }
-    return sendJson(res, 201, { success: true, service: newService });
+    return sendJson(res, 201, { success: true, service: newService }, req);
   }
 
   // Recover Service
   if (method === 'POST' && pathname.startsWith('/api/admin/content/services/') && pathname.endsWith('/recover')) {
-    const id = pathname.replace('/api/admin/content/services/', '').replace('/recover', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/content/services/', '').replace('/recover', ''));
     const { active, deleted } = await durable.readAllServices();
     if (!deleted.some(s => s.id === id)) {
-      return sendJson(res, 404, { success: false, error: `Service ${id} not found in recovery store.` });
+      return sendJson(res, 404, { success: false, error: `Service ${id} not found in recovery store.` }, req);
     }
     if (active.some(s => s.id === id)) {
-      return sendJson(res, 400, { success: false, error: `An active service with slug "${id}" already exists.` });
+      return sendJson(res, 400, { success: false, error: `An active service with slug "${id}" already exists.` }, req);
     }
     const recRes = await durable.recoverService(id);
     if (!recRes.success) {
-      return sendJson(res, 500, { success: false, error: recRes.error || 'Failed to recover service from durable storage.' });
+      return sendJson(res, 500, { success: false, error: recRes.error || 'Failed to recover service from durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, service: recRes.service });
+    return sendJson(res, 200, { success: true, service: recRes.service }, req);
   }
 
   // Update Service
   if (method === 'PUT' && pathname.startsWith('/api/admin/content/services/')) {
-    const id = pathname.replace('/api/admin/content/services/', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/content/services/', ''));
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const { active: services } = await durable.readAllServices();
-    let service = services.find(s => s.id === id);
+    const existingService = services.find(s => s.id === id);
 
-    if (!service) {
-      return sendJson(res, 404, { success: false, error: `Service ${id} not found.` });
+    if (!existingService) {
+      return sendJson(res, 404, { success: false, error: `Service ${id} not found.` }, req);
     }
 
-    if (body.slug && body.slug !== id) {
-      const newSlug = body.slug.trim().toLowerCase();
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(newSlug)) {
-        return sendJson(res, 400, { success: false, error: 'Invalid slug format.' });
+    const service = { ...existingService };
+    const requestedSlug = (body.slug !== undefined ? body.slug : (body.id !== undefined ? body.id : ''))
+      .toString()
+      .trim()
+      .toLowerCase();
+    const isRename = Boolean(requestedSlug && requestedSlug !== id);
+
+    if (isRename) {
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug)) {
+        return sendJson(res, 400, { success: false, error: 'Invalid slug format.' }, req);
       }
-      if (services.some(s => s.id === newSlug && s.id !== id)) {
-        return sendJson(res, 400, { success: false, error: `Slug "${newSlug}" is already in use by another service.` });
+      if (services.some(s => s.id === requestedSlug && s.id !== id)) {
+        return sendJson(res, 409, { success: false, error: `Slug "${requestedSlug}" is already in use by another service.` }, req);
       }
-      await durable.recordSlugRedirect(id, newSlug);
-      await durable.deleteService(id);
-      service.id = newSlug;
+      service.id = requestedSlug;
     }
 
-    if (body.title !== undefined) service.title = body.title.trim();
-    if (body.shortDescription !== undefined) service.shortDescription = body.shortDescription.trim();
-    if (body.fullDescription !== undefined) service.fullDescription = body.fullDescription.trim();
-    if (body.statutoryFramework !== undefined) service.statutoryFramework = body.statutoryFramework.trim();
-    if (body.targetClients !== undefined) service.targetClients = body.targetClients.trim();
+    if (body.title !== undefined) service.title = String(body.title).trim();
+    if (body.shortDescription !== undefined) service.shortDescription = String(body.shortDescription).trim();
+    if (body.fullDescription !== undefined) service.fullDescription = String(body.fullDescription).trim();
+    if (body.statutoryFramework !== undefined) service.statutoryFramework = String(body.statutoryFramework).trim();
+    if (body.targetClients !== undefined) service.targetClients = String(body.targetClients).trim();
     if (Array.isArray(body.typicalScenarios)) service.typicalScenarios = body.typicalScenarios.filter(Boolean);
     if (Array.isArray(body.services)) service.services = body.services.filter(Boolean);
-    if (body.iconName !== undefined) service.iconName = body.iconName.trim();
+    if (body.iconName !== undefined) service.iconName = String(body.iconName).trim();
     if (body.status !== undefined) service.status = body.status === 'draft' ? 'draft' : 'published';
     if (typeof body.order === 'number') service.order = body.order;
     if (body.seo) {
@@ -1343,26 +1344,30 @@ async function handleApiRequest(req, res) {
     }
     service.updatedAt = new Date().toISOString();
 
-    const saveRes = await durable.saveService(service);
+    const saveRes = isRename
+      ? await durable.renameService(id, service)
+      : await durable.saveService(service);
+
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to update service in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to update service in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, service });
+    const slugRedirects = await durable.readSlugRedirects();
+    return sendJson(res, 200, { success: true, service: saveRes.service || service, slugRedirects }, req);
   }
 
   // Delete Service (Safe archive)
   if (method === 'DELETE' && pathname.startsWith('/api/admin/content/services/')) {
-    const id = pathname.replace('/api/admin/content/services/', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/content/services/', ''));
     const { active: services } = await durable.readAllServices();
     const service = services.find(s => s.id === id);
     if (!service) {
-      return sendJson(res, 404, { success: false, error: `Service ${id} not found.` });
+      return sendJson(res, 404, { success: false, error: `Service ${id} not found.` }, req);
     }
     const delRes = await durable.deleteService(id);
     if (!delRes.success) {
-      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete service from durable storage.' });
+      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete service from durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, message: `Service ${id} archived to recovery store.` });
+    return sendJson(res, 200, { success: true, message: `Service ${id} archived to recovery store.` }, req);
   }
 
   // --- E. FAQ Management (CRUD, Reorder, Recovery) ---
@@ -1370,27 +1375,33 @@ async function handleApiRequest(req, res) {
   // Reorder FAQs
   if (method === 'PUT' && pathname === '/api/admin/content/faqs-reorder') {
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const orderedIds = Array.isArray(body?.orderedIds) ? body.orderedIds : [];
     if (!orderedIds.length) {
-      return sendJson(res, 400, { success: false, error: 'orderedIds array required' });
+      return sendJson(res, 400, { success: false, error: 'orderedIds array required' }, req);
     }
     const reorderRes = await durable.reorderFaqs(orderedIds);
     if (!reorderRes.success) {
-      return sendJson(res, 500, { success: false, error: reorderRes.error || 'Failed to reorder FAQs in durable storage.' });
+      return sendJson(res, 500, { success: false, error: reorderRes.error || 'Failed to reorder FAQs in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, faqs: reorderRes.faqs });
+    return sendJson(res, 200, { success: true, faqs: reorderRes.faqs }, req);
   }
 
   // Create FAQ
   if (method === 'POST' && pathname === '/api/admin/content/faqs') {
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const question = (body?.question || '').trim();
     const answer = (body?.answer || '').trim();
     if (!question) {
-      return sendJson(res, 400, { success: false, error: 'FAQ question is required and cannot be empty.' });
+      return sendJson(res, 400, { success: false, error: 'FAQ question is required and cannot be empty.' }, req);
     }
     if (!answer) {
-      return sendJson(res, 400, { success: false, error: 'FAQ answer is required and cannot be empty.' });
+      return sendJson(res, 400, { success: false, error: 'FAQ answer is required and cannot be empty.' }, req);
     }
 
     const { active: existingFaqs } = await durable.readAllFaqs();
@@ -1411,47 +1422,50 @@ async function handleApiRequest(req, res) {
 
     const saveRes = await durable.saveFaq(newFaq);
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to save FAQ in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to save FAQ in durable storage.' }, req);
     }
-    return sendJson(res, 201, { success: true, faq: newFaq });
+    return sendJson(res, 201, { success: true, faq: newFaq }, req);
   }
 
   // Recover FAQ
   if (method === 'POST' && pathname.startsWith('/api/admin/content/faqs/') && pathname.endsWith('/recover')) {
-    const id = pathname.replace('/api/admin/content/faqs/', '').replace('/recover', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/content/faqs/', '').replace('/recover', ''));
     const { deleted } = await durable.readAllFaqs();
     if (!deleted.some(f => f.id === id)) {
-      return sendJson(res, 404, { success: false, error: `FAQ ${id} not found in recovery store.` });
+      return sendJson(res, 404, { success: false, error: `FAQ ${id} not found in recovery store.` }, req);
     }
     const recRes = await durable.recoverFaq(id);
     if (!recRes.success) {
-      return sendJson(res, 500, { success: false, error: recRes.error || 'Failed to recover FAQ from durable storage.' });
+      return sendJson(res, 500, { success: false, error: recRes.error || 'Failed to recover FAQ from durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, faq: recRes.faq });
+    return sendJson(res, 200, { success: true, faq: recRes.faq }, req);
   }
 
   // Update FAQ
   if (method === 'PUT' && pathname.startsWith('/api/admin/content/faqs/')) {
-    const id = pathname.replace('/api/admin/content/faqs/', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/content/faqs/', ''));
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const { active: faqs } = await durable.readAllFaqs();
     let faq = faqs.find(f => f.id === id);
 
     if (!faq) {
-      return sendJson(res, 404, { success: false, error: `FAQ ${id} not found.` });
+      return sendJson(res, 404, { success: false, error: `FAQ ${id} not found.` }, req);
     }
 
     if (body.question !== undefined) {
       const q = body.question.trim();
       if (!q) {
-        return sendJson(res, 400, { success: false, error: 'FAQ question cannot be empty.' });
+        return sendJson(res, 400, { success: false, error: 'FAQ question cannot be empty.' }, req);
       }
       faq.question = q;
     }
     if (body.answer !== undefined) {
       const a = body.answer.trim();
       if (!a) {
-        return sendJson(res, 400, { success: false, error: 'FAQ answer cannot be empty.' });
+        return sendJson(res, 400, { success: false, error: 'FAQ answer cannot be empty.' }, req);
       }
       faq.answer = a;
     }
@@ -1464,103 +1478,154 @@ async function handleApiRequest(req, res) {
 
     const saveRes = await durable.saveFaq(faq);
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to update FAQ in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to update FAQ in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, faq });
+    return sendJson(res, 200, { success: true, faq }, req);
   }
 
   // Delete FAQ (Safe archive)
   if (method === 'DELETE' && pathname.startsWith('/api/admin/content/faqs/')) {
-    const id = pathname.replace('/api/admin/content/faqs/', '');
+    const id = decodeURIComponent(pathname.replace('/api/admin/content/faqs/', ''));
     const { active: faqs } = await durable.readAllFaqs();
     const faq = faqs.find(f => f.id === id);
     if (!faq) {
-      return sendJson(res, 404, { success: false, error: `FAQ ${id} not found.` });
+      return sendJson(res, 404, { success: false, error: `FAQ ${id} not found.` }, req);
     }
     const delRes = await durable.deleteFaq(id);
     if (!delRes.success) {
-      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete FAQ from durable storage.' });
+      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete FAQ from durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, message: `FAQ ${id} archived to recovery store.` });
+    return sendJson(res, 200, { success: true, message: `FAQ ${id} archived to recovery store.` }, req);
   }
 
   // --- E2. Update / Create Post Content ---
-  if ((method === 'PUT' || method === 'POST') && pathname.startsWith('/api/admin/content/posts/')) {
-    const slug = pathname.replace('/api/admin/content/posts/', '').toLowerCase().trim();
+  if ((method === 'PUT' || method === 'POST') && (pathname === '/api/admin/content/posts' || pathname.startsWith('/api/admin/content/posts/'))) {
     const body = await parseJsonBody(req);
-    db.posts = db.posts || [];
-    let post = db.posts.find(p => p.slug && p.slug.toLowerCase().trim() === slug);
-
-    if (!post) {
-      post = { slug };
-      db.posts.push(post);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Article payload exceeds maximum allowed size (1MB).' }, req);
     }
 
-    if (body.title) post.title = body.title.trim();
-    if (body.excerpt !== undefined) post.excerpt = body.excerpt.trim();
-    if (body.content !== undefined) post.content = body.content;
-    if (body.tags !== undefined) post.tags = Array.isArray(body.tags) ? body.tags : String(body.tags).split(',').map(t => t.trim()).filter(Boolean);
-    if (body.author) post.author = body.author.trim();
-    if (body.authorRole) post.authorRole = body.authorRole.trim();
-    if (body.coverImage !== undefined) post.coverImage = body.coverImage.trim();
-    if (body.coverImageAlt !== undefined) post.coverImageAlt = body.coverImageAlt.trim();
+    let rawSlug = pathname === '/api/admin/content/posts'
+      ? String(body.slug || body.title || '')
+      : pathname.replace('/api/admin/content/posts/', '');
+    try { rawSlug = decodeURIComponent(rawSlug); } catch { /* keep raw */ }
+    const slug = rawSlug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!slug) {
+      return sendJson(res, 400, { success: false, error: 'Valid article slug is required.' }, req);
+    }
+
+    const originalSlug = typeof body.originalSlug === 'string'
+      ? body.originalSlug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '')
+      : '';
+
+    const existingPosts = typeof durable.readAllPosts === 'function' ? await durable.readAllPosts() : (db.posts || []);
+    if (originalSlug && originalSlug !== slug && existingPosts.some(p => p.slug && p.slug.toLowerCase().trim() === slug)) {
+      return sendJson(res, 409, { success: false, error: `Article slug "${slug}" is already in use.` }, req);
+    }
+
+    const lookupSlug = originalSlug || slug;
+    const existing = existingPosts.find(p => p.slug && p.slug.toLowerCase().trim() === lookupSlug);
+    const post = existing ? { ...existing, slug } : { slug };
+
+    if (typeof body.title === 'string' && body.title.trim()) post.title = body.title.trim();
+    if (body.excerpt !== undefined) post.excerpt = String(body.excerpt || '').trim();
+    if (body.content !== undefined) post.content = String(body.content || '');
+    if (body.tags !== undefined) {
+      post.tags = Array.isArray(body.tags)
+        ? body.tags.map(t => String(t).trim()).filter(Boolean)
+        : String(body.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+    }
+    if (typeof body.author === 'string' && body.author.trim()) post.author = body.author.trim();
+    if (typeof body.authorRole === 'string' && body.authorRole.trim()) post.authorRole = body.authorRole.trim();
+    if (body.coverImage !== undefined) post.coverImage = String(body.coverImage || '').trim();
+    if (body.coverImageAlt !== undefined) post.coverImageAlt = String(body.coverImageAlt || '').trim();
     if (body.draft !== undefined) post.draft = Boolean(body.draft);
-    if (body.readingTime !== undefined) post.readingTime = body.readingTime;
+    post.readingTime = durable.normalizeReadingTime(
+      body.readingTime !== undefined ? body.readingTime : post.readingTime,
+      post.content
+    );
     if (body.seo !== undefined) post.seo = body.seo;
+    if (body.date) post.date = body.date;
     if (!post.date) post.date = new Date().toISOString();
+    if (!post.createdAt) post.createdAt = new Date().toISOString();
     post.updatedAt = new Date().toISOString();
 
     const saveRes = await durable.savePost(post);
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to save post in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to save post in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, post: saveRes.post || post });
+    if (originalSlug && originalSlug !== slug) {
+      await durable.deletePost(originalSlug);
+    }
+    return sendJson(res, 200, { success: true, post: saveRes.post || post }, req);
   }
 
   // --- E3. Delete Post Content ---
   if (method === 'DELETE' && pathname.startsWith('/api/admin/content/posts/')) {
-    const slug = pathname.replace('/api/admin/content/posts/', '').toLowerCase().trim();
+    let rawSlug = pathname.replace('/api/admin/content/posts/', '');
+    try { rawSlug = decodeURIComponent(rawSlug); } catch { /* keep raw */ }
+    const slug = rawSlug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!slug) {
+      return sendJson(res, 400, { success: false, error: 'Valid article slug is required.' }, req);
+    }
     const delRes = await durable.deletePost(slug);
     if (!delRes.success) {
-      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete post from durable storage.' });
+      return sendJson(res, 500, { success: false, error: delRes.error || 'Failed to delete post from durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, message: `Post ${slug} removed.` });
+    return sendJson(res, 200, {
+      success: true,
+      message: `Post ${slug} removed.`,
+      deletedPosts: delRes.deletedPosts
+    }, req);
   }
 
   // --- F. Reset Content to Baseline ---
   if (method === 'POST' && pathname === '/api/admin/content/reset') {
-    db.services = JSON.parse(JSON.stringify(BASELINE_DATA.services));
-    db.faqs = JSON.parse(JSON.stringify(BASELINE_DATA.faqs));
-    db.deletedServices = [];
-    db.deletedFaqs = [];
-    db.slugRedirects = {};
-    db.posts = [];
-    writeDb(db);
-    return sendJson(res, 200, { success: true, message: 'Content restored to baseline.' });
+    const resetRes = await durable.resetContent();
+    if (!resetRes.success) {
+      return sendJson(res, 500, { success: false, error: resetRes.error || 'Failed to restore content baseline in durable storage.' }, req);
+    }
+    return sendJson(res, 200, {
+      success: true,
+      message: 'Content restored to baseline.',
+      services: resetRes.services,
+      faqs: resetRes.faqs,
+      deletedServices: resetRes.deletedServices,
+      deletedFaqs: resetRes.deletedFaqs,
+      deletedPosts: resetRes.deletedPosts,
+      slugRedirects: resetRes.slugRedirects,
+      posts: resetRes.posts
+    }, req);
   }
 
   // --- G. Update Practice Settings ---
   if (method === 'PUT' && pathname === '/api/admin/settings') {
     const body = await parseJsonBody(req);
+    if (body === null) {
+      return sendJson(res, 413, { success: false, error: 'Payload too large.' }, req);
+    }
     const saveRes = await durable.saveSettings(body);
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to update settings in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to update settings in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, settings: saveRes.settings });
+    return sendJson(res, 200, { success: true, settings: saveRes.settings }, req);
   }
 
   // --- H. Reset Settings to Baseline ---
   if (method === 'POST' && pathname === '/api/admin/settings/reset') {
     const saveRes = await durable.saveSettings(BASELINE_DATA.settings);
     if (!saveRes.success) {
-      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to reset settings in durable storage.' });
+      return sendJson(res, 500, { success: false, error: saveRes.error || 'Failed to reset settings in durable storage.' }, req);
     }
-    return sendJson(res, 200, { success: true, settings: saveRes.settings });
+    return sendJson(res, 200, { success: true, settings: saveRes.settings }, req);
   }
 
-  return sendJson(res, 404, { error: `Endpoint ${pathname} not found.` });
+  return sendJson(res, 404, { error: `Endpoint ${pathname} not found.` }, req);
 }
 
 module.exports = {
-  handleApiRequest
+  handleApiRequest,
+  authenticateRequest,
+  extractSessionToken,
+  verifySessionToken
 };

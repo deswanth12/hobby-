@@ -10,6 +10,7 @@ import {
 } from '../types/admin';
 import { supabase, isSupabaseConfigured, DbEnquiry, DbContentService, DbContentFaq } from '../lib/supabase';
 import { ADMIN_ROUTES } from '../config/adminConfig';
+import { extractWhatsappNumberFromLink } from '../lib/firmOverrides';
 
 const ENQUIRIES_KEY = 'ka_admin_enquiries_v1';
 const CONTENT_KEY = 'ka_admin_content_v1';
@@ -18,6 +19,53 @@ const SESSION_KEY = 'ka_admin_session_v1';
 
 // Custom event name for instant reactive updates across public components
 export const FIRM_DATA_UPDATE_EVENT = 'ka_firm_data_updated';
+
+type StoredContentOverrides = ContentOverrides & {
+  deletedPosts?: string[];
+};
+
+function normalizeSlugList(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of list) {
+    const clean = typeof item === 'string' ? item.toLowerCase().trim() : '';
+    if (clean && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+function normalizeReadingTime(raw: unknown, content = ''): number {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 1) {
+    return Math.round(raw);
+  }
+  if (typeof raw === 'string' && !/^\s*-/.test(raw)) {
+    const match = raw.match(/\d+/);
+    if (match) {
+      const parsed = parseInt(match[0], 10);
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        return parsed;
+      }
+    }
+  }
+  const trimmed = (content || '').trim();
+  if (!trimmed) return 5;
+  return Math.max(1, Math.ceil(trimmed.split(/\s+/).length / 200));
+}
+
+function syncWhatsappOverrides(settings: SettingsOverrides, existing: SettingsOverrides = {}): SettingsOverrides {
+  const merged: SettingsOverrides = { ...existing, ...settings };
+  if (settings.whatsappLink && !settings.whatsappNumber) {
+    const derived = extractWhatsappNumberFromLink(settings.whatsappLink);
+    if (derived) {
+      merged.whatsappNumber = derived;
+    }
+  }
+  return merged;
+}
 
 // ---------------------------------------------------------------------------
 // 1. Unified Shared Storage Service (Server API + Supabase + Local Cache)
@@ -48,6 +96,7 @@ export const adminStorage = {
     let serverRecords: EnquiryRecord[] | null = null;
     try {
       const res = await fetch('/api/admin/enquiries', {
+        credentials: 'include',
         headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
       });
 
@@ -227,7 +276,74 @@ export const adminStorage = {
     return { success: true, data: rec };
   },
 
+  async updateEnquiryStatusAsync(
+    id: string,
+    status: EnquiryStatus,
+    followUpNotes?: string
+  ): Promise<{ ok: boolean; success: boolean; enquiry?: EnquiryRecord; error?: string }> {
+    const normalizedStatus: EnquiryStatus = status === 'in-review' ? 'in-progress' : status;
+    const session = this.getSession();
+
+    try {
+      const res = await fetch(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
+        },
+        body: JSON.stringify({
+          status: normalizedStatus,
+          followUpNotes
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to update enquiry (HTTP ${res.status}).`)
+        };
+      }
+
+      const existing = this.getEnquiries();
+      const index = existing.findIndex(e => e.id === id);
+      let updatedEnquiry: EnquiryRecord | undefined = data.enquiry;
+      if (index !== -1) {
+        existing[index] = updatedEnquiry || {
+          ...existing[index],
+          status: normalizedStatus,
+          followUpNotes: followUpNotes !== undefined ? followUpNotes : existing[index].followUpNotes,
+          updatedAt: new Date().toISOString(),
+        };
+        updatedEnquiry = existing[index];
+        localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(existing));
+        window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+      }
+
+      if (isSupabaseConfigured() && supabase) {
+        supabase.from('enquiries').update({
+          status: normalizedStatus as 'new' | 'contacted' | 'in-progress' | 'closed',
+          follow_up_notes: followUpNotes,
+          updated_at: new Date().toISOString(),
+        }).eq('id', id).then();
+      }
+
+      return { ok: true, success: true, enquiry: updatedEnquiry };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        success: false,
+        error: err instanceof Error ? err.message : 'Network error updating enquiry status.'
+      };
+    }
+  },
+
   updateEnquiryStatus(id: string, status: EnquiryStatus, followUpNotes?: string): boolean {
+    const previousRaw = localStorage.getItem(ENQUIRIES_KEY);
     const existing = this.getEnquiries();
     const index = existing.findIndex(e => e.id === id);
     if (index === -1) return false;
@@ -250,10 +366,16 @@ export const adminStorage = {
     }
 
     const session = this.getSession();
+    const rollbackLocal = () => {
+      if (previousRaw !== null) localStorage.setItem(ENQUIRIES_KEY, previousRaw);
+      else localStorage.removeItem(ENQUIRIES_KEY);
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+    };
 
-    // Sync to Shared Server API
-    fetch(`/api/admin/enquiries/${id}`, {
+    // Sync to Shared Server API (roll back local cache if rejected)
+    fetch(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
       method: 'PATCH',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
@@ -262,21 +384,64 @@ export const adminStorage = {
         status: normalizedStatus,
         followUpNotes
       })
-    }).catch(() => {});
-
-    // Sync to Supabase
-    if (isSupabaseConfigured() && supabase) {
-      supabase.from('enquiries').update({
-        status: normalizedStatus as 'new' | 'contacted' | 'in-progress' | 'closed',
-        follow_up_notes: followUpNotes,
-        updated_at: new Date().toISOString(),
-      }).eq('id', id).then();
-    }
+    }).then(res => {
+      if (!res.ok) {
+        rollbackLocal();
+      } else if (isSupabaseConfigured() && supabase) {
+        supabase.from('enquiries').update({
+          status: normalizedStatus as 'new' | 'contacted' | 'in-progress' | 'closed',
+          follow_up_notes: followUpNotes,
+          updated_at: new Date().toISOString(),
+        }).eq('id', id).then();
+      }
+    }).catch(() => {
+      rollbackLocal();
+    });
 
     return true;
   },
 
+  async deleteEnquiryAsync(id: string): Promise<{ ok: boolean; success: boolean; error?: string }> {
+    const session = this.getSession();
+    try {
+      const res = await fetch(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to delete enquiry (HTTP ${res.status}).`)
+        };
+      }
+
+      const existing = this.getEnquiries();
+      const filtered = existing.filter(e => e.id !== id);
+      localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(filtered));
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+
+      if (isSupabaseConfigured() && supabase) {
+        supabase.from('enquiries').delete().eq('id', id).then();
+      }
+
+      return { ok: true, success: true };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        success: false,
+        error: err instanceof Error ? err.message : 'Network error deleting enquiry.'
+      };
+    }
+  },
+
   deleteEnquiry(id: string): boolean {
+    const previousRaw = localStorage.getItem(ENQUIRIES_KEY);
     const existing = this.getEnquiries();
     const filtered = existing.filter(e => e.id !== id);
     try {
@@ -288,17 +453,26 @@ export const adminStorage = {
     }
 
     const session = this.getSession();
+    const rollbackLocal = () => {
+      if (previousRaw !== null) localStorage.setItem(ENQUIRIES_KEY, previousRaw);
+      else localStorage.removeItem(ENQUIRIES_KEY);
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+    };
 
-    // Sync to Shared Server API
-    fetch(`/api/admin/enquiries/${id}`, {
+    // Sync to Shared Server API (roll back local cache if rejected)
+    fetch(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+      credentials: 'include',
       headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
-    }).catch(() => {});
-
-    // Sync to Supabase
-    if (isSupabaseConfigured() && supabase) {
-      supabase.from('enquiries').delete().eq('id', id).then();
-    }
+    }).then(res => {
+      if (!res.ok) {
+        rollbackLocal();
+      } else if (isSupabaseConfigured() && supabase) {
+        supabase.from('enquiries').delete().eq('id', id).then();
+      }
+    }).catch(() => {
+      rollbackLocal();
+    });
 
     return true;
   },
@@ -356,131 +530,236 @@ export const adminStorage = {
   // 2. Content Overrides Storage (Services & FAQs)
   // ---------------------------------------------------------------------------
 
-  getContentOverrides(): ContentOverrides {
+  getContentOverrides(): StoredContentOverrides {
     try {
       const data = localStorage.getItem(CONTENT_KEY);
       if (!data) return {};
-      return JSON.parse(data);
+      return JSON.parse(data) as StoredContentOverrides;
     } catch (e) {
       console.error('Failed to load content overrides:', e);
       return {};
     }
   },
 
-  async fetchContentRemote(): Promise<ContentOverrides> {
+  getDeletedPosts(): string[] {
+    const current = this.getContentOverrides();
+    return normalizeSlugList(current.deletedPosts);
+  },
+
+  async fetchContentRemote(): Promise<StoredContentOverrides> {
     const current = this.getContentOverrides();
     const session = this.getSession();
 
-    // 1. Fetch from Shared Server API
+    // 1. Fetch from Shared Server API (authoritative replace)
     try {
       const res = await fetch('/api/content', {
+        credentials: 'include',
         headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
       });
       if (res.ok) {
         const body = await res.json();
-        current.services = current.services || {};
+        const nextServices: Record<string, AdminService> = {};
         (body.allServices || body.services || []).forEach((s: AdminService) => {
-          current.services![s.id] = {
-            id: s.id,
-            title: s.title,
-            shortDescription: s.shortDescription,
-            fullDescription: s.fullDescription,
-            statutoryFramework: s.statutoryFramework || '',
-            targetClients: s.targetClients || '',
-            typicalScenarios: s.typicalScenarios || [],
-            services: s.services || [],
-            iconName: s.iconName || 'Briefcase',
-            status: s.status,
-            order: s.order,
-            seo: s.seo,
-            createdAt: s.createdAt,
-            updatedAt: s.updatedAt,
-            deletedAt: s.deletedAt
-          };
-        });
-
-        current.posts = current.posts || {};
-        (body.allPosts || body.posts || []).forEach((p: AdminPost) => {
-          if (p.slug) {
-            current.posts![p.slug.toLowerCase().trim()] = p;
+          if (s && s.id) {
+            nextServices[s.id] = {
+              id: s.id,
+              title: s.title,
+              shortDescription: s.shortDescription,
+              fullDescription: s.fullDescription,
+              statutoryFramework: s.statutoryFramework || '',
+              targetClients: s.targetClients || '',
+              typicalScenarios: s.typicalScenarios || [],
+              services: s.services || [],
+              iconName: s.iconName || 'Briefcase',
+              status: s.status,
+              order: s.order,
+              seo: s.seo,
+              createdAt: s.createdAt,
+              updatedAt: s.updatedAt,
+              deletedAt: s.deletedAt
+            };
           }
         });
 
-        current.faqs = current.faqs || {};
-        (body.allFaqs || body.faqs || []).forEach((f: AdminFaq) => {
-          current.faqs![f.id] = {
-            id: f.id,
-            question: f.question,
-            answer: f.answer,
-            statuteReference: f.statuteReference || '',
-            category: f.category || 'General Practice',
-            serviceIds: f.serviceIds || [],
-            status: f.status,
-            order: f.order,
-            createdAt: f.createdAt,
-            updatedAt: f.updatedAt,
-            deletedAt: f.deletedAt
-          };
+        const nextPosts: Record<string, AdminPost> = {};
+        (body.allPosts || body.posts || []).forEach((p: AdminPost) => {
+          if (p && p.slug) {
+            const cleanSlug = p.slug.toLowerCase().trim();
+            nextPosts[cleanSlug] = {
+              ...p,
+              slug: cleanSlug,
+              readingTime: normalizeReadingTime(p.readingTime, p.content),
+            };
+          }
         });
 
-        if (body.deletedServices) {
-          current.deletedServices = body.deletedServices;
-        }
-        if (body.deletedFaqs) {
-          current.deletedFaqs = body.deletedFaqs;
-        }
-        if (body.slugRedirects) {
-          current.slugRedirects = body.slugRedirects;
-        }
+        const nextFaqs: Record<string, AdminFaq> = {};
+        (body.allFaqs || body.faqs || []).forEach((f: AdminFaq) => {
+          if (f && f.id) {
+            nextFaqs[f.id] = {
+              id: f.id,
+              question: f.question,
+              answer: f.answer,
+              statuteReference: f.statuteReference || '',
+              category: f.category || 'General Practice',
+              serviceIds: f.serviceIds || [],
+              status: f.status,
+              order: f.order,
+              createdAt: f.createdAt,
+              updatedAt: f.updatedAt,
+              deletedAt: f.deletedAt
+            };
+          }
+        });
 
-        localStorage.setItem(CONTENT_KEY, JSON.stringify(current));
+        const rawDeletedPosts = Array.isArray(body.deletedPosts)
+          ? normalizeSlugList(body.deletedPosts)
+          : normalizeSlugList(current.deletedPosts);
+        const nextDeletedPosts = rawDeletedPosts.filter(slug => !nextPosts[slug]);
+
+        const next: StoredContentOverrides = {
+          services: nextServices,
+          faqs: nextFaqs,
+          posts: nextPosts,
+          deletedServices: Array.isArray(body.deletedServices) ? body.deletedServices : (current.deletedServices || []),
+          deletedFaqs: Array.isArray(body.deletedFaqs) ? body.deletedFaqs : (current.deletedFaqs || []),
+          deletedPosts: nextDeletedPosts,
+          slugRedirects: body.slugRedirects && typeof body.slugRedirects === 'object' ? body.slugRedirects : (current.slugRedirects || {}),
+        };
+
+        localStorage.setItem(CONTENT_KEY, JSON.stringify(next));
         window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
-        return current;
+        return next;
       }
     } catch {
       // Fall through to Supabase
     }
 
-    // 2. Try Supabase
+    // 2. Try Supabase (authoritative replace)
     if (isSupabaseConfigured() && supabase) {
       try {
-        const [servicesRes, faqsRes] = await Promise.all([
+        const [servicesRes, faqsRes, postsRes, redirectsRes] = await Promise.all([
           supabase.from('content_services').select('*'),
           supabase.from('content_faqs').select('*'),
+          supabase.from('content_posts').select('*'),
+          supabase.from('slug_redirects').select('*'),
         ]);
 
+        const nextServices: Record<string, AdminService> = {};
+        const nextDeletedServices: AdminService[] = [];
         if (servicesRes.data) {
-          current.services = current.services || {};
-          servicesRes.data.forEach((s: DbContentService) => {
-            current.services![s.id] = {
+          servicesRes.data.forEach((s: DbContentService & {
+            deleted_at?: string | null;
+            typical_scenarios?: unknown;
+            sub_services?: unknown;
+            icon_name?: string | null;
+            seo?: AdminService['seo'] | null;
+            created_at?: string | null;
+          }) => {
+            const mappedSvc: AdminService = {
               id: s.id,
               title: s.title,
               shortDescription: s.short_description,
               fullDescription: s.full_description,
               statutoryFramework: s.statutory_framework || '',
               targetClients: s.target_clients || '',
+              typicalScenarios: Array.isArray(s.typical_scenarios) ? s.typical_scenarios.map(String) : [],
+              services: Array.isArray(s.sub_services) ? s.sub_services.map(String) : [],
+              iconName: s.icon_name || 'Briefcase',
+              order: typeof s.display_order === 'number' ? s.display_order : undefined,
+              seo: s.seo && typeof s.seo === 'object' ? s.seo : undefined,
               status: s.status,
+              createdAt: s.created_at || undefined,
+              updatedAt: s.updated_at || undefined,
+              deletedAt: s.deleted_at || undefined,
             };
+            if (s.deleted_at) {
+              nextDeletedServices.push(mappedSvc);
+            } else {
+              nextServices[s.id] = mappedSvc;
+            }
           });
         }
 
+        const nextFaqs: Record<string, AdminFaq> = {};
+        const nextDeletedFaqs: AdminFaq[] = [];
         if (faqsRes.data) {
-          current.faqs = current.faqs || {};
-          faqsRes.data.forEach((f: DbContentFaq) => {
-            current.faqs![f.id] = {
+          faqsRes.data.forEach((f: DbContentFaq & { deleted_at?: string | null }) => {
+            const mappedFaq: AdminFaq = {
               id: f.id,
               question: f.question,
               answer: f.answer,
               statuteReference: f.statute_reference || '',
               category: 'General Practice',
               status: f.status,
+              deletedAt: f.deleted_at || undefined,
+            };
+            if (f.deleted_at) {
+              nextDeletedFaqs.push(mappedFaq);
+            } else {
+              nextFaqs[f.id] = mappedFaq;
+            }
+          });
+        }
+
+        const nextPosts: Record<string, AdminPost> = {};
+        const supabaseDeletedPosts: string[] = [];
+        if (postsRes.data) {
+          postsRes.data.forEach((p: Record<string, unknown>) => {
+            const slug = typeof p.slug === 'string' ? p.slug.toLowerCase().trim() : '';
+            if (!slug) return;
+            if (p.deleted_at) {
+              supabaseDeletedPosts.push(slug);
+              return;
+            }
+            const contentStr = String(p.content || '');
+            nextPosts[slug] = {
+              slug,
+              title: String(p.title || ''),
+              excerpt: String(p.excerpt || ''),
+              content: contentStr,
+              tags: Array.isArray(p.tags) ? p.tags.map(String) : [],
+              author: String(p.author || 'CA Kavitha Vijay'),
+              authorRole: String(p.author_role || 'Managing Partner'),
+              coverImage: String(p.cover_image || ''),
+              coverImageAlt: String(p.cover_image_alt || ''),
+              draft: Boolean(p.draft),
+              readingTime: normalizeReadingTime(p.reading_time, contentStr),
+              seo: (p.seo && typeof p.seo === 'object' ? p.seo : undefined) as AdminPost['seo'],
+              date: String(p.date || new Date().toISOString()),
+              updatedAt: p.updated_at ? String(p.updated_at) : undefined,
             };
           });
         }
 
-        localStorage.setItem(CONTENT_KEY, JSON.stringify(current));
+        const nextRedirects: Record<string, string> = {};
+        if (!redirectsRes.error && Array.isArray(redirectsRes.data)) {
+          redirectsRes.data.forEach((r: { old_slug?: unknown; new_slug?: unknown }) => {
+            const oldS = typeof r.old_slug === 'string' ? r.old_slug.toLowerCase().trim() : '';
+            const newS = typeof r.new_slug === 'string' ? r.new_slug.toLowerCase().trim() : '';
+            if (oldS && newS && oldS !== newS) {
+              nextRedirects[oldS] = newS;
+            }
+          });
+        }
+
+        const next: StoredContentOverrides = {
+          services: servicesRes.data ? nextServices : (current.services || {}),
+          faqs: faqsRes.data ? nextFaqs : (current.faqs || {}),
+          posts: postsRes.data ? nextPosts : (current.posts || {}),
+          deletedServices: servicesRes.data ? nextDeletedServices : (current.deletedServices || []),
+          deletedFaqs: faqsRes.data ? nextDeletedFaqs : (current.deletedFaqs || []),
+          deletedPosts: postsRes.data
+            ? normalizeSlugList([...(current.deletedPosts || []), ...supabaseDeletedPosts]).filter(s => !nextPosts[s])
+            : normalizeSlugList(current.deletedPosts),
+          slugRedirects: !redirectsRes.error && Array.isArray(redirectsRes.data)
+            ? nextRedirects
+            : (current.slugRedirects || {}),
+        };
+
+        localStorage.setItem(CONTENT_KEY, JSON.stringify(next));
         window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
-        return current;
+        return next;
       } catch (e) {
         console.warn('Failed to load remote content from Supabase:', e);
       }
@@ -516,8 +795,9 @@ export const adminStorage = {
     const session = this.getSession();
 
     // Sync to Shared Server API
-    fetch(`/api/admin/content/services/${serviceId}`, {
+    fetch(`/api/admin/content/services/${encodeURIComponent(serviceId)}`, {
       method: 'PUT',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
@@ -567,8 +847,9 @@ export const adminStorage = {
     const session = this.getSession();
 
     // Sync to Shared Server API
-    fetch(`/api/admin/content/faqs/${faqId}`, {
+    fetch(`/api/admin/content/faqs/${encodeURIComponent(faqId)}`, {
       method: 'PUT',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
@@ -615,31 +896,68 @@ export const adminStorage = {
     return current.deletedServices || [];
   },
 
-  async saveService(service: AdminService, isNew = false): Promise<{ success: boolean; service?: AdminService; error?: string }> {
+  async saveService(
+    service: AdminService,
+    isNew = false,
+    originalSlug?: string
+  ): Promise<{ ok: boolean; success: boolean; service?: AdminService; slugRedirects?: Record<string, string>; error?: string }> {
     const session = this.getSession();
-    const endpoint = isNew 
-      ? '/api/admin/content/services' 
-      : `/api/admin/content/services/${service.id}`;
+    const sourceId = (!isNew && originalSlug ? originalSlug : service.id).trim();
+    const endpoint = isNew
+      ? '/api/admin/content/services'
+      : `/api/admin/content/services/${encodeURIComponent(sourceId)}`;
     const method = isNew ? 'POST' : 'PUT';
 
     try {
       const res = await fetch(endpoint, {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
         },
-        body: JSON.stringify(service)
+        body: JSON.stringify({ ...service, slug: service.id })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        return { success: false, error: data.error || 'Failed to save service' };
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to save service (HTTP ${res.status}).`)
+        };
       }
 
       const saved: AdminService = data.service || service;
       const current = this.getContentOverrides();
       current.services = current.services || {};
+      if (!isNew && originalSlug && originalSlug !== saved.id) {
+        delete current.services[originalSlug];
+      }
+      current.deletedServices = (current.deletedServices || []).filter(
+        s => s.id !== saved.id && (!originalSlug || s.id !== originalSlug)
+      );
+      if (data.slugRedirects && typeof data.slugRedirects === 'object') {
+        current.slugRedirects = data.slugRedirects;
+      } else {
+        const nextRedirects: Record<string, string> = { ...(current.slugRedirects || {}) };
+        delete nextRedirects[saved.id];
+        if (!isNew && originalSlug && originalSlug !== saved.id) {
+          for (const [k, v] of Object.entries(nextRedirects)) {
+            if (v === originalSlug) {
+              if (k === saved.id) {
+                delete nextRedirects[k];
+              } else {
+                nextRedirects[k] = saved.id;
+              }
+            }
+          }
+          nextRedirects[originalSlug] = saved.id;
+        }
+        current.slugRedirects = nextRedirects;
+      }
       current.services[saved.id] = saved;
       localStorage.setItem(CONTENT_KEY, JSON.stringify(current));
       window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
@@ -658,22 +976,31 @@ export const adminStorage = {
         }).then();
       }
 
-      return { success: true, service: saved };
+      return { ok: true, success: true, service: saved, slugRedirects: current.slugRedirects };
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Network error saving service';
-      return { success: false, error: errorMsg };
+      return { ok: false, success: false, error: errorMsg };
     }
+  },
+
+  async saveServiceAsync(
+    service: AdminService,
+    isNew = false,
+    originalSlug?: string
+  ): Promise<{ ok: boolean; success: boolean; service?: AdminService; slugRedirects?: Record<string, string>; error?: string }> {
+    return this.saveService(service, isNew, originalSlug);
   },
 
   async deleteService(id: string): Promise<{ success: boolean; error?: string }> {
     const session = this.getSession();
     try {
-      const res = await fetch(`/api/admin/content/services/${id}`, {
+      const res = await fetch(`/api/admin/content/services/${encodeURIComponent(id)}`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to delete service' };
       }
@@ -698,12 +1025,13 @@ export const adminStorage = {
   async recoverService(id: string): Promise<{ success: boolean; service?: AdminService; error?: string }> {
     const session = this.getSession();
     try {
-      const res = await fetch(`/api/admin/content/services/${id}/recover`, {
+      const res = await fetch(`/api/admin/content/services/${encodeURIComponent(id)}/recover`, {
         method: 'POST',
+        credentials: 'include',
         headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to recover service' };
       }
@@ -728,6 +1056,7 @@ export const adminStorage = {
     try {
       const res = await fetch('/api/admin/content/services-reorder', {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
@@ -735,7 +1064,7 @@ export const adminStorage = {
         body: JSON.stringify({ orderedIds })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to reorder services' };
       }
@@ -786,12 +1115,13 @@ export const adminStorage = {
     const session = this.getSession();
     const endpoint = isNew 
       ? '/api/admin/content/faqs' 
-      : `/api/admin/content/faqs/${faq.id}`;
+      : `/api/admin/content/faqs/${encodeURIComponent(faq.id)}`;
     const method = isNew ? 'POST' : 'PUT';
 
     try {
       const res = await fetch(endpoint, {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
@@ -799,7 +1129,7 @@ export const adminStorage = {
         body: JSON.stringify(faq)
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to save FAQ' };
       }
@@ -832,12 +1162,13 @@ export const adminStorage = {
   async deleteFaq(id: string): Promise<{ success: boolean; error?: string }> {
     const session = this.getSession();
     try {
-      const res = await fetch(`/api/admin/content/faqs/${id}`, {
+      const res = await fetch(`/api/admin/content/faqs/${encodeURIComponent(id)}`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to delete FAQ' };
       }
@@ -862,12 +1193,13 @@ export const adminStorage = {
   async recoverFaq(id: string): Promise<{ success: boolean; faq?: AdminFaq; error?: string }> {
     const session = this.getSession();
     try {
-      const res = await fetch(`/api/admin/content/faqs/${id}/recover`, {
+      const res = await fetch(`/api/admin/content/faqs/${encodeURIComponent(id)}/recover`, {
         method: 'POST',
+        credentials: 'include',
         headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to recover FAQ' };
       }
@@ -892,6 +1224,7 @@ export const adminStorage = {
     try {
       const res = await fetch('/api/admin/content/faqs-reorder', {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
@@ -899,7 +1232,7 @@ export const adminStorage = {
         body: JSON.stringify({ orderedIds })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { success: false, error: data.error || 'Failed to reorder FAQs' };
       }
@@ -922,75 +1255,194 @@ export const adminStorage = {
 
   getPosts(): AdminPost[] {
     const current = this.getContentOverrides();
+    const deletedSet = new Set(normalizeSlugList(current.deletedPosts));
     const postsObj = current.posts || {};
-    return Object.values(postsObj).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return Object.values(postsObj)
+      .filter(p => p && p.slug && !deletedSet.has(p.slug.toLowerCase().trim()))
+      .map(p => ({
+        ...p,
+        readingTime: normalizeReadingTime(p.readingTime, p.content),
+      }))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   },
 
   getPostBySlug(slug: string): AdminPost | undefined {
+    const cleanSlug = (slug || '').toLowerCase().trim();
+    if (!cleanSlug) return undefined;
     const current = this.getContentOverrides();
-    return current.posts?.[slug.toLowerCase().trim()];
+    const deletedSet = new Set(normalizeSlugList(current.deletedPosts));
+    if (deletedSet.has(cleanSlug)) return undefined;
+    const post = current.posts?.[cleanSlug];
+    if (!post) return undefined;
+    return {
+      ...post,
+      readingTime: normalizeReadingTime(post.readingTime, post.content),
+    };
   },
 
-  savePost(post: AdminPost): boolean {
-    const cleanSlug = (post.slug || '').toLowerCase().trim();
-    if (!cleanSlug) return false;
+  async savePost(post: AdminPost): Promise<{ ok: boolean; success: boolean; post?: AdminPost; error?: string }> {
+    const cleanSlug = (post.slug || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!cleanSlug) {
+      return { ok: false, success: false, error: 'A valid URL slug is required.' };
+    }
 
-    const current = this.getContentOverrides();
-    current.posts = current.posts || {};
-    current.posts[cleanSlug] = {
+    const session = this.getSession();
+    const normalizedMinutes = normalizeReadingTime(post.readingTime, post.content);
+    const payload: AdminPost = {
       ...post,
       slug: cleanSlug,
-      updatedAt: new Date().toISOString()
+      readingTime: normalizedMinutes,
+      updatedAt: new Date().toISOString(),
     };
 
     try {
+      const res = await fetch(`/api/admin/content/posts/${encodeURIComponent(cleanSlug)}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to save article (HTTP ${res.status}).`)
+        };
+      }
+
+      const rawSaved: AdminPost = data.post || payload;
+      const saved: AdminPost = {
+        ...rawSaved,
+        slug: cleanSlug,
+        readingTime: normalizeReadingTime(rawSaved.readingTime, rawSaved.content),
+      };
+      const current = this.getContentOverrides();
+      current.posts = current.posts || {};
+      current.posts[cleanSlug] = saved;
+      current.deletedPosts = normalizeSlugList(current.deletedPosts).filter(s => s !== cleanSlug);
       localStorage.setItem(CONTENT_KEY, JSON.stringify(current));
       window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
-    } catch (e) {
-      console.error('Failed to save post override:', e);
-      return false;
+
+      // Sync directly to Supabase if configured client-side
+      if (isSupabaseConfigured() && supabase) {
+        supabase.from('content_posts').upsert({
+          slug: cleanSlug,
+          title: saved.title || '',
+          excerpt: saved.excerpt || '',
+          content: saved.content || '',
+          tags: Array.isArray(saved.tags) ? saved.tags : [],
+          author: saved.author || 'CA Kavitha Vijay',
+          author_role: saved.authorRole || 'Managing Partner',
+          cover_image: saved.coverImage || '',
+          cover_image_alt: saved.coverImageAlt || '',
+          draft: Boolean(saved.draft),
+          reading_time: String(saved.readingTime || 5),
+          seo: saved.seo || {},
+          date: saved.date || new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          deleted_at: null,
+        }).then();
+      }
+
+      return { ok: true, success: true, post: saved };
+    } catch (err: unknown) {
+      return { ok: false, success: false, error: err instanceof Error ? err.message : 'Network error saving article.' };
     }
-
-    const session = this.getSession();
-
-    fetch(`/api/admin/content/posts/${cleanSlug}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
-      },
-      body: JSON.stringify(post)
-    }).catch(() => {});
-
-    return true;
   },
 
-  deletePost(slug: string): boolean {
-    const cleanSlug = (slug || '').toLowerCase().trim();
-    if (!cleanSlug) return false;
+  async savePostAsync(post: AdminPost): Promise<{ ok: boolean; success: boolean; post?: AdminPost; error?: string }> {
+    return this.savePost(post);
+  },
 
-    const current = this.getContentOverrides();
-    if (current.posts && current.posts[cleanSlug]) {
-      delete current.posts[cleanSlug];
-      try {
-        localStorage.setItem(CONTENT_KEY, JSON.stringify(current));
-        window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
-      } catch (e) {
-        console.error('Failed to delete post:', e);
-        return false;
-      }
+  async deletePost(slug: string): Promise<{ ok: boolean; success: boolean; error?: string }> {
+    const cleanSlug = (slug || '').toLowerCase().trim();
+    if (!cleanSlug) {
+      return { ok: false, success: false, error: 'Article slug is required.' };
     }
 
     const session = this.getSession();
+    try {
+      const res = await fetch(`/api/admin/content/posts/${encodeURIComponent(cleanSlug)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
+        }
+      });
 
-    fetch(`/api/admin/content/posts/${cleanSlug}`, {
-      method: 'DELETE',
-      headers: {
-        ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to delete article (HTTP ${res.status}).`)
+        };
       }
-    }).catch(() => {});
 
-    return true;
+      const current = this.getContentOverrides();
+      if (current.posts && current.posts[cleanSlug]) {
+        delete current.posts[cleanSlug];
+      }
+      current.deletedPosts = Array.isArray(data.deletedPosts)
+        ? normalizeSlugList(data.deletedPosts)
+        : normalizeSlugList([...(current.deletedPosts || []), cleanSlug]);
+      localStorage.setItem(CONTENT_KEY, JSON.stringify(current));
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+
+      if (isSupabaseConfigured() && supabase) {
+        const nowIso = new Date().toISOString();
+        supabase.from('content_posts')
+          .upsert({ slug: cleanSlug, title: cleanSlug, draft: true, deleted_at: nowIso, updated_at: nowIso })
+          .then();
+      }
+
+      return { ok: true, success: true };
+    } catch (err: unknown) {
+      return { ok: false, success: false, error: err instanceof Error ? err.message : 'Network error deleting article.' };
+    }
+  },
+
+  async deletePostAsync(slug: string): Promise<{ ok: boolean; success: boolean; error?: string }> {
+    return this.deletePost(slug);
+  },
+
+  async resetContentOverridesAsync(): Promise<{ ok: boolean; success: boolean; error?: string }> {
+    const session = this.getSession();
+    try {
+      const res = await fetch('/api/admin/content/reset', {
+        method: 'POST',
+        credentials: 'include',
+        headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to reset content (HTTP ${res.status}).`)
+        };
+      }
+      localStorage.removeItem(CONTENT_KEY);
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+      return { ok: true, success: true };
+    } catch (err: unknown) {
+      return { ok: false, success: false, error: err instanceof Error ? err.message : 'Network error resetting content.' };
+    }
   },
 
   resetContentOverrides(): boolean {
@@ -1005,6 +1457,7 @@ export const adminStorage = {
     const session = this.getSession();
     fetch('/api/admin/content/reset', {
       method: 'POST',
+      credentials: 'include',
       headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
     }).catch(() => {});
 
@@ -1045,11 +1498,11 @@ export const adminStorage = {
       if (typeof raw.icmaiRank === 'number' && Number.isFinite(raw.icmaiRank)) {
         out.icmaiRank = raw.icmaiRank;
       }
-      if (typeof raw.serviceRadiusKm === 'number' && Number.isFinite(raw.serviceRadiusKm)) {
-        out.serviceRadiusKm = raw.serviceRadiusKm;
+      if (typeof raw.industriesCount === 'number' && Number.isFinite(raw.industriesCount)) {
+        out.industriesCount = raw.industriesCount;
       }
-      if (typeof raw.serviceRadiusLabel === 'string' && raw.serviceRadiusLabel.trim()) {
-        out.serviceRadiusLabel = raw.serviceRadiusLabel.trim();
+      if (typeof raw.practiceCoverageLabel === 'string' && raw.practiceCoverageLabel.trim()) {
+        out.practiceCoverageLabel = raw.practiceCoverageLabel.trim();
       }
       return out;
     };
@@ -1060,6 +1513,7 @@ export const adminStorage = {
       if (res.ok) {
         const data = await res.json();
         const localCurrent = this.getSettingsOverrides();
+        const derivedWhatsapp = data.whatsappNumber || extractWhatsappNumberFromLink(data.whatsappLink) || localCurrent.whatsappNumber;
         const mapped: SettingsOverrides = {
           ...localCurrent,
           primaryPhone: data.primaryPhone,
@@ -1068,6 +1522,7 @@ export const adminStorage = {
           primaryLocation: data.primaryLocation,
           googleMapsUrl: data.googleMapsUrl,
           whatsappLink: data.whatsappLink,
+          ...(derivedWhatsapp ? { whatsappNumber: derivedWhatsapp } : {}),
           openingHours: data.openingHours,
           ...pickStats(data),
         };
@@ -1090,6 +1545,7 @@ export const adminStorage = {
 
         if (!error && data) {
           const localCurrent = this.getSettingsOverrides();
+          const derivedWhatsapp = extractWhatsappNumberFromLink(data.whatsapp_link) || localCurrent.whatsappNumber;
           const mapped: SettingsOverrides = {
             ...localCurrent,
             primaryPhone: data.primary_phone,
@@ -1098,6 +1554,7 @@ export const adminStorage = {
             primaryLocation: data.primary_location,
             googleMapsUrl: data.google_maps_url,
             whatsappLink: data.whatsapp_link,
+            ...(derivedWhatsapp ? { whatsappNumber: derivedWhatsapp } : {}),
             openingHours: data.opening_hours,
             ...pickStats(data.firm_stats),
           };
@@ -1114,11 +1571,86 @@ export const adminStorage = {
     return this.getSettingsOverrides();
   },
 
+  async saveSettingsOverridesAsync(
+    settings: SettingsOverrides
+  ): Promise<{ ok: boolean; success: boolean; settings?: SettingsOverrides; error?: string }> {
+    const current = this.getSettingsOverrides();
+    const merged = syncWhatsappOverrides(settings, current);
+    const session = this.getSession();
+
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
+        },
+        body: JSON.stringify(merged)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to save settings (HTTP ${res.status}).`)
+        };
+      }
+
+      const saved: SettingsOverrides = data.settings ? syncWhatsappOverrides(data.settings, merged) : merged;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved));
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+
+      // Sync to Supabase
+      if (isSupabaseConfigured() && supabase) {
+        const baseRow = {
+          id: 'primary',
+          primary_phone: saved.primaryPhone || '+91 96263 50900',
+          secondary_phone: saved.secondaryPhone,
+          email: saved.email || 'cakavithasrj@gmail.com',
+          primary_location: saved.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
+          google_maps_url: saved.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
+          whatsapp_link: saved.whatsappLink || 'https://wa.me/917989453906',
+          opening_hours: saved.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+        };
+        const firmStatsPayload = {
+          happyClientsCount: saved.happyClientsCount,
+          yearsExperience: saved.yearsExperience,
+          awardsCount: saved.awardsCount,
+          corporateAuditsCount: saved.corporateAuditsCount,
+          icmaiRank: saved.icmaiRank,
+          industriesCount: saved.industriesCount,
+          practiceCoverageLabel: saved.practiceCoverageLabel,
+        };
+        supabase.from('practice_settings').upsert({
+          ...baseRow,
+          firm_stats: firmStatsPayload,
+        }).then(({ error }) => {
+          if (error && supabase) {
+            supabase.from('practice_settings').upsert(baseRow).then();
+          }
+        });
+      }
+
+      return { ok: true, success: true, settings: saved };
+    } catch (err: unknown) {
+      return {
+        ok: false,
+        success: false,
+        error: err instanceof Error ? err.message : 'Network error saving settings.'
+      };
+    }
+  },
+
   saveSettingsOverrides(settings: SettingsOverrides): boolean {
+    const previousRaw = localStorage.getItem(SETTINGS_KEY);
     let merged: SettingsOverrides = settings;
     try {
       const current = this.getSettingsOverrides();
-      merged = { ...current, ...settings };
+      merged = syncWhatsappOverrides(settings, current);
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
       window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
     } catch (e) {
@@ -1127,50 +1659,88 @@ export const adminStorage = {
     }
 
     const session = this.getSession();
+    const rollbackLocal = () => {
+      if (previousRaw !== null) localStorage.setItem(SETTINGS_KEY, previousRaw);
+      else localStorage.removeItem(SETTINGS_KEY);
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+    };
 
-    // Sync to Shared Server API
+    // Sync to Shared Server API (roll back local cache if rejected)
     fetch('/api/admin/settings', {
       method: 'PUT',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...(session ? { 'Authorization': `Bearer ${session.token}` } : {})
       },
       body: JSON.stringify(merged)
-    }).catch(() => {});
-
-    // Sync to Supabase
-    if (isSupabaseConfigured() && supabase) {
-      const baseRow = {
-        id: 'primary',
-        primary_phone: merged.primaryPhone || '+91 96263 50900',
-        secondary_phone: merged.secondaryPhone,
-        email: merged.email || 'cakavithasrj@gmail.com',
-        primary_location: merged.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
-        google_maps_url: merged.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-        whatsapp_link: merged.whatsappLink || 'https://wa.me/919626350900',
-        opening_hours: merged.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
-      };
-      const firmStatsPayload = {
-        happyClientsCount: merged.happyClientsCount,
-        yearsExperience: merged.yearsExperience,
-        awardsCount: merged.awardsCount,
-        corporateAuditsCount: merged.corporateAuditsCount,
-        icmaiRank: merged.icmaiRank,
-        serviceRadiusKm: merged.serviceRadiusKm,
-        serviceRadiusLabel: merged.serviceRadiusLabel,
-      };
-      supabase.from('practice_settings').upsert({
-        ...baseRow,
-        firm_stats: firmStatsPayload,
-      }).then(({ error }) => {
-        // Fallback if Supabase schema hasn't run firm_stats migration yet
-        if (error && supabase) {
-          supabase.from('practice_settings').upsert(baseRow).then();
-        }
-      });
-    }
+    }).then(res => {
+      if (!res.ok) {
+        rollbackLocal();
+        return;
+      }
+      // Sync to Supabase after server confirmation
+      if (isSupabaseConfigured() && supabase) {
+        const baseRow = {
+          id: 'primary',
+          primary_phone: merged.primaryPhone || '+91 96263 50900',
+          secondary_phone: merged.secondaryPhone,
+          email: merged.email || 'cakavithasrj@gmail.com',
+          primary_location: merged.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
+          google_maps_url: merged.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
+          whatsapp_link: merged.whatsappLink || 'https://wa.me/917989453906',
+          opening_hours: merged.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+        };
+        const firmStatsPayload = {
+          happyClientsCount: merged.happyClientsCount,
+          yearsExperience: merged.yearsExperience,
+          awardsCount: merged.awardsCount,
+          corporateAuditsCount: merged.corporateAuditsCount,
+          icmaiRank: merged.icmaiRank,
+          industriesCount: merged.industriesCount,
+          practiceCoverageLabel: merged.practiceCoverageLabel,
+        };
+        supabase.from('practice_settings').upsert({
+          ...baseRow,
+          firm_stats: firmStatsPayload,
+        }).then(({ error }) => {
+          // Fallback if Supabase schema hasn't run firm_stats migration yet
+          if (error && supabase) {
+            supabase.from('practice_settings').upsert(baseRow).then();
+          }
+        });
+      }
+    }).catch(() => {
+      rollbackLocal();
+    });
 
     return true;
+  },
+
+  async resetSettingsOverridesAsync(): Promise<{ ok: boolean; success: boolean; error?: string }> {
+    const session = this.getSession();
+    try {
+      const res = await fetch('/api/admin/settings/reset', {
+        method: 'POST',
+        credentials: 'include',
+        headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return {
+          ok: false,
+          success: false,
+          error: data.error || (res.status === 401
+            ? 'Your admin session expired. Please sign in again.'
+            : `Failed to reset settings (HTTP ${res.status}).`)
+        };
+      }
+      localStorage.removeItem(SETTINGS_KEY);
+      window.dispatchEvent(new CustomEvent(FIRM_DATA_UPDATE_EVENT));
+      return { ok: true, success: true };
+    } catch (err: unknown) {
+      return { ok: false, success: false, error: err instanceof Error ? err.message : 'Network error resetting settings.' };
+    }
   },
 
   resetSettingsOverrides(): boolean {
@@ -1185,6 +1755,7 @@ export const adminStorage = {
     const session = this.getSession();
     fetch('/api/admin/settings/reset', {
       method: 'POST',
+      credentials: 'include',
       headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
     }).catch(() => {});
 
@@ -1199,10 +1770,13 @@ export const adminStorage = {
     const cleanIdentity = usernameOrEmail.trim().toLowerCase();
     const cleanPass = password.trim();
 
+    let serverFallbackReason: string | null = null;
+
     // 1. Authenticate with Shared Server API
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: cleanIdentity,
@@ -1210,18 +1784,25 @@ export const adminStorage = {
         })
       });
 
-      const body = await res.json();
-      if (res.ok && body.session) {
+      const body = await res.json().catch(() => null);
+      if (res.ok && body?.session) {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(body.session));
         return { success: true, session: body.session };
-      } else if (!res.ok) {
-        return { success: false, error: body.error || 'Authentication rejected by practice server.' };
       }
+
+      if (res.status === 429 || res.status === 401 || res.status === 400) {
+        return {
+          success: false,
+          error: body?.error || 'Authentication rejected by practice server.'
+        };
+      }
+
+      serverFallbackReason = body?.error || `Practice server returned HTTP ${res.status}.`;
     } catch {
-      // Fall through to Supabase or local fallback
+      serverFallbackReason = 'Authentication server is unreachable.';
     }
 
-    // 2. Supabase Cloud Auth Attempt
+    // 2. Supabase Cloud Auth Attempt (when local server is unconfigured 503 or unreachable)
     if (isSupabaseConfigured() && supabase) {
       try {
         const emailToUse = cleanIdentity.includes('@') 
@@ -1255,6 +1836,13 @@ export const adminStorage = {
       } catch (err) {
         console.warn('Supabase auth attempt:', err);
       }
+    }
+
+    if (serverFallbackReason) {
+      return {
+        success: false,
+        error: serverFallbackReason
+      };
     }
 
     // 3. Local fallback authentication (restricted to development/QA evaluation only)
@@ -1322,23 +1910,22 @@ export const adminStorage = {
     }
 
     return {
-      success: true,
-      message: `Password recovery request logged for ${cleanEmail}. In production, an authorized password reset link is securely dispatched to registered chambers accounts.`
+      success: false,
+      message: 'Email password recovery is unavailable in local server mode (Supabase Auth is not configured). Sign in and change your password under Practice Settings → Account & Security, or update ADMIN_PASSWORD / ADMIN_KAVITHA_PASSWORD on the server.',
+      error: 'Supabase Auth is not configured.'
     };
   },
 
   async changePassword(currentPassword: string, newPassword: string): Promise<{ success: boolean; message?: string; error?: string }> {
     const session = this.getSession();
-    if (!session || !session.token) {
-      return { success: false, error: 'Unauthorized: Active administrative session required.' };
-    }
 
     try {
       const res = await fetch('/api/admin/auth/change-password', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.token}`
+          ...(session?.token ? { 'Authorization': `Bearer ${session.token}` } : {})
         },
         body: JSON.stringify({
           currentPassword,
@@ -1368,6 +1955,30 @@ export const adminStorage = {
     }
   },
 
+  async validateSession(): Promise<{ valid: boolean; session?: AdminSession }> {
+    const localSession = this.getSession();
+    try {
+      const res = await fetch('/api/auth/session', {
+        method: 'GET',
+        credentials: 'include',
+        headers: localSession?.token ? { 'Authorization': `Bearer ${localSession.token}` } : {}
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data?.session) {
+        return { valid: true, session: data.session as AdminSession };
+      }
+    } catch {
+      // Treat unreachable or unauthorized as invalid session
+    }
+
+    if (localSession) {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch {}
+    }
+    return { valid: false };
+  },
+
   getSession(): AdminSession | null {
     try {
       const data = sessionStorage.getItem(SESSION_KEY);
@@ -1391,12 +2002,11 @@ export const adminStorage = {
     const session = this.getSession();
     try {
       sessionStorage.removeItem(SESSION_KEY);
-      if (session) {
-        fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${session.token}` }
-        }).catch(() => {});
-      }
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: session?.token ? { 'Authorization': `Bearer ${session.token}` } : {}
+      }).catch(() => {});
       if (isSupabaseConfigured() && supabase) {
         supabase.auth.signOut().catch(() => {});
       }

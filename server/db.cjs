@@ -14,14 +14,14 @@ const BASELINE_DATA = {
     email: 'cakavithasrj@gmail.com',
     primaryLocation: '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
     googleMapsUrl: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-    whatsappLink: 'https://wa.me/919626350900?text=Hello%20CA%20Kavitha%20Vijay%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.',
+    whatsappLink: 'https://wa.me/917989453906?text=Hello%20CA%20Kavitha%20Vijay%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.',
     openingHours: 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
-    happyClientsCount: 500,
+    happyClientsCount: 5000,
     corporateAuditsCount: 1500,
     yearsExperience: 10,
     icmaiRank: 49,
-    serviceRadiusKm: 250,
-    serviceRadiusLabel: 'South India & Pan-India Advisory',
+    industriesCount: 100,
+    practiceCoverageLabel: 'Pan-India Statutory & Advisory Practice',
     updatedAt: new Date().toISOString()
   },
   services: [
@@ -242,6 +242,7 @@ const BASELINE_DATA = {
   ],
   deletedServices: [],
   deletedFaqs: [],
+  deletedPosts: [],
   slugRedirects: {},
   posts: [],
   enquiries: [],
@@ -289,6 +290,7 @@ function ensureDbDefaults(db) {
   db.faqs = db.faqs || JSON.parse(JSON.stringify(BASELINE_DATA.faqs));
   db.deletedServices = db.deletedServices || [];
   db.deletedFaqs = db.deletedFaqs || [];
+  db.deletedPosts = Array.isArray(db.deletedPosts) ? db.deletedPosts : [];
   db.slugRedirects = db.slugRedirects || {};
   db.posts = db.posts || [];
   db.enquiries = db.enquiries || [];
@@ -388,11 +390,66 @@ function verifyPassword(candidatePassword, storedHash, salt, iterations = PBKDF2
 }
 
 // Session signing secret (server-side only, rotated per process if missing in environment)
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const SESSION_SECRET = process.env.SESSION_SECRET || (
+  globalThis.__KA_SESSION_SECRET || (globalThis.__KA_SESSION_SECRET = crypto.randomBytes(32).toString('hex'))
+);
+
+function getSessionSecret() {
+  return process.env.SESSION_SECRET || SESSION_SECRET;
+}
 
 // Process-stable unique salts for environment variable credentials
-const PROCESS_KAVITHA_SALT = crypto.randomBytes(16).toString('hex');
-const PROCESS_ADMIN_SALT = crypto.randomBytes(16).toString('hex');
+const PROCESS_KAVITHA_SALT = globalThis.__KA_KAVITHA_SALT || (globalThis.__KA_KAVITHA_SALT = crypto.randomBytes(16).toString('hex'));
+const PROCESS_ADMIN_SALT = globalThis.__KA_ADMIN_SALT || (globalThis.__KA_ADMIN_SALT = crypto.randomBytes(16).toString('hex'));
+
+function pruneSessions(db) {
+  if (!db || typeof db !== 'object') return;
+  const nowMs = Date.now();
+  const nowSec = Math.floor(nowMs / 1000);
+
+  if (db.revokedTokens && typeof db.revokedTokens === 'object') {
+    for (const jti of Object.keys(db.revokedTokens)) {
+      if (Number(db.revokedTokens[jti]) < nowSec) {
+        delete db.revokedTokens[jti];
+      }
+    }
+  }
+
+  if (!db.sessions || typeof db.sessions !== 'object') return;
+  for (const [tok, sess] of Object.entries(db.sessions)) {
+    if (!sess || typeof sess !== 'object' || typeof sess.expiresAt !== 'number' || nowMs >= sess.expiresAt) {
+      delete db.sessions[tok];
+      continue;
+    }
+    if (tok.startsWith('ka_jwt.')) {
+      const parts = tok.split('.');
+      if (parts.length !== 3) {
+        delete db.sessions[tok];
+        continue;
+      }
+      try {
+        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+        if (!payload || typeof payload !== 'object') {
+          delete db.sessions[tok];
+          continue;
+        }
+        if (payload.exp && nowSec >= payload.exp) {
+          delete db.sessions[tok];
+          continue;
+        }
+        if (payload.jti && db.revokedTokens && db.revokedTokens[payload.jti]) {
+          delete db.sessions[tok];
+          continue;
+        }
+        if (payload.sub && db.userRevocationEpochs && db.userRevocationEpochs[payload.sub] && payload.iat <= db.userRevocationEpochs[payload.sub]) {
+          delete db.sessions[tok];
+        }
+      } catch {
+        delete db.sessions[tok];
+      }
+    }
+  }
+}
 
 function getAuthorizedUsers(db) {
   const currentDb = db || readDb();
@@ -461,6 +518,7 @@ function setUserPassword(username, newPassword) {
   db.userRevocationEpochs = db.userRevocationEpochs || {};
   const currentEpoch = db.userRevocationEpochs[username] || 0;
   db.userRevocationEpochs[username] = Math.max(Math.floor(Date.now() / 1000), currentEpoch + 1);
+  pruneSessions(db);
   writeDb(db);
   return true;
 }
@@ -475,5 +533,10 @@ module.exports = {
   hashPassword,
   verifyPassword,
   generateSalt,
-  SESSION_SECRET
+  PBKDF2_ITERATIONS,
+  SESSION_SECRET,
+  getSessionSecret,
+  PROCESS_KAVITHA_SALT,
+  PROCESS_ADMIN_SALT,
+  pruneSessions
 };

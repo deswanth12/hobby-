@@ -26,6 +26,7 @@ const TwitterIcon: React.FC = () => (
   </svg>
 );
 import { BlogService } from '../services/blogService';
+import { FIRM_DATA_UPDATE_EVENT } from '../services/adminStorage';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { SEOHead } from '../components/SEOHead';
 import { NotFoundPage } from './NotFoundPage';
@@ -35,6 +36,17 @@ export const BlogArticlePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [copied, setCopied] = useState(false);
   const [coverImageFailed, setCoverImageFailed] = useState(false);
+  const [, setContentRevision] = useState(0);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    const onUpdate = () => setContentRevision((r) => r + 1);
+    window.addEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+    return () => {
+      window.removeEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Retrieve post (strictly published only - drafts quarantined)
   const post = slug ? BlogService.getPostBySlug(slug, false) : undefined;
@@ -44,14 +56,6 @@ export const BlogArticlePage: React.FC = () => {
   if (!post) {
     return <NotFoundPage />;
   }
-
-  const copyTimerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    };
-  }, []);
 
   // Social share actions
   const handleCopyLink = () => {

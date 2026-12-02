@@ -171,8 +171,8 @@ export const IndustriesPage: React.FC = () => {
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="Industry Accounting & Tax Solutions in Tirupati | Kavitha & Associates"
-        description="Sector-specific Chartered Accountancy expertise in Tirupati for Startups, MSMEs, Manufacturing, Real Estate, Retail, Healthcare, and Education sectors."
+        title="Industry Accounting & Tax Solutions | Kavitha & Associates"
+        description="Sector-specific Chartered Accountancy expertise across India for Startups, MSMEs, Manufacturing, Real Estate, Retail, Healthcare, and Education sectors."
         canonicalPath="/industries"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -219,7 +219,7 @@ export const IndustriesPage: React.FC = () => {
       {/* 2. Sticky Sector Quick-Jump Strip */}
       <nav 
         aria-label="Industries Quick Navigation" 
-        className="bg-[#FAF7F0]/95 py-3 border-b border-[#D8D0BE] sticky top-[57px] sm:top-[65px] z-30 shadow-xs backdrop-blur-md"
+        className="bg-[#FAF7F0]/95 py-3 border-b border-[#D8D0BE] sticky top-[var(--ka-nav-height,65px)] z-30 shadow-xs backdrop-blur-md"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar py-1">

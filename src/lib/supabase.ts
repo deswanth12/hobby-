@@ -81,8 +81,8 @@ export interface DbPracticeSettings {
     yearsExperience?: number;
     awardsCount?: number;
     icmaiRank?: number;
-    serviceRadiusKm?: number;
-    serviceRadiusLabel?: string;
+    industriesCount?: number;
+    practiceCoverageLabel?: string;
   };
   updated_at: string;
   updated_by?: string;

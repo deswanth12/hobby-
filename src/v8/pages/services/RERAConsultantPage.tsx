@@ -130,21 +130,21 @@ export const RERAConsultantPage: React.FC = () => {
   const breadcrumbs = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
-    { name: 'RERA Advisory in Tirupati', path: '/services/rera-consultant-tirupati' }
+    { name: 'RERA Advisory & Certifications', path: '/services/rera-consultant-tirupati' }
   ];
 
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="RERA Advisory & CA Certificates in Tirupati | Kavitha & Associates"
-        description="AP RERA registration, mandatory CA Form 3 escrow withdrawal certificates, quarterly returns, and project cost audits for builders and developers in Tirupati."
+        title="RERA Advisory & CA Escrow Certifications | Kavitha & Associates"
+        description="RERA project registration, mandatory CA Form 3 escrow withdrawal certificates, quarterly returns, and project cost audits for real estate developers across India."
         canonicalPath="/services/rera-consultant-tirupati"
         breadcrumbs={breadcrumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            name: 'RERA Advisory & CA Escrow Certification in Tirupati',
+            name: 'RERA Advisory & CA Escrow Certification Across India',
             serviceType: 'Real Estate Regulatory Advisory',
             provider: {
               '@type': 'AccountingService',
@@ -153,7 +153,7 @@ export const RERAConsultantPage: React.FC = () => {
               url: 'https://kavithaassociates.com/',
               telephone: firm.contact.primaryPhone,
             },
-            areaServed: ['Tirupati', 'Sri City', 'Renigunta', 'Chittoor', 'Nellore', 'Andhra Pradesh', 'India'],
+            areaServed: ['India', 'Pan-India', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Karnataka'],
             description: 'AP RERA project registration, Section 4(2)(l)(D) CA Form 3 escrow certificates, quarterly progress filings, and Form 5 annual audits led by CA Kavitha Vijay.'
           },
           {
@@ -205,16 +205,16 @@ export const RERAConsultantPage: React.FC = () => {
               <Badge variant="kicker">PRAC-06 / REAL ESTATE REGULATION</Badge>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#B49A64]">
                 <Building className="w-4 h-4 text-[#B49A64] shrink-0" />
-                <span>Section 4(2)(l)(D) Escrow Certification • Tirupati Chambers</span>
+                <span>Section 4(2)(l)(D) Escrow Certification • Pan-India</span>
               </div>
             </div>
 
             <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-tight v8-hero-cascade" style={{ animationDelay: '160ms' }}>
-              Real Estate &amp; RERA Regulatory Advisory in Tirupati
+              Real Estate &amp; RERA Regulatory Advisory Across India
             </h1>
 
             <p className="font-editorial-body text-sm sm:text-base text-[#F1EBDD]/80 leading-relaxed v8-hero-cascade" style={{ animationDelay: '240ms' }}>
-              AP RERA project registration, mandatory CA Form 3 escrow withdrawal certificates, quarterly progress filings, and Form 5 annual audits. Directly supervised by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI).
+              State RERA project registration (AP, TS &amp; Pan-India), mandatory CA Form 3 escrow withdrawal certificates, quarterly progress filings, and Form 5 annual audits. Directly supervised by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI).
             </p>
             <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3 opacity-60" />
           </div>

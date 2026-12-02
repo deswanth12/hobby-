@@ -68,7 +68,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'View Practice Methodology',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to discuss an engagement under your practice methodology.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to discuss an engagement under your practice methodology.'),
         phoneUrl,
         phoneDisplay
       }
@@ -85,7 +85,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Browse Published Insights',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI was reviewing your published insights on corporate compliance and would like to schedule a consultation.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI was reviewing your published insights on corporate compliance and would like to schedule a consultation.'),
         phoneUrl,
         phoneDisplay
       }
@@ -100,7 +100,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'View Chambers Coordinates',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to schedule an appointment at your Tirupati chambers.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to schedule an appointment at your Tirupati chambers.'),
         phoneUrl,
         phoneDisplay
       }
@@ -115,7 +115,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Connect with Managing Partner',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult with the Managing Partner regarding professional advisory services.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult with the Managing Partner regarding professional advisory services.'),
         phoneUrl,
         phoneDisplay
       }
@@ -130,7 +130,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'View Chambers Coordinates',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to schedule an appointment at your Tirupati chambers.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to schedule an appointment at your Tirupati chambers.'),
         phoneUrl,
         phoneDisplay
       }
@@ -145,7 +145,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Explore Practice Disciplines',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your Chartered Accountancy practice disciplines.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your Chartered Accountancy practice disciplines.'),
         phoneUrl,
         phoneDisplay
       }
@@ -160,7 +160,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Consult on Statutory Audit',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Statutory Audit (Companies Act 2013) / Section 44AB Tax Audit / Internal Assurance.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Statutory Audit (Companies Act 2013) / Section 44AB Tax Audit / Internal Assurance.'),
         phoneUrl,
         phoneDisplay
       }
@@ -175,7 +175,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Schedule Direct Tax Consultation',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Income Tax Return (ITR) Filing / Scrutiny Notice (Sec 143(2)/148) / Corporate Tax Advisory.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Income Tax Return (ITR) Filing / Scrutiny Notice (Sec 143(2)/148) / Corporate Tax Advisory.'),
         phoneUrl,
         phoneDisplay
       }
@@ -190,7 +190,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Schedule GST Consultation',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on GST Notice Scrutiny (ASMT-10/DRC-01) / 2B ITC Reconciliation / GSTR-9/9C Filings.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on GST Notice Scrutiny (ASMT-10/DRC-01) / 2B ITC Reconciliation / GSTR-9/9C Filings.'),
         phoneUrl,
         phoneDisplay
       }
@@ -205,7 +205,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Consult on Corporate Registration',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Private Limited Incorporation / LLP Registration / ROC Compliance (SPICe+).'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on Private Limited Incorporation / LLP Registration / ROC Compliance (SPICe+).'),
         phoneUrl,
         phoneDisplay
       }
@@ -220,7 +220,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Inquire About Virtual CFO Retainer',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about Virtual CFO Retainership / CMA Cost Modeling (AIR 49 {ICMAI}) / Working Capital Advisory.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about Virtual CFO Retainership / CMA Cost Modeling (AIR 49 {ICMAI}) / Working Capital Advisory.'),
         phoneUrl,
         phoneDisplay
       }
@@ -235,7 +235,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Consult on RERA Certification',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on AP RERA Project Registration / Form 3 Escrow Certificates / Form 5 Annual Audits.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to consult on AP RERA Project Registration / Form 3 Escrow Certificates / Form 5 Annual Audits.'),
         phoneUrl,
         phoneDisplay
       }
@@ -250,7 +250,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'About the Firm',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your firm and advisory practices.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your firm and advisory practices.'),
         phoneUrl,
         phoneDisplay
       }
@@ -265,7 +265,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
       handoff: {
         available: true,
         label: 'Explore Practice Disciplines',
-        whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your Chartered Accountancy practice disciplines.'),
+        whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your Chartered Accountancy practice disciplines.'),
         phoneUrl,
         phoneDisplay
       }
@@ -287,7 +287,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
     handoff: {
       available: true,
       label: 'Consult the Firm',
-      whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your Chartered Accountancy practice disciplines.'),
+      whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI would like to enquire about your Chartered Accountancy practice disciplines.'),
       phoneUrl,
       phoneDisplay
     }

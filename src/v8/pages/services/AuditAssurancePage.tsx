@@ -41,15 +41,15 @@ export const AuditAssurancePage: React.FC = () => {
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="Statutory Audit in Tirupati | Tax & Internal Audits | Kavitha & Associates"
-        description="Independent Statutory Audit under Companies Act 2013, Tax Audit under Sec 44AB, Internal Audit, Concurrent Audit & Stock Verification in Tirupati, AP."
+        title="Statutory Audit, Tax & Internal Audits | Kavitha & Associates"
+        description="Independent Statutory Audit under Companies Act 2013, Tax Audit under Sec 44AB, Internal Audit, Concurrent Audit & Stock Verification across India."
         canonicalPath="/services/audit-assurance"
         breadcrumbs={breadcrumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            name: 'Statutory, Tax & Internal Audit Services in Tirupati',
+            name: 'Statutory, Tax & Internal Audit Services Across India',
             serviceType: 'Audit and Assurance',
             provider: {
               '@type': 'AccountingService',
@@ -58,7 +58,7 @@ export const AuditAssurancePage: React.FC = () => {
               url: 'https://kavithaassociates.com/',
               telephone: firm.contact.primaryPhone,
             },
-            areaServed: ['Tirupati', 'Sri City', 'Renigunta', 'Chittoor', 'Andhra Pradesh', 'India'],
+            areaServed: ['India', 'Pan-India', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Karnataka'],
             description: 'Comprehensive audit practice supervised by CA Kavitha Vijay, ensuring independent statutory opinions, IFC evaluations, and Sec 44AB tax audit certifications.'
           },
           {
@@ -111,7 +111,7 @@ export const AuditAssurancePage: React.FC = () => {
               <Badge variant="kicker">PRAC-01 / AUDIT &amp; ASSURANCE</Badge>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#B49A64]">
                 <ShieldCheck className="w-4 h-4 text-[#B49A64] shrink-0" />
-                <span>Dedicated Audit Practice • Tirupati Chambers</span>
+                <span>Dedicated Audit Practice • Pan-India Reach</span>
               </div>
             </div>
 

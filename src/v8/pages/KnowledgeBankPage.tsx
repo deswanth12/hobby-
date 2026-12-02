@@ -25,7 +25,6 @@ import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
 import {
   TaxRegimeComparator,
   StatutoryAuditScreener,
-  StartupStampDutyEstimator,
   GSTLateFeeCalculator,
   VirtualCFOReadinessTool,
   RERAWithdrawalEstimator,
@@ -33,7 +32,7 @@ import {
 } from '../components/tools';
 
 type TabKey = 'tools' | 'calendar' | 'shorts' | 'portals' | 'monographs';
-type ToolKey = 'tax' | 'audit' | 'gst' | 'cfo' | 'rera' | 'roc';
+type ToolKey = 'tax' | 'audit' | 'gst' | 'cfo' | 'rera';
 
 export const KnowledgeBankPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('tools');
@@ -321,8 +320,7 @@ export const KnowledgeBankPage: React.FC = () => {
                   { key: 'audit', label: 'Statutory Audit Screener' },
                   { key: 'gst', label: 'GST Late Fee & Interest' },
                   { key: 'cfo', label: 'Virtual CFO Diagnostic' },
-                  { key: 'rera', label: 'AP RERA Escrow' },
-                  { key: 'roc', label: 'ROC Stamp Duty' },
+                  { key: 'rera', label: 'RERA Escrow Estimator' },
                 ].map((t) => (
                   <button
                     key={t.key}
@@ -348,7 +346,6 @@ export const KnowledgeBankPage: React.FC = () => {
               {activeTool === 'gst' && <GSTLateFeeCalculator />}
               {activeTool === 'cfo' && <VirtualCFOReadinessTool />}
               {activeTool === 'rera' && <RERAWithdrawalEstimator />}
-              {activeTool === 'roc' && <StartupStampDutyEstimator />}
             </div>
           </div>
         )}

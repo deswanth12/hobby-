@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   HelpCircle, 
   Save, 
@@ -45,6 +45,7 @@ export interface AdminContentPageProps {
 
 export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { data: firmData, reload: reloadFirmData } = useFirmData();
   
   const [activeTab, setActiveTab] = useState<'services' | 'faqs' | 'posts'>(() => {
@@ -270,7 +271,7 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
     } else if (initialTab === 'posts' || location.pathname.includes('/articles')) {
       setActiveTab('posts');
     }
-  }, [location.pathname, location.search, initialTab]);
+  }, [location.pathname, location.search, location.key, initialTab]);
 
   // -------------------------------------------------------------------------
   // SERVICES HANDLERS
@@ -592,6 +593,10 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
     setIsCreatingNewPost(false);
     setSelectedPostSlug(slug);
     setPostViewMode('edit');
+    setErrorMessage(null);
+    if (location.search.includes('action=new')) {
+      navigate(location.pathname, { replace: true });
+    }
   };
 
   const handleStartNewPost = () => {
@@ -608,6 +613,7 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
     setPostStatus('published');
     setPostContent('# Article Title\n\nWrite statutory analysis, commentary, and compliance observations here...');
     setPostViewMode('edit');
+    setErrorMessage(null);
   };
 
   const handleTitleChange = (val: string) => {
@@ -622,13 +628,40 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
     }
   };
 
-  const handleSavePost = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanSlug = postSlug.toLowerCase().trim().replace(/[^a-z0-9-]/g, '-');
-    if (!cleanSlug || !postTitle.trim() || !postContent.trim()) {
-      setErrorMessage('Please provide an article title, valid URL slug, and content.');
+  const handleSavePost = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (isSaving) return;
+
+    const cleanTitle = postTitle.trim();
+    const fallbackSlug = cleanTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60);
+    const cleanSlug = (postSlug || fallbackSlug)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    if (!cleanTitle) {
+      setErrorMessage('Please enter an article title before publishing.');
+      setPostViewMode('edit');
       return;
     }
+    if (!cleanSlug) {
+      setErrorMessage('Please provide a valid URL slug (letters, numbers, and hyphens).');
+      setPostViewMode('edit');
+      return;
+    }
+    if (!postContent.trim()) {
+      setErrorMessage('Please enter article body content before saving.');
+      setPostViewMode('edit');
+      setTimeout(() => markdownEditorRef.current?.focus(), 50);
+      return;
+    }
+
+    setPostSlug(cleanSlug);
 
     const tagsArray = postTags
       .split(',')
@@ -640,44 +673,56 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
 
     const postPayload: AdminPost = {
       slug: cleanSlug,
-      title: postTitle.trim(),
-      date: isCreatingNewPost ? new Date().toISOString() : (BlogService.getPostBySlug(cleanSlug, true)?.date || new Date().toISOString()),
+      title: cleanTitle,
+      date: isCreatingNewPost ? new Date().toISOString() : (BlogService.getPostBySlug(selectedPostSlug || cleanSlug, true)?.date || new Date().toISOString()),
       author: postAuthor.trim() || 'CA Kavitha Vijay',
       authorRole: postAuthorRole.trim() || 'Managing Partner (B.Com, CA, CMA AIR 49)',
       coverImage: postCoverImage.trim() || undefined,
-      coverImageAlt: postCoverImageAlt.trim() || postTitle.trim(),
+      coverImageAlt: postCoverImageAlt.trim() || cleanTitle,
       excerpt: postExcerpt.trim() || postContent.trim().slice(0, 160) + '...',
       tags: tagsArray.length > 0 ? tagsArray : ['Taxation'],
       draft: postStatus === 'draft',
       content: postContent,
       readingTime,
       seo: {
-        metaTitle: `${postTitle.trim()} | Kavitha & Associates`,
-        metaDescription: postExcerpt.trim() || postTitle.trim(),
+        metaTitle: `${cleanTitle} | Kavitha & Associates`,
+        metaDescription: postExcerpt.trim() || cleanTitle,
         canonicalUrl: `https://kavithaassociates.com/blog/${cleanSlug}`
       }
     };
 
-    const ok = adminStorage.savePost(postPayload);
-    if (ok) {
+    setIsSaving(true);
+    setErrorMessage(null);
+    const res = await adminStorage.savePost(postPayload);
+    setIsSaving(false);
+
+    if (res.success) {
       if (!isCreatingNewPost && selectedPostSlug && selectedPostSlug !== cleanSlug) {
-        adminStorage.deletePost(selectedPostSlug);
+        await adminStorage.deletePost(selectedPostSlug);
       }
       const updated = BlogService.getAllPosts(true);
       setPosts(updated);
       setSelectedPostSlug(cleanSlug);
       setIsCreatingNewPost(false);
-      setSaveMessage(`Successfully saved article "${postTitle.trim()}" (${postStatus.toUpperCase()})`);
-      setTimeout(() => setSaveMessage(null), 3500);
+      if (location.search.includes('action=new')) {
+        navigate(location.pathname, { replace: true });
+      }
+      setSaveMessage(`Successfully saved article "${cleanTitle}" (${postStatus.toUpperCase()})`);
+      setTimeout(() => setSaveMessage(null), 4000);
+      reloadFirmData();
     } else {
-      setErrorMessage('Failed to save article.');
+      setErrorMessage(res.error || 'Failed to save article.');
     }
   };
 
-  const handleDeletePost = (slug: string) => {
+  const handleDeletePost = async (slug: string) => {
     if (!window.confirm(`Are you sure you want to delete article "${slug}"?`)) return;
-    const ok = adminStorage.deletePost(slug);
-    if (ok) {
+    setIsSaving(true);
+    setErrorMessage(null);
+    const res = await adminStorage.deletePost(slug);
+    setIsSaving(false);
+
+    if (res.success) {
       const updated = BlogService.getAllPosts(true);
       setPosts(updated);
       if (selectedPostSlug === slug) {
@@ -685,6 +730,9 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
       }
       setSaveMessage(`Article "${slug}" removed.`);
       setTimeout(() => setSaveMessage(null), 3500);
+      reloadFirmData();
+    } else {
+      setErrorMessage(res.error || `Failed to delete article "${slug}".`);
     }
   };
 
@@ -1914,9 +1962,27 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
                   <div className="prose prose-sm max-w-none text-neutral-800 leading-relaxed font-sans border-t border-[#F0F0F0] pt-4">
                     <MarkdownRenderer content={postContent} />
                   </div>
+                  <div className="pt-3 border-t border-[#F0F0F0] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPostViewMode('edit')}
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold text-[#183529] bg-[#F1EBDD] hover:bg-[#EAE5D9] border border-[#D8D0BE] transition-colors"
+                    >
+                      Back to Editor
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={() => handleSavePost()}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 text-white text-xs font-medium rounded-xl transition-colors shadow-xs"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{isSaving ? 'Saving...' : isCreatingNewPost ? 'Publish Article' : 'Save Changes'}</span>
+                    </button>
+                  </div>
                 </div>
               ) : (
-                <form onSubmit={handleSavePost} className="space-y-4">
+                <form id="post-editor-form" noValidate onSubmit={handleSavePost} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div className="sm:col-span-8">
                       <label className="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-1">
@@ -2181,6 +2247,37 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
                     />
                   </div>
 
+                  {(errorMessage || saveMessage) && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className={`p-3 rounded-xl text-xs flex items-center justify-between gap-2 border ${
+                        errorMessage
+                          ? 'bg-red-50 border-red-200 text-red-800'
+                          : 'bg-[#071B14] border-[#B49A64]/40 text-[#F1EBDD]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {errorMessage ? (
+                          <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4 text-[#B49A64] shrink-0" />
+                        )}
+                        <span className="font-medium">{errorMessage || saveMessage}</span>
+                      </div>
+                      {errorMessage && (
+                        <button
+                          type="button"
+                          onClick={() => setErrorMessage(null)}
+                          className="text-red-500 hover:text-red-800 p-1"
+                          aria-label="Dismiss error"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
                   <div className="pt-3 border-t border-[#F0F0F0] flex items-center justify-between">
                     <div className="text-[11px] font-mono text-neutral-400">
                       ~{Math.max(1, Math.ceil(postContent.trim().split(/\s+/).length / 200))} min ({postContent.trim().split(/\s+/).filter(Boolean).length} words)
@@ -2190,11 +2287,16 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
                       {isCreatingNewPost && (
                         <button
                           type="button"
+                          disabled={isSaving}
                           onClick={() => {
                             setIsCreatingNewPost(false);
+                            setErrorMessage(null);
                             if (posts[0]) setSelectedPostSlug(posts[0].slug);
+                            if (location.search.includes('action=new')) {
+                              navigate(location.pathname, { replace: true });
+                            }
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 transition-colors"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 transition-colors disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -2202,10 +2304,11 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
 
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium rounded-lg transition-colors shadow-xs"
+                        disabled={isSaving}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors shadow-xs"
                       >
                         <Save className="w-3.5 h-3.5" />
-                        <span>{isCreatingNewPost ? 'Publish Article' : 'Save Changes'}</span>
+                        <span>{isSaving ? (isCreatingNewPost ? 'Publishing...' : 'Saving...') : (isCreatingNewPost ? 'Publish Article' : 'Save Changes')}</span>
                       </button>
                     </div>
                   </div>

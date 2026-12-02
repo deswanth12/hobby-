@@ -46,13 +46,14 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs text-[#AAB4A0] leading-relaxed">
-              Established in Tirupati, Andhra Pradesh, providing statutory audit, corporate taxation, GST advisory, and Virtual CFO stewardship across India.
+              Independent Chartered Accountancy and Cost Management practice delivering statutory audit, corporate taxation, GST advisory, and Virtual CFO stewardship across India.
             </p>
 
-            {/* Lead Partner Credential Card */}
+            {/* Managing Partners Credential Card */}
             <div className="p-3.5 rounded-xl bg-[#0B241C] border border-[#B49A64]/30 hover:border-[#B49A64]/65 transition-all duration-300 space-y-1.5 shadow-xs">
-              <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-[#F1EBDD]">
+              <div className="flex items-center justify-between gap-2 text-xs font-serif font-bold text-[#F1EBDD]">
                 <span>CA Kavitha Vijay</span>
+                <span className="text-[10px] font-mono font-normal text-[#B49A64]">Managing Partner</span>
               </div>
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                 <Award className="w-3.5 h-3.5 text-[#B49A64] shrink-0" />
@@ -61,6 +62,10 @@ export const Footer: React.FC = () => {
               <p className="text-[10px] text-[#AAB4A0] leading-tight">
                 Chartered Accountant (ICAI) &amp; Cost Accountant (ICMAI) • Former Big 4 Auditor (Deloitte)
               </p>
+              <div className="pt-1.5 border-t border-[#B49A64]/20 flex items-center justify-between gap-2 text-[11px] font-serif font-bold text-[#F1EBDD]">
+                <span>Vijay</span>
+                <span className="text-[10px] font-mono font-normal text-[#B49A64]">Managing Partner</span>
+              </div>
             </div>
           </div>
 
@@ -187,7 +192,7 @@ export const Footer: React.FC = () => {
                   href={FIRM_DATA.contact.whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-emerald-500/40 text-xs font-semibold transition-colors min-h-[40px]"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#183529] hover:bg-[#294B39] text-[#F1EBDD] border border-emerald-500/40 text-xs font-semibold transition-colors min-h-[44px]"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
                   <span>WhatsApp Desk</span>
@@ -196,7 +201,7 @@ export const Footer: React.FC = () => {
                   href={FIRM_DATA.contact.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B241C] hover:bg-[#183529] text-[#AAB4A0] hover:text-[#F1EBDD] border border-[#B49A64]/30 text-xs transition-colors min-h-[40px]"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B241C] hover:bg-[#183529] text-[#AAB4A0] hover:text-[#F1EBDD] border border-[#B49A64]/30 text-xs transition-colors min-h-[44px]"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#B49A64]" />
                   <span>Google Maps</span>

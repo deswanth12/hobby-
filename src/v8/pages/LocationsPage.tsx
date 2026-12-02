@@ -171,11 +171,11 @@ export const LocationsPage: React.FC = () => {
             </div>
             
             <h1 className="font-editorial-h1 text-[#F1EBDD] font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-              Principal Chambers in Tirupati. Active Regional Coverage.
+              Registered Chambers. Pan-India Advisory Reach.
             </h1>
             
             <p className="mt-4 font-editorial-body text-sm sm:text-base text-[#D8D0BE] leading-relaxed">
-              Our principal practice chambers are located in the historic temple city and commercial junction of Tirupati, Andhra Pradesh. We deliver partner-led Chartered Accountancy and Cost Advisory engagements across strategic regional corridors including Chennai, Bengaluru, Hyderabad, and Coimbatore.
+              Our registered practice office is situated in Tirupati, while our digital and partner-led advisory model serves startups, MSMEs, manufacturing groups, and corporations across India including Chennai, Bengaluru, Hyderabad, Mumbai, Delhi NCR, and beyond.
             </p>
             </div>
             </div>
@@ -325,11 +325,11 @@ export const LocationsPage: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] text-[#7E5E1E]">Jurisdiction:</span>
-                    <span className="font-medium text-[#35271F]">Tirupati • {firm.stats.serviceRadiusLabel}</span>
+                    <span className="font-medium text-[#35271F]">{firm.stats.practiceCoverageLabel}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] text-[#7E5E1E]">Service Radius:</span>
-                    <span className="font-semibold text-[#183529]">{firm.stats.serviceRadiusKm.toLocaleString('en-IN')} km+ Regional Coverage</span>
+                    <span className="font-mono text-[11px] text-[#7E5E1E]">Industry Breadth:</span>
+                    <span className="font-semibold text-[#183529]">{firm.stats.industriesCount.toLocaleString('en-IN')}+ Industries Served Across India</span>
                   </div>
                 </div>
 

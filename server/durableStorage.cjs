@@ -9,7 +9,10 @@ const {
   verifyPassword, 
   generateSalt, 
   PBKDF2_ITERATIONS,
-  SESSION_SECRET 
+  SESSION_SECRET,
+  PROCESS_KAVITHA_SALT,
+  PROCESS_ADMIN_SALT,
+  pruneSessions
 } = require('./db.cjs');
 
 let createClient = null;
@@ -372,6 +375,9 @@ async function saveService(service) {
     db.services.push({ ...service, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
   }
   db.deletedServices = (db.deletedServices || []).filter(s => s.id !== service.id);
+  if (!service.deletedAt && db.slugRedirects && db.slugRedirects[service.id]) {
+    delete db.slugRedirects[service.id];
+  }
   writeDb(db);
 
   return { success: true, service };
@@ -450,6 +456,84 @@ async function recoverService(id) {
   }
 
   return { success: true, service: match };
+}
+
+async function renameService(oldId, updatedService) {
+  const isStrict = process.env.STRICT_DURABLE_STORAGE === 'true';
+
+  if (isStrict && (!isDurableConfigured() || !supabaseInstance)) {
+    return {
+      success: false,
+      error: 'CRITICAL: Durable cloud storage is mandatory in production (STRICT_DURABLE_STORAGE=true). Database is unconfigured or unavailable.'
+    };
+  }
+
+  const cleanOldId = String(oldId || '').trim();
+  const cleanNewId = String(updatedService?.id || '').trim();
+
+  if (isDurableConfigured() && supabaseInstance) {
+    try {
+      const { error: upsertErr } = await supabaseInstance
+        .from('content_services')
+        .upsert({
+          id: cleanNewId,
+          title: updatedService.title,
+          short_description: updatedService.shortDescription || '',
+          full_description: updatedService.fullDescription || '',
+          statutory_framework: updatedService.statutoryFramework || '',
+          target_clients: updatedService.targetClients || '',
+          typical_scenarios: updatedService.typicalScenarios || [],
+          sub_services: updatedService.services || [],
+          icon_name: updatedService.iconName || 'Briefcase',
+          seo: updatedService.seo || {},
+          status: updatedService.status || 'published',
+          display_order: updatedService.order || 1,
+          deleted_at: null,
+          created_at: updatedService.createdAt || new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        });
+
+      if (upsertErr) {
+        return { success: false, error: `Durable database rename failed: ${upsertErr.message}` };
+      }
+
+      if (cleanOldId && cleanOldId !== cleanNewId) {
+        const { error: delErr } = await supabaseInstance
+          .from('content_services')
+          .delete()
+          .eq('id', cleanOldId);
+        if (delErr) {
+          return { success: false, error: `Durable old slug cleanup failed: ${delErr.message}` };
+        }
+      }
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  if (isStrict && !isDurableConfigured()) {
+    return { success: false, error: 'CRITICAL: Durable cloud storage unavailable in strict mode.' };
+  }
+
+  if (cleanOldId && cleanNewId && cleanOldId !== cleanNewId) {
+    await recordSlugRedirect(cleanOldId, cleanNewId);
+  }
+
+  const db = readDb();
+  db.services = (db.services || []).filter(s => s.id !== cleanOldId && s.id !== cleanNewId);
+  db.deletedServices = (db.deletedServices || []).filter(s => s.id !== cleanOldId && s.id !== cleanNewId);
+  const nowIso = new Date().toISOString();
+  const savedService = {
+    ...updatedService,
+    id: cleanNewId,
+    createdAt: updatedService.createdAt || nowIso,
+    updatedAt: nowIso
+  };
+  db.services.push(savedService);
+  db.services.sort((a, b) => (a.order || 0) - (b.order || 0));
+  writeDb(db);
+
+  return { success: true, service: savedService };
 }
 
 async function reorderServices(orderedIds) {
@@ -690,7 +774,11 @@ async function reorderFaqs(orderedIds) {
 
 async function readSettings() {
   const db = readDb();
-  const localStats = db.settings || BASELINE_DATA.settings;
+  const localMerged = {
+    ...BASELINE_DATA.settings,
+    ...(db.settings || {})
+  };
+  delete localMerged.serviceRadiusLabel;
 
   if (isDurableConfigured() && supabaseInstance) {
     try {
@@ -703,20 +791,20 @@ async function readSettings() {
       if (!error && data) {
         const stats = data.firm_stats && typeof data.firm_stats === 'object' ? data.firm_stats : {};
         return {
-          primaryPhone: data.primary_phone,
-          secondaryPhone: data.secondary_phone || '',
-          email: data.email,
-          primaryLocation: data.primary_location,
-          googleMapsUrl: data.google_maps_url,
-          whatsappLink: data.whatsapp_link,
-          openingHours: data.opening_hours,
-          happyClientsCount: stats.happyClientsCount ?? localStats.happyClientsCount ?? BASELINE_DATA.settings.happyClientsCount,
-          corporateAuditsCount: stats.corporateAuditsCount ?? localStats.corporateAuditsCount ?? BASELINE_DATA.settings.corporateAuditsCount,
-          yearsExperience: stats.yearsExperience ?? localStats.yearsExperience ?? BASELINE_DATA.settings.yearsExperience,
-          icmaiRank: stats.icmaiRank ?? localStats.icmaiRank ?? BASELINE_DATA.settings.icmaiRank,
-          serviceRadiusKm: stats.serviceRadiusKm ?? localStats.serviceRadiusKm ?? BASELINE_DATA.settings.serviceRadiusKm,
-          serviceRadiusLabel: stats.serviceRadiusLabel ?? localStats.serviceRadiusLabel ?? BASELINE_DATA.settings.serviceRadiusLabel,
-          updatedAt: data.updated_at
+          primaryPhone: data.primary_phone || localMerged.primaryPhone,
+          secondaryPhone: data.secondary_phone ?? localMerged.secondaryPhone ?? '',
+          email: data.email || localMerged.email,
+          primaryLocation: data.primary_location || localMerged.primaryLocation,
+          googleMapsUrl: data.google_maps_url || localMerged.googleMapsUrl,
+          whatsappLink: data.whatsapp_link || localMerged.whatsappLink,
+          openingHours: data.opening_hours || localMerged.openingHours,
+          happyClientsCount: stats.happyClientsCount ?? localMerged.happyClientsCount,
+          corporateAuditsCount: stats.corporateAuditsCount ?? localMerged.corporateAuditsCount,
+          yearsExperience: stats.yearsExperience ?? localMerged.yearsExperience,
+          icmaiRank: stats.icmaiRank ?? localMerged.icmaiRank,
+          industriesCount: stats.industriesCount ?? localMerged.industriesCount,
+          practiceCoverageLabel: stats.practiceCoverageLabel ?? localMerged.practiceCoverageLabel,
+          updatedAt: data.updated_at || localMerged.updatedAt
         };
       }
     } catch (err) {
@@ -724,7 +812,7 @@ async function readSettings() {
     }
   }
 
-  return localStats;
+  return localMerged;
 }
 
 async function saveSettings(settings) {
@@ -738,11 +826,16 @@ async function saveSettings(settings) {
   }
 
   const db = readDb();
+  const cleanIncoming = settings && typeof settings === 'object' ? { ...settings } : {};
+  delete cleanIncoming.serviceRadiusLabel;
+
   const mergedSettings = {
-    ...(db.settings || BASELINE_DATA.settings),
-    ...settings,
+    ...BASELINE_DATA.settings,
+    ...(db.settings || {}),
+    ...cleanIncoming,
     updatedAt: new Date().toISOString()
   };
+  delete mergedSettings.serviceRadiusLabel;
 
   if (isDurableConfigured() && supabaseInstance) {
     const baseRow = {
@@ -761,8 +854,8 @@ async function saveSettings(settings) {
       corporateAuditsCount: mergedSettings.corporateAuditsCount,
       yearsExperience: mergedSettings.yearsExperience,
       icmaiRank: mergedSettings.icmaiRank,
-      serviceRadiusKm: mergedSettings.serviceRadiusKm,
-      serviceRadiusLabel: mergedSettings.serviceRadiusLabel
+      industriesCount: mergedSettings.industriesCount,
+      practiceCoverageLabel: mergedSettings.practiceCoverageLabel
     };
 
     try {
@@ -800,9 +893,21 @@ async function saveSettings(settings) {
 // 5. DISTRIBUTED ADMIN CREDENTIALS & SESSIONS (DURABLE ACROSS CONTAINERS)
 // =============================================================================
 
+const envHashCache = globalThis.__KA_ENV_HASH_CACHE || (globalThis.__KA_ENV_HASH_CACHE = {});
+
+function getCachedEnvHash(username, password, salt, iterations) {
+  const cached = envHashCache[username];
+  if (cached && cached.pass === password && cached.salt === salt && cached.iterations === iterations) {
+    return cached.hash;
+  }
+  const hash = hashPassword(password, salt, iterations);
+  envHashCache[username] = { pass: password, salt, iterations, hash };
+  return hash;
+}
+
 async function readAuthorizedUsers() {
   const db = readDb();
-  const dbUsers = db.userCredentials || {};
+  const dbUsers = { ...(db.userCredentials || {}) };
 
   // If Supabase is configured, pull persistent credentials
   if (isDurableConfigured() && supabaseInstance) {
@@ -836,8 +941,8 @@ async function readAuthorizedUsers() {
   let kavithaIterations = dbUsers?.kavitha?.iterations || PBKDF2_ITERATIONS;
 
   if (!kavithaHash && kavithaEnvPass) {
-    kavithaSalt = 'kavitha_env_salt_' + (process.env.SESSION_SECRET || 'static').slice(0, 16);
-    kavithaHash = hashPassword(kavithaEnvPass, kavithaSalt, kavithaIterations);
+    kavithaSalt = PROCESS_KAVITHA_SALT;
+    kavithaHash = getCachedEnvHash('kavitha', kavithaEnvPass, kavithaSalt, kavithaIterations);
   }
 
   let adminHash = dbUsers?.admin?.passwordHash || null;
@@ -845,8 +950,8 @@ async function readAuthorizedUsers() {
   let adminIterations = dbUsers?.admin?.iterations || PBKDF2_ITERATIONS;
 
   if (!adminHash && adminEnvPass) {
-    adminSalt = 'admin_env_salt_' + (process.env.SESSION_SECRET || 'static').slice(0, 16);
-    adminHash = hashPassword(adminEnvPass, adminSalt, adminIterations);
+    adminSalt = PROCESS_ADMIN_SALT;
+    adminHash = getCachedEnvHash('admin', adminEnvPass, adminSalt, adminIterations);
   }
 
   return [
@@ -949,6 +1054,7 @@ async function updateUserPassword(username, newPassword) {
   };
   db.userRevocationEpochs = db.userRevocationEpochs || {};
   db.userRevocationEpochs[username] = epochSec;
+  pruneSessions(db);
   writeDb(db);
 
   return { success: true };
@@ -971,11 +1077,29 @@ async function checkLoginRateLimit(rateKey) {
 
       if (!error && data) {
         const lockoutUntil = Number(data.lockout_until) || 0;
-        if (lockoutUntil && now < lockoutUntil) {
+        if (lockoutUntil > 0 && now < lockoutUntil) {
           const remainingMinutes = Math.ceil((lockoutUntil - now) / 60000);
-          return { locked: true, remainingMinutes, attempts: data.attempts || 5 };
+          return { locked: true, remainingMinutes, attempts: Number(data.attempts) || 5 };
         }
-        return { locked: false, remainingMinutes: 0, attempts: data.attempts || 0 };
+        if (lockoutUntil > 0 && now >= lockoutUntil) {
+          try {
+            await supabaseInstance
+              .from('login_rate_limits')
+              .upsert({
+                rate_key: rateKey,
+                attempts: 0,
+                lockout_until: 0,
+                updated_at: new Date().toISOString()
+              });
+          } catch {}
+          const db = readDb();
+          if (db.rateLimits && db.rateLimits[rateKey]) {
+            delete db.rateLimits[rateKey];
+            writeDb(db);
+          }
+          return { locked: false, remainingMinutes: 0, attempts: 0 };
+        }
+        return { locked: false, remainingMinutes: 0, attempts: Number(data.attempts) || 0 };
       }
     } catch (err) {
       console.warn('[DurableStorage] Supabase rate limit fetch exception:', err);
@@ -989,6 +1113,11 @@ async function checkLoginRateLimit(rateKey) {
     const remainingMinutes = Math.ceil((rateInfo.lockoutUntil - now) / 60000);
     return { locked: true, remainingMinutes, attempts: rateInfo.attempts };
   }
+  if (rateInfo.lockoutUntil && now >= rateInfo.lockoutUntil) {
+    delete db.rateLimits[rateKey];
+    writeDb(db);
+    return { locked: false, remainingMinutes: 0, attempts: 0 };
+  }
   return { locked: false, remainingMinutes: 0, attempts: rateInfo.attempts };
 }
 
@@ -996,9 +1125,43 @@ async function recordFailedLoginAttempt(rateKey) {
   const now = Date.now();
   const db = readDb();
   db.rateLimits = db.rateLimits || {};
-  const rateInfo = db.rateLimits[rateKey] || { attempts: 0, lockoutUntil: 0 };
+  let rateInfo = db.rateLimits[rateKey]
+    ? { attempts: Number(db.rateLimits[rateKey].attempts) || 0, lockoutUntil: Number(db.rateLimits[rateKey].lockoutUntil) || 0 }
+    : { attempts: 0, lockoutUntil: 0 };
+
+  // Synchronize with Supabase first on serverless cold starts so distributed attempt counts are not reset to 1
+  if (isDurableConfigured() && supabaseInstance) {
+    try {
+      const { data, error } = await supabaseInstance
+        .from('login_rate_limits')
+        .select('attempts, lockout_until')
+        .eq('rate_key', rateKey)
+        .maybeSingle();
+
+      if (!error) {
+        if (data) {
+          const sbAttempts = Number(data.attempts) || 0;
+          const sbLockout = Number(data.lockout_until) || 0;
+          if ((rateInfo.attempts === 0 && !rateInfo.lockoutUntil) || sbLockout > now || sbAttempts > rateInfo.attempts) {
+            rateInfo = { attempts: sbAttempts, lockoutUntil: sbLockout };
+          }
+        } else {
+          // Row was cleared in Supabase (e.g., via clearLoginRateLimit); discard stale local attempts
+          rateInfo = { attempts: 0, lockoutUntil: 0 };
+        }
+      }
+    } catch (err) {
+      console.warn('[DurableStorage] Supabase failed to read existing login rate limit:', err);
+    }
+  }
+
+  // Reset expired lockout before recording the new failed attempt
+  if (rateInfo.lockoutUntil && now >= rateInfo.lockoutUntil) {
+    rateInfo = { attempts: 0, lockoutUntil: 0 };
+  }
+
   rateInfo.attempts += 1;
-  if (rateInfo.attempts >= 5) {
+  if (rateInfo.attempts >= 5 && !(rateInfo.lockoutUntil > now)) {
     rateInfo.lockoutUntil = now + 15 * 60 * 1000; // 15 mins
   }
   db.rateLimits[rateKey] = rateInfo;
@@ -1127,6 +1290,7 @@ async function revokeAllUserSessionsDurable(username) {
   }
   const epochSec = Math.max(nowSec, currentEpoch + 1);
   db.userRevocationEpochs[username] = epochSec;
+  pruneSessions(db);
   writeDb(db);
 
   if (isDurableConfigured() && supabaseInstance) {
@@ -1170,29 +1334,89 @@ async function readSlugRedirects() {
 }
 
 async function recordSlugRedirect(oldSlug, newSlug) {
+  const cleanOld = String(oldSlug || '').trim().toLowerCase();
+  const cleanNew = String(newSlug || '').trim().toLowerCase();
+  if (!cleanOld || !cleanNew) return {};
+
   const db = readDb();
   db.slugRedirects = db.slugRedirects || {};
-  db.slugRedirects[oldSlug] = newSlug;
+
+  // 1. Delete any reverse/stale redirect key equal to newSlug (prevents A->B->A loop)
+  delete db.slugRedirects[cleanNew];
+
+  // 2. Flatten any existing redirect chain pointing to oldSlug
+  for (const [k, v] of Object.entries(db.slugRedirects)) {
+    if (v === cleanOld) {
+      if (k === cleanNew) {
+        delete db.slugRedirects[k];
+      } else {
+        db.slugRedirects[k] = cleanNew;
+      }
+    }
+  }
+
+  // 3. Record oldSlug -> newSlug (only when different)
+  if (cleanOld !== cleanNew) {
+    db.slugRedirects[cleanOld] = cleanNew;
+  }
+
   writeDb(db);
 
   if (isDurableConfigured() && supabaseInstance) {
     try {
       await supabaseInstance
         .from('slug_redirects')
-        .upsert({
-          old_slug: oldSlug,
-          new_slug: newSlug,
-          created_at: new Date().toISOString()
-        });
+        .delete()
+        .eq('old_slug', cleanNew);
+
+      await supabaseInstance
+        .from('slug_redirects')
+        .update({ new_slug: cleanNew })
+        .eq('new_slug', cleanOld);
+
+      await supabaseInstance
+        .from('slug_redirects')
+        .delete()
+        .eq('old_slug', cleanNew);
+
+      if (cleanOld !== cleanNew) {
+        await supabaseInstance
+          .from('slug_redirects')
+          .upsert({
+            old_slug: cleanOld,
+            new_slug: cleanNew,
+            created_at: new Date().toISOString()
+          });
+      }
     } catch (err) {
       console.warn('[DurableStorage] Supabase failed to record slug redirect:', err);
     }
   }
+
+  return db.slugRedirects;
 }
 
 // =============================================================================
 // 9. BLOG POSTS & ARTICLES (DURABLE CLOUD PERSISTENCE)
 // =============================================================================
+
+function normalizeReadingTime(val, content = '') {
+  if (typeof val === 'number' && Number.isFinite(val) && val >= 1) {
+    return Math.round(val);
+  }
+  if (typeof val === 'string' && !/^\s*-/.test(val)) {
+    const match = val.match(/\d+/);
+    if (match) {
+      const parsed = parseInt(match[0], 10);
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        return parsed;
+      }
+    }
+  }
+  const trimmed = String(content || '').trim();
+  if (!trimmed) return 5;
+  return Math.max(1, Math.ceil(trimmed.split(/\s+/).length / 200));
+}
 
 async function readAllPosts() {
   if (isDurableConfigured() && supabaseInstance) {
@@ -1215,7 +1439,7 @@ async function readAllPosts() {
           coverImage: d.cover_image || '',
           coverImageAlt: d.cover_image_alt || '',
           draft: Boolean(d.draft),
-          readingTime: d.reading_time || '5 min read',
+          readingTime: normalizeReadingTime(d.reading_time, d.content),
           seo: d.seo || {},
           date: d.date,
           createdAt: d.created_at,
@@ -1229,7 +1453,39 @@ async function readAllPosts() {
   }
 
   const db = readDb();
-  return db.posts || [];
+  return (db.posts || []).map(p => ({
+    ...p,
+    readingTime: normalizeReadingTime(p.readingTime, p.content)
+  }));
+}
+
+async function readDeletedPosts() {
+  const db = readDb();
+  const deletedSet = new Set(
+    (Array.isArray(db.deletedPosts) ? db.deletedPosts : [])
+      .map(s => String(s || '').toLowerCase().trim())
+      .filter(Boolean)
+  );
+
+  if (isDurableConfigured() && supabaseInstance) {
+    try {
+      const { data, error } = await supabaseInstance
+        .from('content_posts')
+        .select('slug')
+        .not('deleted_at', 'is', null);
+
+      if (!error && Array.isArray(data)) {
+        data.forEach(row => {
+          const clean = String(row.slug || '').toLowerCase().trim();
+          if (clean) deletedSet.add(clean);
+        });
+      }
+    } catch (err) {
+      console.warn('[DurableStorage] Supabase deleted posts fetch exception:', err);
+    }
+  }
+
+  return Array.from(deletedSet);
 }
 
 async function savePost(post) {
@@ -1242,25 +1498,33 @@ async function savePost(post) {
     };
   }
 
+  const cleanSlug = String(post.slug || '').toLowerCase().trim();
+  const normalizedReadingTime = normalizeReadingTime(post.readingTime, post.content);
+  const normalizedPost = {
+    ...post,
+    slug: cleanSlug,
+    readingTime: normalizedReadingTime
+  };
+
   if (isDurableConfigured() && supabaseInstance) {
     try {
       const { error } = await supabaseInstance
         .from('content_posts')
         .upsert({
-          slug: post.slug,
-          title: post.title,
-          excerpt: post.excerpt || '',
-          content: post.content || '',
-          tags: Array.isArray(post.tags) ? post.tags : (post.tags ? String(post.tags).split(',').map(t => t.trim()).filter(Boolean) : []),
-          author: post.author || 'CA Kavitha Vijay',
-          author_role: post.authorRole || 'Managing Partner',
-          cover_image: post.coverImage || '',
-          cover_image_alt: post.coverImageAlt || '',
-          draft: Boolean(post.draft),
-          reading_time: post.readingTime || '5 min read',
-          seo: post.seo || {},
-          date: post.date || new Date().toISOString(),
-          created_at: post.createdAt || new Date().toISOString(),
+          slug: cleanSlug,
+          title: normalizedPost.title,
+          excerpt: normalizedPost.excerpt || '',
+          content: normalizedPost.content || '',
+          tags: Array.isArray(normalizedPost.tags) ? normalizedPost.tags : (normalizedPost.tags ? String(normalizedPost.tags).split(',').map(t => t.trim()).filter(Boolean) : []),
+          author: normalizedPost.author || 'CA Kavitha Vijay',
+          author_role: normalizedPost.authorRole || 'Managing Partner',
+          cover_image: normalizedPost.coverImage || '',
+          cover_image_alt: normalizedPost.coverImageAlt || '',
+          draft: Boolean(normalizedPost.draft),
+          reading_time: String(normalizedReadingTime),
+          seo: normalizedPost.seo || {},
+          date: normalizedPost.date || new Date().toISOString(),
+          created_at: normalizedPost.createdAt || new Date().toISOString(),
           updated_at: new Date().toISOString(),
           deleted_at: null
         });
@@ -1279,15 +1543,18 @@ async function savePost(post) {
 
   const db = readDb();
   db.posts = db.posts || [];
-  const idx = db.posts.findIndex(p => p.slug && p.slug.toLowerCase().trim() === post.slug.toLowerCase().trim());
+  const idx = db.posts.findIndex(p => p.slug && p.slug.toLowerCase().trim() === cleanSlug);
   if (idx !== -1) {
-    db.posts[idx] = { ...db.posts[idx], ...post, updatedAt: new Date().toISOString() };
+    db.posts[idx] = { ...db.posts[idx], ...normalizedPost, updatedAt: new Date().toISOString() };
   } else {
-    db.posts.push({ ...post, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    db.posts.push({ ...normalizedPost, createdAt: normalizedPost.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() });
   }
+  db.deletedPosts = (Array.isArray(db.deletedPosts) ? db.deletedPosts : []).filter(
+    s => String(s || '').toLowerCase().trim() !== cleanSlug
+  );
   writeDb(db);
 
-  return { success: true, post };
+  return { success: true, post: idx !== -1 ? db.posts[idx] : normalizedPost };
 }
 
 async function deletePost(slug) {
@@ -1300,15 +1567,35 @@ async function deletePost(slug) {
     };
   }
 
+  const cleanSlug = String(slug || '').toLowerCase().trim();
+  const nowIso = new Date().toISOString();
+
   if (isDurableConfigured() && supabaseInstance) {
     try {
-      const { error } = await supabaseInstance
+      const { data: updatedRows, error } = await supabaseInstance
         .from('content_posts')
-        .update({ deleted_at: new Date().toISOString() })
-        .eq('slug', slug);
+        .update({ deleted_at: nowIso, updated_at: nowIso })
+        .eq('slug', cleanSlug)
+        .select('slug');
 
       if (error) {
         return { success: false, error: `Durable delete failed: ${error.message}` };
+      }
+
+      // If deleting a static .md post that was never saved to Supabase, insert a tombstone row
+      if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+        const { error: upsertErr } = await supabaseInstance
+          .from('content_posts')
+          .upsert({
+            slug: cleanSlug,
+            title: cleanSlug,
+            draft: true,
+            deleted_at: nowIso,
+            updated_at: nowIso
+          });
+        if (upsertErr) {
+          return { success: false, error: `Durable tombstone write failed: ${upsertErr.message}` };
+        }
       }
     } catch (err) {
       return { success: false, error: err.message };
@@ -1320,10 +1607,115 @@ async function deletePost(slug) {
   }
 
   const db = readDb();
-  db.posts = (db.posts || []).filter(p => !p.slug || p.slug.toLowerCase().trim() !== slug.toLowerCase().trim());
+  db.posts = (db.posts || []).filter(p => !p.slug || p.slug.toLowerCase().trim() !== cleanSlug);
+  const existingDeleted = Array.isArray(db.deletedPosts) ? db.deletedPosts.map(s => String(s || '').toLowerCase().trim()).filter(Boolean) : [];
+  if (cleanSlug && !existingDeleted.includes(cleanSlug)) {
+    existingDeleted.push(cleanSlug);
+  }
+  db.deletedPosts = existingDeleted;
   writeDb(db);
 
-  return { success: true };
+  return { success: true, deletedPosts: db.deletedPosts };
+}
+
+async function resetContent() {
+  const isStrict = process.env.STRICT_DURABLE_STORAGE === 'true';
+
+  if (isStrict && (!isDurableConfigured() || !supabaseInstance)) {
+    return {
+      success: false,
+      error: 'CRITICAL: Durable cloud storage is mandatory in production (STRICT_DURABLE_STORAGE=true). Database is unconfigured or unavailable.'
+    };
+  }
+
+  const baselineServices = JSON.parse(JSON.stringify(BASELINE_DATA.services));
+  const baselineFaqs = JSON.parse(JSON.stringify(BASELINE_DATA.faqs));
+  const nowIso = new Date().toISOString();
+
+  if (isDurableConfigured() && supabaseInstance) {
+    try {
+      const [postsDel, redirectsDel, servicesDel, faqsDel] = await Promise.all([
+        supabaseInstance.from('content_posts').delete().neq('slug', ''),
+        supabaseInstance.from('slug_redirects').delete().neq('old_slug', ''),
+        supabaseInstance.from('content_services').delete().neq('id', ''),
+        supabaseInstance.from('content_faqs').delete().neq('id', '')
+      ]);
+
+      const firstDelErr = postsDel.error || redirectsDel.error || servicesDel.error || faqsDel.error;
+      if (firstDelErr) {
+        return { success: false, error: `Durable content reset failed: ${firstDelErr.message}` };
+      }
+
+      const serviceRows = baselineServices.map((s, idx) => ({
+        id: s.id,
+        title: s.title,
+        short_description: s.shortDescription || '',
+        full_description: s.fullDescription || '',
+        statutory_framework: s.statutoryFramework || '',
+        target_clients: s.targetClients || '',
+        typical_scenarios: s.typicalScenarios || [],
+        sub_services: s.services || [],
+        icon_name: s.iconName || 'Briefcase',
+        seo: s.seo || {},
+        status: s.status || 'published',
+        display_order: s.order || idx + 1,
+        deleted_at: null,
+        created_at: s.createdAt || nowIso,
+        updated_at: nowIso
+      }));
+
+      const faqRows = baselineFaqs.map((f, idx) => ({
+        id: f.id,
+        question: f.question,
+        answer: f.answer,
+        statute_reference: f.statuteReference || '',
+        category: f.category || 'General Practice',
+        service_ids: f.serviceIds || [],
+        status: f.status || 'published',
+        display_order: f.order || idx + 1,
+        deleted_at: null,
+        created_at: f.createdAt || nowIso,
+        updated_at: nowIso
+      }));
+
+      const [svcRes, faqRes] = await Promise.all([
+        supabaseInstance.from('content_services').upsert(serviceRows),
+        supabaseInstance.from('content_faqs').upsert(faqRows)
+      ]);
+
+      const seedErr = svcRes.error || faqRes.error;
+      if (seedErr) {
+        return { success: false, error: `Durable baseline restore failed: ${seedErr.message}` };
+      }
+    } catch (err) {
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  if (isStrict && !isDurableConfigured()) {
+    return { success: false, error: 'CRITICAL: Durable cloud storage unavailable in strict mode.' };
+  }
+
+  const db = readDb();
+  db.services = baselineServices;
+  db.faqs = baselineFaqs;
+  db.deletedServices = [];
+  db.deletedFaqs = [];
+  db.deletedPosts = [];
+  db.slugRedirects = {};
+  db.posts = [];
+  writeDb(db);
+
+  return {
+    success: true,
+    services: db.services,
+    faqs: db.faqs,
+    deletedServices: [],
+    deletedFaqs: [],
+    deletedPosts: [],
+    slugRedirects: {},
+    posts: []
+  };
 }
 
 module.exports = {
@@ -1337,6 +1729,7 @@ module.exports = {
   saveService,
   deleteService,
   recoverService,
+  renameService,
   reorderServices,
   readAllFaqs,
   saveFaq,
@@ -1355,7 +1748,10 @@ module.exports = {
   revokeAllUserSessionsDurable,
   readSlugRedirects,
   recordSlugRedirect,
+  normalizeReadingTime,
   readAllPosts,
+  readDeletedPosts,
   savePost,
-  deletePost
+  deletePost,
+  resetContent
 };

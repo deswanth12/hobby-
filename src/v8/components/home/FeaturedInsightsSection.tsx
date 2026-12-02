@@ -1,15 +1,24 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Clock, Calendar, ArrowUpRight, UserCheck } from 'lucide-react';
 import { getFeaturedInsights } from '../../adapters/contentAdapter';
+import { FIRM_DATA_UPDATE_EVENT } from '../../../services/adminStorage';
 import { Button } from '../common/Button';
 import { DotGrid, ArchitecturalLines, DecorativeLayer } from '../decorative';
 import { Reveal, StaggerContainer, StaggerItem } from '../animation';
 
 export const FeaturedInsightsSection: React.FC = () => {
+  const [contentRevision, setContentRevision] = useState(0);
+
+  useEffect(() => {
+    const onUpdate = () => setContentRevision((r) => r + 1);
+    window.addEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+    return () => window.removeEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+  }, []);
+
   const bundle = useMemo(() => {
     return getFeaturedInsights(3);
-  }, []);
+  }, [contentRevision]);
 
   if (!bundle || !bundle.leadArticle) return null;
 

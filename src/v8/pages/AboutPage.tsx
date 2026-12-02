@@ -25,7 +25,7 @@ export const AboutPage: React.FC = () => {
     <div className="bg-[#F1EBDD] text-[#071B14] min-h-screen page-reveal">
       <SEOHead
         title="About the Firm & Leadership | Kavitha & Associates Chartered Accountants"
-        description="Learn about Kavitha & Associates, an independent Chartered Accountancy practice in Tirupati led by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI). 10+ years of statutory audit, taxation, and financial governance."
+        description="Learn about Kavitha & Associates, led by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI) and Managing Partner Vijay. 10+ years of statutory audit, taxation, and financial governance across India."
         canonicalPath="/about"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -114,7 +114,7 @@ export const AboutPage: React.FC = () => {
             </h1>
 
             <p className="font-editorial-body text-sm sm:text-base text-[#D8D0BE] leading-relaxed border-l-2 border-[#B49A64]/50 pl-4">
-              Kavitha &amp; Associates is an independent Chartered Accountancy practice headquartered in Tirupati, Andhra Pradesh. Led by CA Kavitha Vijay, drawing upon over a decade of verified professional experience in corporate audit and cost controllership, our practice provides partner-supervised statutory auditing, taxation compliance, and financial advisory services to enterprises and emerging businesses across South India.
+              Kavitha &amp; Associates is an independent Chartered Accountancy practice led by CA Kavitha Vijay and Managing Partner Vijay. Drawing upon over a decade of verified corporate audit and cost controllership experience, our practice provides partner-supervised statutory auditing, taxation compliance, and financial advisory services to enterprises and emerging businesses across India.
             </p>
 
             {/* About Double-Rule Accent */}
@@ -143,7 +143,7 @@ export const AboutPage: React.FC = () => {
                   </h2>
 
                   <p className="font-editorial-body text-sm text-[#35271F] leading-relaxed">
-                    Founded with a conviction that statutory accounting requires meticulous technical rigor and ethical discipline, Kavitha &amp; Associates delivers partner-supervised counsel designed to withstand regulatory review and departmental scrutiny. Drawing on more than 10 years of individual professional experience in Tirupati and commercial corridors across South India, our practice emphasizes thorough documentation, defensible tax reporting, and reliable corporate governance.
+                    Founded with a conviction that statutory accounting requires meticulous technical rigor and ethical discipline, Kavitha &amp; Associates delivers partner-supervised counsel designed to withstand regulatory review and departmental scrutiny. Drawing on more than 10 years of individual professional experience advising growth enterprises and corporate groups across India, our practice emphasizes thorough documentation, defensible tax reporting, and reliable corporate governance.
                   </p>
 
                   <p className="font-editorial-body text-sm text-[#35271F] leading-relaxed">
@@ -372,6 +372,59 @@ export const AboutPage: React.FC = () => {
           {/* Embedded Leadership Profile Component */}
           <Reveal delay={120} duration={650}>
             <LeadershipProfile />
+          </Reveal>
+
+          {/* Practice Team & Business Scalability Visual Showcase */}
+          <Reveal delay={140} duration={650}>
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-5 shadow-xs space-y-3">
+                <div className="rounded-xl overflow-hidden border border-[#D8D0BE] aspect-[16/9] bg-[#071B14]">
+                  <img
+                    src="/images/ai-generated/hero/hero-consultation.webp"
+                    alt="Practice advisory and statutory audit team collaborating on enterprise governance"
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#7E5E1E]">
+                    OUR TEAM IN ACTION
+                  </span>
+                  <h3 className="font-serif text-lg font-bold text-[#071B14] mt-0.5">
+                    Structured Audit &amp; Advisory Practice Team
+                  </h3>
+                  <p className="font-editorial-body text-xs text-[#525954] leading-relaxed mt-1">
+                    Dedicated professionals covering statutory filings, GST reconciliations, corporate law governance, and continuous client review across India.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-[#FAF7F0] rounded-2xl border border-[#D8D0BE] p-5 shadow-xs space-y-3">
+                <div className="rounded-xl overflow-hidden border border-[#D8D0BE] aspect-[16/9] bg-[#071B14]">
+                  <img
+                    src="/images/illustrations/business-scalability.svg"
+                    alt="Architectural editorial illustration showing scalable business financial architecture"
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#7E5E1E]">
+                    GROWTH ARCHITECTURE
+                  </span>
+                  <h3 className="font-serif text-lg font-bold text-[#071B14] mt-0.5">
+                    Business Scalability &amp; Financial Governance
+                  </h3>
+                  <p className="font-editorial-body text-xs text-[#525954] leading-relaxed mt-1">
+                    Robust chart-of-accounts engineering, internal controls, and compliance discipline built to scale cleanly as enterprise complexity grows.
+                  </p>
+                </div>
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>

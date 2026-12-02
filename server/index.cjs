@@ -1,8 +1,9 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { handleApiRequest } = require('./apiRouter.cjs');
+const { handleApiRequest, authenticateRequest } = require('./apiRouter.cjs');
 const { readDb } = require('./db.cjs');
+const durable = require('./durableStorage.cjs');
 
 const PORT = process.env.PORT || 5173;
 const DIST_DIR = path.join(__dirname, '..', 'dist');
@@ -33,10 +34,11 @@ const SECURITY_HEADERS = {
 };
 
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
+  try {
   // 1. API Endpoints
   if (req.url && req.url.startsWith('/api/')) {
-    return handleApiRequest(req, res);
+    return await handleApiRequest(req, res);
   }
 
   // 2. Static File Serving (from dist/)
@@ -116,7 +118,8 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  // Dynamic Blog Route Resolution (404 for Draft/Missing Articles)
+  // Dynamic Blog Route Resolution (404 for Draft/Deleted/Missing Articles; Cookie-Authorized Draft Preview)
+  let isPreviewAuthorized = false;
   if (pathname.startsWith('/blog/') && pathname !== '/blog/') {
     const postSlug = pathname.replace('/blog/', '').replace(/\/$/, '').toLowerCase().trim();
     if (postSlug) {
@@ -143,32 +146,55 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      let isPublished = false;
-      if (fs.existsSync(postFile)) {
+      const diskExists = fs.existsSync(postFile);
+      let diskIsDraft = true;
+      if (diskExists) {
         try {
           const raw = fs.readFileSync(postFile, 'utf8');
-          const isDraftMatch = /draft:\s*true/i.test(raw);
-          isPublished = !isDraftMatch;
+          diskIsDraft = /draft:\s*true/i.test(raw);
         } catch {
-          isPublished = false;
+          diskIsDraft = true;
         }
       }
 
-      // Also verify dynamic database posts if not present as disk markdown
-      if (!isPublished) {
-        try {
-          const { readDb } = require('./db.cjs');
-          const db = readDb();
-          const matchPost = (db.posts || []).find(p => p.slug && p.slug.toLowerCase().trim() === postSlug);
-          if (matchPost && !matchPost.draft) {
-            isPublished = true;
-          }
-        } catch {
-          // ignore
+      let db = readDb();
+      let posts = [];
+      let deletedPosts = [];
+      try {
+        posts = await durable.readAllPosts();
+        deletedPosts = await durable.readDeletedPosts();
+      } catch {
+        posts = db.posts || [];
+        deletedPosts = db.deletedPosts || [];
+      }
+
+      const deletedSet = new Set(
+        (deletedPosts || []).map(s => String(s || '').toLowerCase().trim()).filter(Boolean)
+      );
+      const matchPost = (posts || []).find(p => p.slug && p.slug.toLowerCase().trim() === postSlug);
+
+      let exists = false;
+      let isPublished = false;
+      if (deletedSet.has(postSlug)) {
+        exists = false;
+        isPublished = false;
+      } else if (matchPost) {
+        exists = true;
+        isPublished = !matchPost.draft && !matchPost.deletedAt;
+      } else if (diskExists) {
+        exists = true;
+        isPublished = !diskIsDraft;
+      }
+
+      const isPreview = url.searchParams.get('preview') === 'true';
+      if (exists && !isPublished && isPreview) {
+        const session = await authenticateRequest(req, db);
+        if (session) {
+          isPreviewAuthorized = true;
         }
       }
 
-      if (!isPublished) {
+      if (!isPublished && !isPreviewAuthorized) {
         const indexPath = path.join(DIST_DIR, 'index.html');
         res.writeHead(404, {
           'Content-Type': 'text/html; charset=utf-8',
@@ -224,7 +250,9 @@ const server = http.createServer((req, res) => {
   if (fs.existsSync(filePath)) {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    let cacheControl = 'public, max-age=0, must-revalidate';
+    let cacheControl = isPreviewAuthorized
+      ? 'no-store, no-cache, must-revalidate'
+      : 'public, max-age=0, must-revalidate';
     if (pathname.startsWith('/assets/')) {
       cacheControl = 'public, max-age=31536000, immutable';
     } else if (pathname === '/robots.txt') {
@@ -244,6 +272,18 @@ const server = http.createServer((req, res) => {
       ...SECURITY_HEADERS
     });
     res.end('Not found. Please build the client first with `npm run build`.');
+  }
+  } catch (err) {
+    console.error('[Server] Unhandled request error:', err);
+    if (!res.headersSent) {
+      res.writeHead(500, {
+        'Content-Type': 'text/plain',
+        ...SECURITY_HEADERS
+      });
+      res.end('Internal Server Error');
+    } else {
+      res.end();
+    }
   }
 });
 

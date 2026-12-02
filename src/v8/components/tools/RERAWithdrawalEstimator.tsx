@@ -133,8 +133,8 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
   };
 
   const handleWhatsAppConsult = () => {
-    const text = `Hello CA Kavitha Vijay, I ran an assessment on your AP RERA Escrow Calculator:\n• Total Estimated Project Cost: ₹${(calculation.totalEstimatedCost / 10000000).toFixed(2)} Cr\n• Incurred Cost Completion: ${calculation.costCompletionPct.toFixed(1)}%\n• Total 70% Escrow Receipts: ₹${(total70EscrowReceipts / 10000000).toFixed(2)} Cr\n• Net Eligible Current Withdrawal: ₹${calculation.netEligibleCurrentWithdrawal.toLocaleString('en-IN')}\n\nOur development firm requests partner inspection and Form 3 CA certificate issuance.`;
-    window.open(`https://wa.me/919626350900?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    const text = `Hello CA Kavitha Vijay, I ran an assessment on your RERA Escrow Calculator:\n• Total Estimated Project Cost: ₹${(calculation.totalEstimatedCost / 10000000).toFixed(2)} Cr\n• Incurred Cost Completion: ${calculation.costCompletionPct.toFixed(1)}%\n• Total 70% Escrow Receipts: ₹${(total70EscrowReceipts / 10000000).toFixed(2)} Cr\n• Net Eligible Current Withdrawal: ₹${calculation.netEligibleCurrentWithdrawal.toLocaleString('en-IN')}\n\nOur development firm requests partner inspection and Form 3 CA certificate issuance.`;
+    window.open(`https://wa.me/917989453906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

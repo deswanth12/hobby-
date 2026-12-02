@@ -36,7 +36,7 @@ export const HomePage: React.FC = () => {
   // Retrieve published blog posts for Featured Insights (Layer 2 Draft Quarantine)
   const recentArticles: BlogPost[] = useMemo(() => {
     return BlogService.getAllPosts(false).slice(0, 3);
-  }, []);
+  }, [FIRM_DATA]);
 
   return (
     <div className="bg-brand-ivory page-reveal">

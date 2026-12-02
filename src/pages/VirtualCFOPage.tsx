@@ -83,8 +83,8 @@ export const VirtualCFOPage: React.FC = () => {
 
   const cfoFaqs = [
     {
-      q: 'What is a Virtual CFO, and why is it beneficial for growing businesses in Tirupati?',
-      a: 'A Virtual CFO (Chief Financial Officer) provides high-level financial leadership, cash flow planning, cost governance, and strategic advisory on an outsourced, fractional basis. Rather than incurring the heavy cost of a full-time executive (₹25L–₹50L+ annually), growing businesses in Tirupati access senior CA and CMA competence tailored to their exact scale, ensuring enterprise-grade controls, bank loan readiness, and margin improvement.',
+      q: 'What is a Virtual CFO, and how does it support growing businesses across India?',
+      a: 'A Virtual CFO (Chief Financial Officer) provides high-level financial leadership, cash flow planning, cost governance, and strategic advisory on an outsourced, fractional basis so growing businesses access senior CA and CMA competence tailored to their operating scale.',
       ref: 'Management Accounting & Financial Governance Standards'
     },
     {
@@ -186,7 +186,7 @@ export const VirtualCFOPage: React.FC = () => {
                 <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
               </Link>
               <a
-                href={`https://wa.me/919626350900?text=${encodeURIComponent('Hello CA Kavitha Vijay, I would like to discuss Virtual CFO and CMA services for my business.')}`}
+                href={`https://wa.me/917989453906?text=${encodeURIComponent('Hello CA Kavitha Vijay, I would like to discuss Virtual CFO and CMA services for my business.')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFFFFF] hover:bg-[#FFF9EE] text-[#153F32] font-editorial-meta text-xs font-semibold tracking-wider uppercase transition-colors border border-[#E8D5B5] hover:border-[#C3A66B] shadow-card btn-tactile"

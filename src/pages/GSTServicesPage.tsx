@@ -186,7 +186,7 @@ export const GSTServicesPage: React.FC = () => {
                 <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
               </Link>
               <a
-                href={`https://wa.me/919626350900?text=${encodeURIComponent('Hello CA Kavitha Vijay, I need assistance with GST services in Tirupati.')}`}
+                href={`https://wa.me/917989453906?text=${encodeURIComponent('Hello CA Kavitha Vijay, I need assistance with GST services.')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFFFFF] hover:bg-[#FFF9EE] text-[#153F32] font-editorial-meta text-xs font-semibold tracking-wider uppercase transition-colors border border-[#E8D5B5] hover:border-[#C3A66B] shadow-card btn-tactile"

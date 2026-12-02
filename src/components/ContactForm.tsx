@@ -147,7 +147,7 @@ export const ContactForm: React.FC = () => {
 
   const generateWhatsAppUrl = () => {
     const text = `Hello CA Kavitha Vijay (Kavitha & Associates),\n\nEnquiry Ref: ${savedRecord?.id || 'DIRECT'}\nName: ${formData.fullName}\nEntity Type: ${formData.entityType}\nOrganization: ${formData.organization || 'Individual'}\nPhone: ${formData.phone}\nService Required: ${formData.serviceCategory}\nLocation: ${formData.city}\nUrgency: ${formData.urgency}\n\nRequirement Summary:\n${formData.message}`;
-    return `https://wa.me/919626350900?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/917989453906?text=${encodeURIComponent(text)}`;
   };
 
   const handleReset = () => {

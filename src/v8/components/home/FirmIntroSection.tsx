@@ -36,7 +36,7 @@ const ASSURANCE_PILLARS: AssurancePillar[] = [
     hallmarks: [
       'Strict adherence to ICAI Code of Ethics & Independence',
       'Objective advisory with transparent statutory boundaries',
-      'Sole registered practice in Tirupati with pan-India reach',
+      'Independent practice advising enterprises across India',
     ],
   },
 ];
@@ -166,7 +166,7 @@ export const FirmIntroSection: React.FC = () => {
 
                   <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-[#183529] border border-[#B49A64]/40 text-white flex items-center gap-2 text-[11px] font-semibold shadow-xs">
                     <span className="w-2 h-2 rounded-full bg-[#B49A64] motion-safe:animate-pulse" />
-                    <span>Estd. Tirupati Chambers • Pan-India Reach</span>
+                    <span>Advisory &amp; Audit Practice • Pan-India Reach</span>
                   </div>
                 </div>
 
@@ -241,7 +241,7 @@ export const FirmIntroSection: React.FC = () => {
 
               {/* Concise Narrative (~64 words) */}
               <p className="font-editorial-body text-sm sm:text-base text-[#35271F] leading-relaxed border-l-2 border-[#B49A64]/40 pl-3.5 sm:pl-4">
-                Founded by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 (ICMAI)), Kavitha &amp; Associates is an independent Chartered Accountancy firm in Tirupati, advising growth enterprises and established businesses across India. With senior statutory audit tenure at Deloitte Haskins &amp; Sells and multinational internal audit experience at Ford Motor Company, our practice delivers partner-led assurance, corporate taxation, and financial governance with uncompromising regulatory rigor.
+                Founded by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 (ICMAI)), Kavitha &amp; Associates is an independent Chartered Accountancy firm serving growth enterprises, startups, and established businesses across India. With senior statutory audit tenure at Deloitte Haskins &amp; Sells and multinational internal audit experience at Ford Motor Company, our practice delivers partner-led assurance, corporate taxation, and financial governance with uncompromising regulatory rigor.
               </p>
 
               {/* Interactive Statutory Assurance Tabs (Elevated Botanical Ledger Feature) */}

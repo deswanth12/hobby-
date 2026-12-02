@@ -14,8 +14,8 @@ export const HomePage: React.FC = () => {
   return (
     <div className="bg-[#F1EBDD] page-reveal">
       <SEOHead
-        title="Chartered Accountant in Tirupati | Kavitha & Associates"
-        description="Kavitha & Associates, led by CA Kavitha Vijay, provides professional accounting, taxation, audit and business compliance services in Tirupati, Andhra Pradesh."
+        title="Chartered Accountants & Financial Advisory | Kavitha & Associates"
+        description="Kavitha & Associates, led by CA Kavitha Vijay and Managing Partner Vijay, provides statutory audit, direct and indirect tax, ROC compliance, and Virtual CFO advisory across India."
         canonicalPath="/"
         jsonLd={[
           {
@@ -42,7 +42,6 @@ export const HomePage: React.FC = () => {
               longitude: 79.418046,
             },
             hasMap: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-            priceRange: '₹₹',
             aggregateRating: {
               '@type': 'AggregateRating',
               ratingValue: '5.0',

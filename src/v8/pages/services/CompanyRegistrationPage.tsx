@@ -20,7 +20,6 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Accordion, AccordionItem } from '../../components/common/Accordion';
 import { StatutoryChecklistModal } from '../../components/common/StatutoryChecklistModal';
-import { StartupStampDutyEstimator } from '../../components/tools';
 import { getRouteWhatsAppUrl } from '../../adapters/backendAdapter';
 import { DotGrid, ArchitecturalLines, DecorativeLayer } from '../../components/decorative';
 import { Reveal, StaggerContainer, StaggerItem, AnimatedDivider } from '../../components/animation';
@@ -36,7 +35,7 @@ export const CompanyRegistrationPage: React.FC = () => {
       statute: 'Companies Act, 2013 & SPICe+ (INC-32) Framework',
       scope: 'End-to-end company formation via MCA SPICe+ Part A (Name Reservation) and Part B (Incorporation). Drafting customized Memorandum of Association (e-MoA INC-33) and Articles of Association (e-AoA INC-34), obtaining PAN, TAN, EPFO, ESIC, Professional Tax, and bank account integration via AGILE-PRO-S.',
       deliverable: 'Certificate of Incorporation (CoI) with Corporate Identification Number (CIN), PAN, TAN & e-MoA/AoA',
-      threshold: 'Minimum 2 Directors & 2 Shareholders (Can be the same individuals); ₹1 Lakh Authorized Capital recommended',
+      threshold: 'Minimum 2 Directors & 2 Shareholders (Can be the same individuals)',
       documents: ['PAN & Aadhaar / Passport of Directors', 'Passport Size Photos of Directors', 'Electricity Bill / Municipal Tax Receipt of Registered Office', 'NOC from Landlord / Property Owner']
     },
     {
@@ -46,22 +45,22 @@ export const CompanyRegistrationPage: React.FC = () => {
       scope: 'Formation of LLP offering corporate limited liability with partnership operational simplicity. Name reservation via RUN-LLP, drafting comprehensive LLP Agreement covering profit ratios and dispute governance, and Form 3 filing with ROC.',
       deliverable: 'LLP Registration Certificate, Form 3 Approved Agreement & Designated Partner Identification Numbers (DPIN)',
       threshold: 'Minimum 2 Designated Partners; Ideal for Professional Firms, Family Businesses & Service Entities',
-      documents: ['PAN & Aadhaar of Designated Partners', 'Registered Office Proof in Andhra Pradesh / Tirupati', 'Drafted Capital Contribution Matrix', 'Bank Account Verification']
+      documents: ['PAN & Aadhaar of Designated Partners', 'Registered Office Proof in India', 'Drafted Capital Contribution Matrix', 'Bank Account Verification']
     },
     {
       id: 'startup-india',
       title: 'DPIIT Startup India Recognition & 80-IAC Exemptions',
       statute: 'Department for Promotion of Industry and Internal Trade (DPIIT) Norms',
-      scope: 'Securing official Startup India recognition for innovation-driven enterprises in Tirupati. Assistance with Inter-Ministerial Board (IMB) application for 3-consecutive-year 100% tax holiday under Section 80-IAC and Cap Table Valuation Advisory.',
+      scope: 'Securing official Startup India recognition for innovation-driven enterprises across India. Assistance with Inter-Ministerial Board (IMB) application for 3-consecutive-year 100% tax holiday under Section 80-IAC and Cap Table Advisory.',
       deliverable: 'DPIIT Recognition Certificate, Startup India Portal Registration & Section 80-IAC Application Dossier',
-      threshold: 'Private Limited or LLP incorporated within last 10 years with annual turnover not exceeding ₹100 Crores',
+      threshold: 'Private Limited or LLP incorporated within last 10 years with innovation & scalability mandate',
       documents: ['Certificate of Incorporation & MoA/AoA', 'Pitch Deck / Business Model Explaining Innovation & Scalability', 'Website / App Link or Prototype Demonstration', 'Financial Statements or Projected Financials']
     },
     {
       id: 'roc-annual',
       title: 'Annual ROC Compliance (AOC-4, MGT-7 & DIR-3 KYC)',
       statute: 'Sections 92, 137 & Section 196, Companies Act, 2013',
-      scope: 'Preparation and statutory e-filing of audited Financial Statements (Form AOC-4), Annual Return (Form MGT-7/7A), Director KYC verification (DIR-3 KYC Web/e-Form), and Annual Return of Deposits (Form DPT-3) to avoid severe per-day late penalties.',
+      scope: 'Preparation and statutory e-filing of audited Financial Statements (Form AOC-4), Annual Return (Form MGT-7/7A), Director KYC verification (DIR-3 KYC Web/e-Form), and Annual Return of Deposits (Form DPT-3) in strict adherence to MCA timelines.',
       deliverable: 'MCA Service Request Number (SRN) Receipts, Approved Filing Challans & Secretarial Compliance Register',
       threshold: 'Mandatory Annual Obligation for All Incorporated Private & Public Companies in India',
       documents: ['Audited Financial Statements Signed by Auditor and Directors', 'Directors’ Report with Statutory Disclosures', 'Shareholder & Share Transfer Register', 'Board Meeting Minutes & AGM Resolutions']
@@ -72,7 +71,7 @@ export const CompanyRegistrationPage: React.FC = () => {
       statute: 'Section 3(1)(c) & Section 8, Companies Act, 2013',
       scope: 'Single-founder company formation via One Person Company (OPC) or non-profit social organization via Section 8 Company. Drafting specialized charter documents without commercial profit distribution clauses.',
       deliverable: 'Section 8 License from Central Government (ROC) & Certificate of Incorporation',
-      threshold: 'Sole Founders (OPC) or Social Entrepreneurs, Educational Trusts & Research Foundations in Tirupati',
+      threshold: 'Sole Founders (OPC) or Social Entrepreneurs, Educational Trusts & Research Foundations',
       documents: ['Identity & Address Proof of Founder / Promoters', 'Objects Clause & Projected Income/Expenditure Estimate', 'Registered Office Documentation', 'Consent Letters & Declarations']
     },
     {
@@ -89,17 +88,17 @@ export const CompanyRegistrationPage: React.FC = () => {
   const corpFaqItems: AccordionItem[] = [
     {
       id: 'faq-pvt-vs-llp',
-      title: 'Which legal structure is best for a new business in Tirupati: Private Limited Company or LLP?',
+      title: 'Which legal structure is best for a new business in India: Private Limited Company or LLP?',
       statuteReference: 'Companies Act, 2013 & Limited Liability Partnership Act, 2008',
       content: (
         <p>
-          A Private Limited Company is the standard legal structure for venture capital investment, angel funding, employee stock options (ESOPs), and DPIIT startup tax exemptions (under Section 80-IAC). An LLP provides corporate limited liability with lower mandatory secretarial filing burdens and no dividend distribution tax complexities, making it ideal for consulting firms, professional practices, and closely held service businesses.
+          A Private Limited Company is the standard legal structure for venture capital investment, angel funding, employee stock options (ESOPs), and DPIIT startup tax exemptions (under Section 80-IAC). An LLP provides corporate limited liability with lower mandatory secretarial filing burdens and simpler compliance workflows, making it ideal for consulting firms, professional practices, and closely held service businesses.
         </p>
       )
     },
     {
       id: 'faq-incorporation-speed',
-      title: 'How long does it take to incorporate a Private Limited Company in Andhra Pradesh through CA Kavitha & Associates?',
+      title: 'How long does it take to incorporate a Private Limited Company through CA Kavitha & Associates?',
       statuteReference: 'MCA SPICe+ (INC-32) Process, Ministry of Corporate Affairs',
       content: (
         <p>
@@ -113,17 +112,17 @@ export const CompanyRegistrationPage: React.FC = () => {
       statuteReference: 'Section 403 & Section 164(2), Companies Act, 2013',
       content: (
         <p>
-          The Ministry of Corporate Affairs imposes severe statutory penalties for delayed filings. Under Section 403 of the Companies Act, 2013, a mandatory additional fee of ₹100 per day per form is levied without any upper cap. Furthermore, continuous default for two consecutive years can result in director disqualification under Section 164(2) for 5 years and company strike-off by the Registrar of Companies (ROC).
+          The Ministry of Corporate Affairs imposes strict statutory consequences for delayed filings under Section 403 of the Companies Act, 2013, with mandatory daily statutory levies per form without an upper cap. Continuous default for consecutive years can also result in director disqualification under Section 164(2) and company strike-off by the Registrar of Companies (ROC).
         </p>
       )
     },
     {
       id: 'faq-min-capital',
-      title: 'What is the minimum capital requirement to register a company in Tirupati?',
+      title: 'Is there a mandatory minimum paid-up capital to register a company in India?',
       statuteReference: 'Companies (Amendment) Act, 2015',
       content: (
         <p>
-          There is no statutory minimum paid-up capital requirement to incorporate a Private Limited Company or LLP in India. Promoters can start with any nominal capital, such as ₹10,000 or ₹1,00,000, deposited into the company’s bank account post-incorporation prior to filing Form INC-20A (Commencement of Business).
+          There is no statutory minimum paid-up capital requirement to incorporate a Private Limited Company or LLP in India. Promoters can incorporate with nominal share capital tailored to their business requirements and deposit subscription capital prior to filing Form INC-20A (Commencement of Business).
         </p>
       )
     },
@@ -133,38 +132,38 @@ export const CompanyRegistrationPage: React.FC = () => {
       statuteReference: 'Section 139(6) (ADT-1) & Section 10A (INC-20A), Companies Act, 2013',
       content: (
         <p>
-          Following incorporation, every company must: (1) Appoint the first statutory auditor via Board Resolution within 30 days and file Form ADT-1; (2) Open the company bank account and deposit paid-up subscription capital; (3) File Form INC-20A (Declaration of Commencement of Business) within 180 days; and (4) Issue stamped share certificates to initial subscribers within 60 days.
+          Following incorporation, every company must: (1) Appoint the first statutory auditor via Board Resolution within 30 days and file Form ADT-1; (2) Open the company bank account and deposit paid-up subscription capital; (3) File Form INC-20A (Declaration of Commencement of Business) within 180 days; and (4) Issue share certificates to initial subscribers within 60 days.
         </p>
       )
     }
   ];
 
   const corpFaqAnswers: Record<string, string> = {
-    'faq-pvt-vs-llp': 'A Private Limited Company is the standard legal structure for venture capital investment, angel funding, employee stock options (ESOPs), and DPIIT startup tax exemptions (under Section 80-IAC). An LLP provides corporate limited liability with lower mandatory secretarial filing burdens and no dividend distribution tax complexities.',
-    'faq-incorporation-speed': 'Under the integrated SPICe+ MCA-21 platform, incorporation typically takes 3 to 7 business days once all required identity documents, DSCs (Digital Signature Certificates), and registered office proofs are assembled. The process includes name approval, DIN generation, certificate of incorporation, PAN, TAN, and bank account opening.',
-    'faq-annual-roc-penalties': 'Under Section 403 of the Companies Act, 2013, a mandatory additional fee of ₹100 per day per form is levied without any upper cap for delayed ROC filings (AOC-4, MGT-7). Continuous default for two consecutive years can result in director disqualification under Section 164(2) for 5 years.',
-    'faq-min-capital': 'There is no statutory minimum paid-up capital requirement to incorporate a Private Limited Company or LLP in India. Promoters can start with any nominal capital, such as ₹10,000 or ₹1,00,000, deposited post-incorporation.',
-    'faq-post-incorporation': 'Following incorporation, every company must: (1) Appoint first statutory auditor via Board Resolution within 30 days and file Form ADT-1; (2) Deposit paid-up subscription capital; (3) File Form INC-20A within 180 days; and (4) Issue stamped share certificates.'
+    'faq-pvt-vs-llp': 'A Private Limited Company is the standard legal structure for venture capital investment, angel funding, employee stock options (ESOPs), and DPIIT startup tax exemptions (under Section 80-IAC). An LLP provides corporate limited liability with lower mandatory secretarial filing burdens.',
+    'faq-incorporation-speed': 'Under the integrated SPICe+ MCA-21 platform, incorporation typically takes 3 to 7 business days once all required identity documents, DSCs (Digital Signature Certificates), and registered office proofs are assembled.',
+    'faq-annual-roc-penalties': 'Under Section 403 of the Companies Act, 2013, delayed ROC filings (AOC-4, MGT-7) attract mandatory daily statutory penalties without an upper cap, and repeated non-compliance can result in director disqualification under Section 164(2).',
+    'faq-min-capital': 'There is no statutory minimum paid-up capital requirement to incorporate a Private Limited Company or LLP in India. Promoters can begin with nominal capital tailored to their operations.',
+    'faq-post-incorporation': 'Following incorporation, every company must: (1) Appoint first statutory auditor via Board Resolution within 30 days and file Form ADT-1; (2) Deposit paid-up subscription capital; (3) File Form INC-20A within 180 days; and (4) Issue share certificates.'
   };
 
   const breadcrumbs = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
-    { name: 'Company Registration in Tirupati', path: '/services/company-registration-tirupati' }
+    { name: 'Company Registration & ROC', path: '/services/company-registration-tirupati' }
   ];
 
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="Company Registration in Tirupati | ROC | Kavitha & Associates"
-        description="Incorporate your Private Limited Company, LLP, or OPC in Tirupati with CA Kavitha & Associates. SPICe+ filing, MCA/ROC secretarial compliance & DPIIT Startup India."
+        title="Company Registration & ROC Secretarial | Kavitha & Associates"
+        description="Incorporate your Private Limited Company, LLP, or OPC anywhere in India with CA Kavitha & Associates. SPICe+ filing, MCA/ROC secretarial compliance & DPIIT Startup India."
         canonicalPath="/services/company-registration-tirupati"
         breadcrumbs={breadcrumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            name: 'Company Incorporation & Corporate Law Advisory in Tirupati',
+            name: 'Company Incorporation & ROC Corporate Law Advisory',
             serviceType: 'Corporate Secretarial and Business Incorporation',
             provider: {
               '@type': 'AccountingService',
@@ -173,7 +172,7 @@ export const CompanyRegistrationPage: React.FC = () => {
               url: 'https://kavithaassociates.com/',
               telephone: firm.contact.primaryPhone,
             },
-            areaServed: ['Tirupati', 'Sri City', 'Renigunta', 'Chittoor', 'Nellore', 'Andhra Pradesh', 'India'],
+            areaServed: ['India', 'Pan-India', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Karnataka'],
             description: 'Fast-track corporate registration, LLP incorporation, ROC annual secretarial compliance, and Startup India DPIIT recognition led by CA Kavitha Vijay.'
           },
           {
@@ -225,12 +224,12 @@ export const CompanyRegistrationPage: React.FC = () => {
               <Badge variant="kicker">PRAC-04 / CORPORATE GOVERNANCE</Badge>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#B49A64]">
                 <Building2 className="w-4 h-4 text-[#B49A64] shrink-0" />
-                <span>MCA V3 Fast-Track • Tirupati Chambers</span>
+                <span>MCA V3 Fast-Track • Pan-India ROC Filings</span>
               </div>
             </div>
 
             <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-tight v8-hero-cascade" style={{ animationDelay: '160ms' }}>
-              Entity Incorporation &amp; ROC Secretarial in Tirupati
+              Entity Incorporation &amp; ROC Secretarial Across India
             </h1>
 
             <p className="font-editorial-body text-sm sm:text-base text-[#F1EBDD]/80 leading-relaxed v8-hero-cascade" style={{ animationDelay: '240ms' }}>
@@ -284,15 +283,6 @@ export const CompanyRegistrationPage: React.FC = () => {
               </StaggerItem>
             ))}
           </StaggerContainer>
-        </div>
-      </section>
-
-      {/* 2.5. Interactive Startup Capital & AP ROC Stamp Duty Estimator */}
-      <section className="py-10 sm:py-14 bg-[#0B241C] border-b border-[#B49A64]/30 texture-architectural-lines relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal delay={60} duration={650}>
-            <StartupStampDutyEstimator />
-          </Reveal>
         </div>
       </section>
 
@@ -389,15 +379,15 @@ export const CompanyRegistrationPage: React.FC = () => {
               <div className="space-y-4">
                 <Badge variant="gold">STARTUP ECOSYSTEM &amp; DPIIT</Badge>
                 <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
-                  Empowering Enterprises in Tirupati &amp; Sri City Corridors
+                  Empowering Founders &amp; Enterprises Across India
                 </h2>
                 <p className="font-editorial-body text-xs sm:text-sm text-[#525954] leading-relaxed">
-                  We handle the complete statutory incorporation process under the jurisdiction of the Registrar of Companies (ROC) for enterprises throughout Southern Andhra Pradesh:
+                  We handle end-to-end statutory incorporation under Registrar of Companies (ROC) &amp; MCA V3 jurisdiction for businesses nationwide:
                 </p>
                 <ul className="space-y-2.5 font-editorial-body text-xs sm:text-sm text-[#35271F]">
                   <li className="flex items-start gap-2">
                     <Rocket className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
-                    <span><strong>Tirupati &amp; Renigunta Startups:</strong> Tech innovators, logistics companies, and e-commerce founders setting up Private Limited structures with DPIIT recognition.</span>
+                    <span><strong>High-Growth Startups:</strong> Tech innovators, logistics companies, and e-commerce founders setting up Private Limited structures with DPIIT recognition.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Scale className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
@@ -405,7 +395,7 @@ export const CompanyRegistrationPage: React.FC = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <Building2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
-                    <span><strong>Manufacturing Units in APIIC Plots:</strong> Special industrial corporate chartering, factory licensing assistance, and capital structure advisory.</span>
+                    <span><strong>Manufacturing &amp; Industrial Entities:</strong> Corporate chartering, statutory filings, and capital structure advisory for factories and industrial clusters.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Award className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />

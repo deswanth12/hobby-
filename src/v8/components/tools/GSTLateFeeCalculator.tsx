@@ -129,7 +129,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
 
   const handleWhatsAppConsult = () => {
     const text = `Hello CA Kavitha Vijay, I ran an assessment on your website GST Calculator:\n• Return: ${result.returnName}\n• Delay: ${result.delayInDays} days\n• Late Fee: ₹${result.lateFee.totalLateFee.toLocaleString('en-IN')}\n• Section 50 Interest: ₹${result.interest.totalInterest.toLocaleString('en-IN')}\n• Total Calculated Dues: ₹${result.totalPayableLiability.toLocaleString('en-IN')}\n\nI would like to seek your chambers' assistance to file and resolve this compliance.`;
-    window.open(`https://wa.me/919626350900?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/917989453906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

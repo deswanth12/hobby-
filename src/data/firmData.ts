@@ -72,6 +72,14 @@ export interface FirmProfile {
     languages: string[];
     traits: string[];
   };
+  coPartner?: {
+    name: string;
+    role: string;
+    designation: string;
+    image: string;
+    summary: string;
+    focusAreas: string[];
+  };
   philosophy: {
     statement: string;
     corePrinciples: {
@@ -135,8 +143,8 @@ export interface FirmProfile {
     corporateAuditsCount: number;
     icmaiRank: number;
     happyClientsCount: number;
-    serviceRadiusKm: number;
-    serviceRadiusLabel: string;
+    industriesCount: number;
+    practiceCoverageLabel: string;
   };
 }
 
@@ -260,6 +268,19 @@ export const FIRM_DATA: FirmProfile = {
     languages: ["Tamil", "Telugu", "English (Professional Proficiency)"],
     traits: ["Optimistic", "Conflict Resolution", "Decision Making", "Team Worker", "Self-Motivated", "Diligent"]
   },
+  coPartner: {
+    name: "Vijay",
+    role: "Managing Partner",
+    designation: "Managing Partner — Practice Operations & Growth Strategy",
+    image: "/images/partner/vijay-managing-partner.jpg",
+    summary: "Co-leading practice operations, client governance, and business scalability advisory at Kavitha & Associates, coordinating multi-disciplinary statutory, tax, and financial controllership engagements across India.",
+    focusAreas: [
+      "Practice Operations & Governance",
+      "Business Scalability Advisory",
+      "Client Relationship Oversight",
+      "Pan-India Engagement Coordination"
+    ]
+  },
   philosophy: {
     statement: "Technical precision rooted in statutory independence and practical commercial thinking. We bridge rigorous compliance with strategic business growth.",
     corePrinciples: [
@@ -320,9 +341,9 @@ export const FIRM_DATA: FirmProfile = {
     },
     googleMapsUrl: "https://maps.app.goo.gl/p9ToGUtxqYDCghpF6",
     region: "India (Pan-India Service Reach)",
-    whatsappNumber: "+91 96263 50900",
+    whatsappNumber: "+91 79894 53906",
     linkedinUrl: "https://www.linkedin.com/in/ca-kavitha-srj-770988199",
-    whatsappLink: "https://wa.me/919626350900?text=Hello%20CA%20Kavitha%20Vijay%20(Kavitha%20%26%20Associates)%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services."
+    whatsappLink: "https://wa.me/917989453906?text=Hello%20CA%20Kavitha%20Vijay%20(Kavitha%20%26%20Associates)%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services."
   },
   serviceFootprint: [
     { 
@@ -693,8 +714,8 @@ export const FIRM_DATA: FirmProfile = {
     yearsExperience: 10,
     corporateAuditsCount: 1500,
     icmaiRank: 49,
-    happyClientsCount: 500,
-    serviceRadiusKm: 250,
-    serviceRadiusLabel: "South India & Pan-India Advisory"
+    happyClientsCount: 5000,
+    industriesCount: 100,
+    practiceCoverageLabel: "Pan-India Statutory & Advisory Practice"
   }
 };

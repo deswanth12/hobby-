@@ -47,7 +47,7 @@ export const ChambersIntakeSection: React.FC = () => {
                 </h2>
                 {/* Strictly 17-Word Invitation */}
                 <p className="font-editorial-body text-sm text-[#D8D0BE] mt-3 leading-relaxed border-l-2 border-[#B49A64]/40 pl-3.5 sm:pl-4">
-                  Discuss your statutory audit, tax advisory, or financial governance requirements directly with our practice desk in Tirupati.
+                  Discuss your statutory audit, tax advisory, or financial governance requirements directly with our practice desk across India.
                 </p>
 
                 {/* Chambers Double-Rule Accent */}

@@ -149,21 +149,21 @@ export const IncomeTaxPage: React.FC = () => {
   const breadcrumbs = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services' },
-    { name: 'Income Tax Services in Tirupati', path: '/services/income-tax-consultant-tirupati' }
+    { name: 'Direct Tax & Corporate ITR', path: '/services/income-tax-consultant-tirupati' }
   ];
 
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen page-reveal">
       <SEOHead
-        title="Income Tax Consultant in Tirupati | ITR | Kavitha & Associates"
-        description="Direct tax consultant in Tirupati: ITR filing, corporate tax under Sec 115BAA, tax audits under Sec 44AB, capital gains under Sec 54/54EC, scrutiny defense & appeals."
+        title="Income Tax Advisory, Tax Audits & Appeals | Kavitha & Associates"
+        description="Pan-India direct tax practice: ITR filing, corporate tax under Sec 115BAA, tax audits under Sec 44AB, capital gains under Sec 54/54EC, scrutiny defense & appeals."
         canonicalPath="/services/income-tax-consultant-tirupati"
         breadcrumbs={breadcrumbs}
         jsonLd={[
           {
             '@context': 'https://schema.org',
             '@type': 'Service',
-            name: 'Income Tax Consulting & Return Filing in Tirupati',
+            name: 'Income Tax Consulting & Return Filing Across India',
             serviceType: 'Direct Tax Compliance and Planning',
             provider: {
               '@type': 'AccountingService',
@@ -172,7 +172,7 @@ export const IncomeTaxPage: React.FC = () => {
               url: 'https://kavithaassociates.com/',
               telephone: firm.contact.primaryPhone,
             },
-            areaServed: ['Tirupati', 'Sri City', 'Renigunta', 'Chittoor', 'Nellore', 'Andhra Pradesh', 'India'],
+            areaServed: ['India', 'Pan-India', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Karnataka'],
             description: 'Comprehensive direct tax services, Section 44AB tax audits, Section 115BAA corporate planning, and faceless scrutiny defense supervised by CA Kavitha Vijay.'
           },
           {
@@ -224,16 +224,16 @@ export const IncomeTaxPage: React.FC = () => {
               <Badge variant="kicker">PRAC-02 / DIRECT TAXATION</Badge>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 text-xs text-[#B49A64]">
                 <FileSpreadsheet className="w-4 h-4 text-[#B49A64] shrink-0" />
-                <span>Direct Tax Practice • Tirupati Chambers</span>
+                <span>Direct Tax Practice • Pan-India Representation</span>
               </div>
             </div>
 
             <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-tight v8-hero-cascade" style={{ animationDelay: '160ms' }}>
-              Direct Tax Advisory &amp; Scrutiny Defense in Tirupati
+              Direct Tax Advisory &amp; Scrutiny Defense Across India
             </h1>
 
             <p className="font-editorial-body text-sm sm:text-base text-[#F1EBDD]/80 leading-relaxed v8-hero-cascade" style={{ animationDelay: '240ms' }}>
-              Strategic direct tax planning, corporate return filing, Section 44AB tax audits, and faceless scrutiny representation. Directly supervised by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI, ex-Deloitte Big 4 auditor) from our practice chambers at Bairagi Patteda, Tirupati.
+              Strategic direct tax planning, corporate return filing, Section 44AB tax audits, and faceless scrutiny representation. Directly supervised by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 ICMAI, ex-Deloitte Big 4 auditor) for enterprises and assessees nationwide.
             </p>
             <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3 opacity-60" />
           </div>
@@ -373,25 +373,25 @@ export const IncomeTaxPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <Reveal direction="left" delay={60} duration={650} className="lg:col-span-7">
               <div className="space-y-4">
-                <Badge variant="gold">LOCAL DIRECT TAX EXPERTISE</Badge>
+                <Badge variant="gold">PAN-INDIA DIRECT TAX EXPERTISE</Badge>
                 <h2 className="font-editorial-h2 text-2xl sm:text-3xl font-serif font-bold text-[#183529]">
-                  Serving Taxpayers in Tirupati &amp; Andhra Pradesh
+                  Serving Corporate &amp; Individual Taxpayers Across India
                 </h2>
                 <p className="font-editorial-body text-xs sm:text-sm text-[#525954] leading-relaxed">
-                  Our chambers provide tailored direct tax representation under the jurisdiction of the Tirupati Income Tax Range:
+                  Our practice provides structured direct tax planning and faceless appellate representation across India:
                 </p>
                 <ul className="space-y-2.5 font-editorial-body text-xs sm:text-sm text-[#35271F]">
                   <li className="flex items-start gap-2">
                     <Building2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
-                    <span><strong>Salaried Professionals &amp; Doctors:</strong> Detailed deduction planning for medical professionals (SVIMS, BIRRD), university faculty, and executives.</span>
+                    <span><strong>Salaried Professionals &amp; Medical Specialists:</strong> Detailed deduction planning and tax optimization for corporate executives, faculty, and medical practitioners.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Building2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
-                    <span><strong>Real Estate &amp; Property Sellers:</strong> Capital gains tax computation on agricultural conversion, plots, and apartment sales with Section 54/54EC optimization.</span>
+                    <span><strong>Real Estate &amp; Property Sellers:</strong> Capital gains tax computation on plots, commercial assets, and apartment sales with Section 54/54EC optimization.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Building2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />
-                    <span><strong>Tirupati MSMEs &amp; Traders:</strong> Section 44AB tax audits, presumptive taxation under Section 44AD/44ADA, and advance tax schedules.</span>
+                    <span><strong>MSMEs, Startups &amp; Traders:</strong> Section 44AB tax audits, presumptive taxation under Section 44AD/44ADA, and advance tax schedules.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Building2 className="w-4 h-4 text-[#B49A64] shrink-0 mt-0.5" />

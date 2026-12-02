@@ -164,7 +164,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
 
   const handleWhatsAppConsult = () => {
     const text = `Hello CA Kavitha Vijay, I completed the Virtual CFO Diagnostic on your website:\n• Overall Readiness Score: ${assessment.score}/100 (${assessment.cmaTier})\n• Turnover Band: ${turnoverBand}\n• Cash Conversion Cycle: ${assessment.ccc} Days\n• Estimated Working Capital Lockup: ₹${assessment.estimatedLockedCapitalLakhs} Lakhs\n• Bank CMA Readiness: ${assessment.cmaTier}\n\nI would like to discuss strategic financial controllership engagement with your chambers.`;
-    window.open(`https://wa.me/919626350900?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/917989453906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

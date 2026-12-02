@@ -105,8 +105,8 @@ export const DynamicServiceDetailPage: React.FC = () => {
     content: <p>{f.answer}</p>
   }));
 
-  const pageTitle = rawService?.seo?.metaTitle || `${service.title} in Tirupati | CA Kavitha & Associates`;
-  const pageDescription = rawService?.seo?.metaDescription || service.shortDescription || `Professional ${service.title} services in Tirupati by Kavitha & Associates.`;
+  const pageTitle = rawService?.seo?.metaTitle || `${service.title} | CA Kavitha & Associates`;
+  const pageDescription = rawService?.seo?.metaDescription || service.shortDescription || `Professional ${service.title} advisory across India by Kavitha & Associates.`;
 
   const serviceSchemas: Record<string, any>[] = [
     {

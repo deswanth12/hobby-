@@ -128,7 +128,7 @@ export const BlogArticlePage: React.FC = () => {
         <aside 
           role="status" 
           aria-label="Admin draft preview indicator"
-          className="bg-[#0B241C] text-[#F1EBDD] border-b border-[#B49A64]/40 py-2.5 px-4 text-xs font-editorial-body shadow-inner sticky top-0 z-30"
+          className="bg-[#0B241C] text-[#F1EBDD] border-b border-[#B49A64]/40 py-2.5 px-4 text-xs font-editorial-body shadow-inner sticky top-[var(--ka-nav-height,65px)] z-30"
         >
           <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">

@@ -375,11 +375,11 @@ export const HeroSection: React.FC = () => {
             
             {/* Institutional Kicker & Eyebrow Pill */}
             <div className="v8-hero-cascade flex items-center gap-2 flex-wrap" style={{ animationDelay: '0ms' }}>
-              <Badge variant="kicker">CHARTERED ACCOUNTANTS · TIRUPATI</Badge>
+              <Badge variant="kicker">CHARTERED ACCOUNTANTS · INDIA</Badge>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
                 <span className="w-2 h-2 rounded-full bg-[#B49A64] motion-safe:animate-pulse shrink-0" />
                 <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider sm:tracking-widest uppercase">
-                  INDEPENDENT PRACTICE • TIRUPATI
+                  INDEPENDENT PRACTICE • PAN-INDIA
                 </span>
               </div>
             </div>
@@ -396,9 +396,9 @@ export const HeroSection: React.FC = () => {
               </h1>
             </div>
 
-            {/* Authoritative Supporting Copy: Exactly 20 words */}
+            {/* Authoritative Supporting Copy */}
             <p className="font-editorial-body v8-hero-cascade text-[#D8D0BE] max-w-xl font-normal leading-relaxed text-sm sm:text-base border-l-2 border-[#B49A64]/40 pl-3.5 sm:pl-4" style={{ animationDelay: '100ms' }}>
-              Partner-led Chartered Accountancy and statutory counsel in Tirupati, advising growth enterprises and established businesses across India.
+              Partner-led Chartered Accountancy, audit, and statutory counsel advising founders, growth enterprises, and established businesses across India.
             </p>
 
             {/* Hero Double-Rule Accent */}
@@ -450,9 +450,9 @@ export const HeroSection: React.FC = () => {
                 delayMs={90}
               />
               <HeroMetricCard
-                value={firmProfile.stats.serviceRadiusKm}
-                suffix=" km+"
-                label="Service Radius"
+                value={firmProfile.stats.industriesCount}
+                suffix="+"
+                label="Industries"
                 durationMs={520}
                 delayMs={135}
               />
@@ -467,7 +467,7 @@ export const HeroSection: React.FC = () => {
               <span>·</span>
               <span>100% Partner Supervised</span>
               <span>·</span>
-              <span>Chambers: Bairagi Patteda, Tirupati · {firmProfile.stats.serviceRadiusLabel}</span>
+              <span>{firmProfile.stats.practiceCoverageLabel}</span>
             </div>
 
           </div>
@@ -527,7 +527,7 @@ export const HeroSection: React.FC = () => {
                       className="w-6 h-6 object-contain shrink-0"
                     />
                     <span className="font-editorial-meta text-[11px] font-semibold text-[#B49A64] tracking-wide">
-                      Estd. Tirupati Chambers
+                      Pan-India Practice Desk
                     </span>
                   </div>
                 </div>

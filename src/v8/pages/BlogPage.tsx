@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   BookOpen, 
@@ -18,6 +18,7 @@ import {
   getAllArticleTags, 
   BlogPost 
 } from '../adapters/contentAdapter';
+import { FIRM_DATA_UPDATE_EVENT } from '../../services/adminStorage';
 import { SEOHead } from '../../components/SEOHead';
 import { DotGrid, DecorativeLayer } from '../components/decorative';
 import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
@@ -25,15 +26,22 @@ import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
 export const BlogPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [contentRevision, setContentRevision] = useState(0);
+
+  useEffect(() => {
+    const onUpdate = () => setContentRevision((r) => r + 1);
+    window.addEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+    return () => window.removeEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+  }, []);
 
   // Layer 3 Draft Quarantine: Strictly retrieves published articles
   const publishedPosts = useMemo(() => {
     return getPublishedArticles();
-  }, []);
+  }, [contentRevision]);
 
   const allTags = useMemo(() => {
     return getAllArticleTags();
-  }, []);
+  }, [contentRevision]);
 
   // Designated lead featured post
   const featuredPost: BlogPost | undefined = publishedPosts.length > 0 ? publishedPosts[0] : undefined;
@@ -56,7 +64,7 @@ export const BlogPage: React.FC = () => {
   return (
     <div className="bg-[#F1EBDD] text-[#35271F] min-h-screen texture-warm-ivory page-reveal">
       <SEOHead
-        title="Tax & Regulatory Insights | CA Kavitha & Associates Tirupati"
+        title="Tax & Regulatory Insights | Kavitha & Associates"
         description="Authoritative Indian direct tax, GST compliance, and statutory audit insights by CA Kavitha Vijay (B.Com, CA, CMA AIR 49 (ICMAI)) for growth enterprises."
         canonicalPath="/blog"
         breadcrumbs={[
@@ -93,7 +101,7 @@ export const BlogPage: React.FC = () => {
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B241C] text-[#B49A64] font-mono text-xs mb-4 border border-[#B49A64]/40 min-h-[44px]">
                 <BookOpen className="w-3.5 h-3.5 text-[#B49A64] shrink-0" />
-                <span>Technical Publications &amp; Regulatory Insights • Tirupati Chambers</span>
+                <span>Technical Publications &amp; Regulatory Insights • Pan-India Chambers</span>
               </div>
               <h1 className="font-editorial-h1 text-[#F1EBDD] font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 Regulatory Insights &amp; Technical Commentary
@@ -199,7 +207,7 @@ export const BlogPage: React.FC = () => {
       )}
 
       {/* 3. INTERACTIVE SEARCH & CATEGORY FILTER CONTROLS */}
-      <section className="py-6 bg-[#F1EBDD]/95 sticky top-20 z-20 border-b border-[#D8D0BE] backdrop-blur-md shadow-xs">
+      <section className="py-6 bg-[#F1EBDD] relative z-20 border-b border-[#D8D0BE] shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             

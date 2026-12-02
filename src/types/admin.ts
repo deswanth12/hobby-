@@ -110,12 +110,12 @@ export interface SettingsOverrides {
   whatsappNumber?: string;
   whatsappLink?: string;
   openingHours?: string;
-  // Firm credential stats (displayed on homepage hero metric strip & locations)
-  happyClientsCount?: number;    // e.g. 500
-  yearsExperience?: number;      // e.g. 10
-  awardsCount?: number;          // e.g. 15
-  corporateAuditsCount?: number; // e.g. 1500
-  icmaiRank?: number;            // e.g. 49
-  serviceRadiusKm?: number;      // e.g. 250
-  serviceRadiusLabel?: string;   // e.g. 'South India & Pan-India Advisory'
+  // Firm credential stats (displayed on homepage hero metric strip & admin overview)
+  happyClientsCount?: number;      // e.g. 5000
+  yearsExperience?: number;        // e.g. 10
+  awardsCount?: number;            // e.g. 15
+  corporateAuditsCount?: number;   // e.g. 1500
+  icmaiRank?: number;              // e.g. 49
+  industriesCount?: number;        // e.g. 100
+  practiceCoverageLabel?: string;  // e.g. 'Pan-India Statutory & Advisory Practice'
 }

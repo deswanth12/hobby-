@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   BookOpen, 
@@ -14,20 +14,28 @@ import {
   Sparkles
 } from 'lucide-react';
 import { BlogService, BlogPost } from '../services/blogService';
+import { FIRM_DATA_UPDATE_EVENT } from '../services/adminStorage';
 import { SEOHead } from '../components/SEOHead';
 
 export const BlogPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [contentRevision, setContentRevision] = useState(0);
+
+  useEffect(() => {
+    const onUpdate = () => setContentRevision((r) => r + 1);
+    window.addEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+    return () => window.removeEventListener(FIRM_DATA_UPDATE_EVENT, onUpdate);
+  }, []);
 
   // Retrieve strictly published posts (Layer 2 Draft Quarantine)
   const publishedPosts = useMemo(() => {
     return BlogService.getAllPosts(false);
-  }, []);
+  }, [contentRevision]);
 
   const allTags = useMemo(() => {
     return BlogService.getAllTags();
-  }, []);
+  }, [contentRevision]);
 
   // Designated featured post (latest published article)
   const featuredPost: BlogPost | undefined = publishedPosts.length > 0 ? publishedPosts[0] : undefined;
@@ -189,7 +197,7 @@ export const BlogPage: React.FC = () => {
       {/* =========================================================================
           3. INTERACTIVE SEARCH & CATEGORY FILTER CONTROLS
           ========================================================================= */}
-      <section className="py-6 bg-brand-ivory/95 sticky top-20 z-20 border-b border-[#D8D0BE] backdrop-blur-md shadow-subtle">
+      <section className="py-6 bg-brand-ivory relative z-20 border-b border-[#D8D0BE] shadow-subtle">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             

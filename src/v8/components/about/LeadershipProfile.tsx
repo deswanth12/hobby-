@@ -6,7 +6,7 @@ import { StaggerContainer, StaggerItem } from '../animation';
 
 export const LeadershipProfile: React.FC = () => {
   const firmProfile = useFirmProfile();
-  const { partner, contact } = firmProfile;
+  const { partner, coPartner, contact } = firmProfile;
   const [activeTab, setActiveTab] = useState<'journey' | 'awards' | 'dual' | 'education'>('journey');
 
   return (
@@ -70,8 +70,8 @@ export const LeadershipProfile: React.FC = () => {
             </StaggerItem>
             <StaggerItem index={3} distance={12} durationMs={450}>
               <div className="p-3 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] relative overflow-hidden surface-sheen card-service-ledger transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Chambers</span>
-                <span className="font-serif text-sm font-bold text-[#071B14]">Tirupati, AP</span>
+                <span className="text-[10px] uppercase font-bold text-[#7E5E1E] block font-editorial-meta">Coverage</span>
+                <span className="font-serif text-sm font-bold text-[#071B14]">Pan-India</span>
               </div>
             </StaggerItem>
           </StaggerContainer>
@@ -237,6 +237,47 @@ export const LeadershipProfile: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Co-Managing Partner Profile: Vijay */}
+      {coPartner && (
+        <div className="mt-6 pt-6 border-t border-[#D8D0BE] grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-3 flex flex-col items-center justify-center">
+            <div className="w-36 h-44 rounded-2xl bg-[#071B14] border-2 border-[#B49A64]/60 p-1.5 shadow-lg overflow-hidden">
+              <img
+                src={coPartner.image}
+                alt={`${coPartner.name} - ${coPartner.role}`}
+                width="300"
+                height="360"
+                loading="lazy"
+                className="w-full h-full rounded-xl object-cover object-top"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-9 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-editorial-meta text-[11px] uppercase tracking-wider text-[#7E5E1E] font-bold px-3 py-0.5 rounded-full bg-[#F1EBDD] border border-[#D8D0BE]">
+                {coPartner.role}
+              </span>
+            </div>
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#071B14]">
+              {coPartner.name}
+            </h3>
+            <p className="font-editorial-meta text-xs font-semibold text-[#7E5E1E]">
+              {coPartner.designation}
+            </p>
+            <p className="font-editorial-body text-xs sm:text-sm text-[#35271F] leading-relaxed">
+              {coPartner.summary}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {coPartner.focusAreas.map((area) => (
+                <span key={area} className="text-[11px] font-medium text-[#183529] bg-[#F1EBDD] px-2.5 py-1 rounded-lg border border-[#D8D0BE]">
+                  {area}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
