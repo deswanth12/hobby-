@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Phone, CheckCircle2, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import { CrestMonogram } from '../common/CrestMonogram';
 import { useFirmProfile } from '../../adapters/backendAdapter';
 import { StaggerContainer, StaggerItem } from '../animation';
@@ -7,6 +7,7 @@ import { StaggerContainer, StaggerItem } from '../animation';
 export const LeadershipProfile: React.FC = () => {
   const firmProfile = useFirmProfile();
   const { partner, coPartner, contact } = firmProfile;
+  const [showDetails, setShowDetails] = useState(false);
   const [activeTab, setActiveTab] = useState<'journey' | 'awards' | 'dual' | 'education'>('journey');
 
   return (
@@ -105,13 +106,29 @@ export const LeadershipProfile: React.FC = () => {
               <span>LinkedIn Profile</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#7E5E1E]" />
             </a>
+
+            <button
+              type="button"
+              onClick={() => setShowDetails((prev) => !prev)}
+              aria-expanded={showDetails}
+              aria-controls="partner-extra-details"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F1EBDD] text-[#183529] hover:bg-[#E8D5B5] font-semibold border border-[#B49A64]/50 btn-tactile motion-reduce:transition-none"
+            >
+              <span>{showDetails ? 'Hide Details' : 'View Details'}</span>
+              {showDetails ? (
+                <ChevronUp className="w-4 h-4 text-[#7E5E1E]" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[#7E5E1E]" />
+              )}
+            </button>
           </div>
         </div>
 
       </div>
 
-      {/* Tabbed Institutional Background Navigation */}
-      <div className="space-y-6">
+      {/* Tabbed Institutional Background Navigation (shown only when viewer clicks View Details) */}
+      {showDetails && (
+      <div id="partner-extra-details" className="space-y-6 v8-panel-reveal">
         <div className="flex border-b border-[#D8D0BE] gap-2 overflow-x-auto pb-1" role="tablist">
           <button
             type="button"
@@ -247,6 +264,7 @@ export const LeadershipProfile: React.FC = () => {
           </div>
         )}
       </div>
+      )}
 
       {/* Co-Managing Partner Profile: Vijay */}
       {coPartner && (

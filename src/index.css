@@ -2114,6 +2114,13 @@ html {
   }
 }
 
+/* Crisp Forest Green selection highlight inside all form inputs and content editors */
+input::selection,
+textarea::selection {
+  background-color: #183529;
+  color: #FAF7F0;
+}
+
 /* =========================================================================
    THE BOTANICAL LEDGER — ARCHITECTURAL UTILITY SUITE (M2)
    ========================================================================= */

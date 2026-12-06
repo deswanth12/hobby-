@@ -2243,7 +2243,7 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
                       onChange={(e) => setPostContent(e.target.value)}
                       onKeyDown={handleEditorKeyDown}
                       placeholder="# Main Title&#10;&#10;Section 1: Statutory Framework...&#10;&#10;| Year | Slab | Rate |&#10;| --- | --- | --- |"
-                      className="w-full text-xs p-3.5 rounded-b-xl rounded-t-none border border-[#D8D0BE] focus:outline-none focus:border-[#183529] focus:ring-1 focus:ring-[#183529] font-mono leading-relaxed text-neutral-800 bg-[#FAFAFA] transition-all"
+                      className="w-full text-xs p-3.5 rounded-b-xl rounded-t-none border border-[#D8D0BE] focus:outline-none focus:border-[#183529] focus:ring-1 focus:ring-[#183529] font-mono leading-relaxed text-neutral-800 bg-[#FAFAFA] selection:bg-[#183529] selection:text-[#FAF7F0] transition-all"
                     />
                   </div>
 
