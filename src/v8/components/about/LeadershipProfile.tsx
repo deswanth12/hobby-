@@ -42,7 +42,7 @@ export const LeadershipProfile: React.FC = () => {
           </h2>
 
           <p className="font-editorial-meta text-sm font-semibold text-[#7E5E1E]">
-            {partner.qualifications} (AIR 49 ICMAI) • ICAI Practicing Fellow [REDACTED_MEMBERSHIP_NO]
+            {partner.qualifications} • ICAI &amp; ICMAI Practicing Fellow [REDACTED_MEMBERSHIP_NO]
           </p>
 
           <p className="font-editorial-body text-sm text-[#35271F] leading-relaxed">

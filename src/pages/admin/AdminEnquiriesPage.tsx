@@ -261,6 +261,7 @@ export const AdminEnquiriesPage: React.FC = () => {
   const handleDeleteEnquiry = (id: string) => {
     if (window.confirm(`Are you sure you want to permanently delete enquiry ${id}?`)) {
       adminStorage.deleteEnquiry(id);
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
       if (selectedEnquiry?.id === id) {
         closeEnquiryDrawer();
       }

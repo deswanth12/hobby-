@@ -113,6 +113,24 @@ export const AdminSettingsPage: React.FC = () => {
 
   useEffect(() => {
     adminStorage.fetchSettingsRemote().then((remote) => {
+      if (remote.primaryPhone) {
+        setPrimaryPhone(remote.primaryPhone);
+      }
+      if (remote.secondaryPhone !== undefined) {
+        setSecondaryPhone(remote.secondaryPhone || '');
+      }
+      if (remote.email) {
+        setEmail(remote.email);
+      }
+      if (remote.primaryLocation) {
+        setPrimaryLocation(remote.primaryLocation);
+      }
+      if (remote.googleMapsUrl) {
+        setGoogleMapsUrl(remote.googleMapsUrl);
+      }
+      if (remote.whatsappLink) {
+        setWhatsappLink(remote.whatsappLink);
+      }
       if (remote.openingHours) {
         setOpeningHours(remote.openingHours);
       }

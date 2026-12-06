@@ -176,7 +176,9 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
       setArchivedServices(adminStorage.getDeletedServices());
       setFaqsList(adminStorage.getAllFaqs());
       setArchivedFaqs(adminStorage.getDeletedFaqs());
-      setPosts(BlogService.getAllPosts(true));
+      const latestPosts = BlogService.getAllPosts(true);
+      setPosts(latestPosts);
+      setSelectedPostSlug((prev) => prev || latestPosts[0]?.slug || '');
     });
   }, []);
 
@@ -243,10 +245,10 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
     }
   }, [selectedFaqId, faqsList, isCreatingNewFaq]);
 
-  // Update Articles Form on Selection
+  // Update Articles Form on Selection or Remote Sync
   useEffect(() => {
     if (!isCreatingNewPost && selectedPostSlug) {
-      const target = BlogService.getPostBySlug(selectedPostSlug, true);
+      const target = posts.find((p) => p.slug === selectedPostSlug) || BlogService.getPostBySlug(selectedPostSlug, true);
       if (target) {
         setPostTitle(target.title);
         setPostSlug(target.slug);
@@ -260,9 +262,9 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
         setPostContent(target.content || '');
       }
     }
-  }, [selectedPostSlug, isCreatingNewPost]);
+  }, [selectedPostSlug, isCreatingNewPost, posts]);
 
-  // URL Query handling
+  // URL Query & Route Tab Sync
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.get('action') === 'new') {
@@ -270,6 +272,8 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
       handleStartNewPost();
     } else if (initialTab === 'posts' || location.pathname.includes('/articles')) {
       setActiveTab('posts');
+    } else if (location.pathname.includes('/content')) {
+      setActiveTab((prev) => (prev === 'posts' ? 'services' : prev));
     }
   }, [location.pathname, location.search, location.key, initialTab]);
 
@@ -614,6 +618,7 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
     setPostContent('# Article Title\n\nWrite statutory analysis, commentary, and compliance observations here...');
     setPostViewMode('edit');
     setErrorMessage(null);
+    setSaveMessage(null);
   };
 
   const handleTitleChange = (val: string) => {
@@ -795,16 +800,14 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
   const handleResetToBaseline = async () => {
     if (!window.confirm('Reset ALL services and FAQs to default baseline? Custom additions will be cleared.')) return;
     try {
-      const session = adminStorage.getSession();
-      const res = await fetch('/api/admin/content/reset', {
-        method: 'POST',
-        headers: session ? { 'Authorization': `Bearer ${session.token}` } : {}
-      });
+      const res = await adminStorage.resetContentOverridesAsync();
       if (res.ok) {
         window.location.reload();
+      } else {
+        setErrorMessage(res.error || 'Could not reset baseline.');
       }
     } catch {
-      alert('Could not reset baseline.');
+      setErrorMessage('Could not reset baseline.');
     }
   };
 
@@ -2308,7 +2311,11 @@ export const AdminContentPage: React.FC<AdminContentPageProps> = ({ initialTab }
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors shadow-xs"
                       >
                         <Save className="w-3.5 h-3.5" />
-                        <span>{isSaving ? (isCreatingNewPost ? 'Publishing...' : 'Saving...') : (isCreatingNewPost ? 'Publish Article' : 'Save Changes')}</span>
+                        <span>
+                          {isSaving
+                            ? (postStatus === 'draft' ? 'Saving Draft...' : isCreatingNewPost ? 'Publishing...' : 'Saving...')
+                            : (postStatus === 'draft' ? 'Save Draft' : isCreatingNewPost ? 'Publish Article' : 'Save Changes')}
+                        </span>
                       </button>
                     </div>
                   </div>

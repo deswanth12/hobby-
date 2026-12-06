@@ -26,6 +26,7 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { SEOHead } from '../../components/SEOHead';
 import { NotFoundPage } from './NotFoundPage';
 import { FIRM_DATA } from '../../data/firmData';
+import { ADMIN_ROUTES } from '../../config/adminConfig';
 import { Reveal, StaggerContainer, StaggerItem } from '../components/animation';
 
 const LinkedInIcon: React.FC = () => (
@@ -140,7 +141,7 @@ export const BlogArticlePage: React.FC = () => {
               </span>
             </div>
             <Link 
-              to="/sec-ca-50e0e5eed471/articles" 
+              to={ADMIN_ROUTES.articles} 
               className="font-mono text-[11px] text-[#B49A64] hover:text-[#F1EBDD] font-bold underline transition-colors shrink-0"
             >
               ← Back to Editor

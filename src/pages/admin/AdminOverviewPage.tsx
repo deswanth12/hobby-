@@ -574,6 +574,7 @@ export const AdminOverviewPage: React.FC = () => {
                 <Link
                   to="/contact"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="px-4 py-2 text-xs font-bold text-white bg-brand-darkgreen hover:bg-brand-chambers rounded-xl transition-colors duration-200 inline-flex items-center gap-1.5"
                 >
                   Open Public Contact Form <ExternalLink className="w-3 h-3" />
