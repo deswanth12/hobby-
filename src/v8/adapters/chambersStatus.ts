@@ -47,65 +47,15 @@ export function getChambersStatus(testDate?: Date): ChambersStatus {
   const day = istDate.getUTCDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
   const hours = istDate.getUTCHours();
   const minutes = istDate.getUTCMinutes();
-  const currentMinutes = hours * 60 + minutes;
 
   const istHoursStr = String(hours).padStart(2, '0');
   const istMinutesStr = String(minutes).padStart(2, '0');
   const istTimeFormatted = `${istHoursStr}:${istMinutesStr} IST`;
 
-  let isOpen = false;
-  let nextOpeningTime = '09:30 AM';
-  let detailLabel = '';
-
-  if (day >= 1 && day <= 5) {
-    // Monday to Friday: 09:30 (570) to 18:30 (1110) IST
-    const openMin = 9 * 60 + 30; // 570
-    const closeMin = 18 * 60 + 30; // 1110
-
-    if (currentMinutes >= openMin && currentMinutes < closeMin) {
-      isOpen = true;
-      detailLabel = 'Until 18:30 IST';
-      // If Friday afternoon, next opening after closing is Saturday 10:00 AM; otherwise Mon-Thu next is 09:30 AM
-      nextOpeningTime = day === 5 ? '10:00 AM' : '09:30 AM';
-    } else if (currentMinutes < openMin) {
-      isOpen = false;
-      nextOpeningTime = '09:30 AM';
-      detailLabel = 'Callback Queued for 09:30 AM';
-    } else {
-      // After hours on Mon-Fri
-      isOpen = false;
-      nextOpeningTime = day === 5 ? '10:00 AM' : '09:30 AM';
-      detailLabel = `Callback Queued for ${nextOpeningTime}`;
-    }
-  } else if (day === 6) {
-    // Saturday: 10:00 (600) to 14:00 (840) IST
-    const openMin = 10 * 60; // 600
-    const closeMin = 14 * 60; // 840
-
-    if (currentMinutes >= openMin && currentMinutes < closeMin) {
-      isOpen = true;
-      detailLabel = 'Until 14:00 IST';
-      nextOpeningTime = '09:30 AM'; // Next opening is Monday 09:30 AM
-    } else if (currentMinutes < openMin) {
-      isOpen = false;
-      nextOpeningTime = '10:00 AM';
-      detailLabel = 'Callback Queued for 10:00 AM';
-    } else {
-      // After hours on Saturday -> Sunday closed, next is Monday 09:30 AM
-      isOpen = false;
-      nextOpeningTime = '09:30 AM';
-      detailLabel = 'Callback Queued for 09:30 AM';
-    }
-  } else {
-    // Sunday (day === 0): Closed all day -> next is Monday 09:30 AM
-    isOpen = false;
-    nextOpeningTime = '09:30 AM';
-    detailLabel = 'Callback Queued for 09:30 AM';
-  }
-
-  const statusLabel = isOpen
-    ? 'Chambers Open · Partner Desk Active'
-    : `Chambers Closed · Callback Queued for ${nextOpeningTime}`;
+  const isOpen = true;
+  const nextOpeningTime = 'Open 24 Hours';
+  const detailLabel = 'Open 24 Hours';
+  const statusLabel = 'Chambers Open · 24 Hours Desk';
 
   return {
     isOpen,

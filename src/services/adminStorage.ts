@@ -1614,7 +1614,7 @@ export const adminStorage = {
           primary_location: saved.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
           google_maps_url: saved.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
           whatsapp_link: saved.whatsappLink || 'https://wa.me/917989453906',
-          opening_hours: saved.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+          opening_hours: saved.openingHours || 'Open 24 Hours (Mon - Sun)',
         };
         const firmStatsPayload = {
           happyClientsCount: saved.happyClientsCount,
@@ -1689,7 +1689,7 @@ export const adminStorage = {
           primary_location: merged.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
           google_maps_url: merged.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
           whatsapp_link: merged.whatsappLink || 'https://wa.me/917989453906',
-          opening_hours: merged.openingHours || 'Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only',
+          opening_hours: merged.openingHours || 'Open 24 Hours (Mon - Sun)',
         };
         const firmStatsPayload = {
           happyClientsCount: merged.happyClientsCount,

@@ -112,6 +112,7 @@ export interface FirmProfile {
     whatsappNumber: string;
     linkedinUrl?: string;
     whatsappLink: string;
+    whatsappShortLink?: string;
   };
   serviceFootprint: {
     city: string;
@@ -343,7 +344,8 @@ export const FIRM_DATA: FirmProfile = {
     region: "India (Pan-India Service Reach)",
     whatsappNumber: "+91 79894 53906",
     linkedinUrl: "https://www.linkedin.com/in/ca-kavitha-srj-770988199",
-    whatsappLink: "https://wa.me/917989453906?text=Hello%20CA%20Kavitha%20Vijay%20(Kavitha%20%26%20Associates)%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services."
+    whatsappLink: "https://wa.me/917989453906?text=Hello%20CA%20Kavitha%20Vijay%20(Kavitha%20%26%20Associates)%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.",
+    whatsappShortLink: "https://wa.me/message/TLBBLLCGLWYTJ1"
   },
   serviceFootprint: [
     { 

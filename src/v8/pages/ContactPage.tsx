@@ -63,15 +63,9 @@ export const ContactPage: React.FC = () => {
             openingHoursSpecification: [
               {
                 '@type': 'OpeningHoursSpecification',
-                dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-                opens: '09:30',
-                closes: '18:30',
-              },
-              {
-                '@type': 'OpeningHoursSpecification',
-                dayOfWeek: ['Saturday'],
-                opens: '10:00',
-                closes: '14:00',
+                dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                opens: '00:00',
+                closes: '23:59',
               },
             ],
             founder: {
@@ -310,16 +304,12 @@ export const ContactPage: React.FC = () => {
                       </div>
                       <div className="text-xs text-[#35271F] space-y-1.5 mt-2">
                         <div className="flex justify-between border-b border-[#D8D0BE]/60 pb-1">
-                          <span className="font-medium">Monday – Friday:</span>
-                          <span className="font-mono font-semibold text-[#071B14]">09:30 – 18:30 IST</span>
-                        </div>
-                        <div className="flex justify-between border-b border-[#D8D0BE]/60 pb-1">
-                          <span className="font-medium">Saturday:</span>
-                          <span className="font-mono font-semibold text-[#071B14]">10:00 – 14:00 IST</span>
+                          <span className="font-medium">Monday – Sunday:</span>
+                          <span className="font-mono font-semibold text-[#071B14]">Open 24 Hours</span>
                         </div>
                         <div className="flex justify-between pt-0.5">
-                          <span className="font-medium text-[#7E5E1E]">Sunday:</span>
-                          <span className="font-semibold text-[#7E5E1E]">Closed (By Prior Appointment for Urgent Scrutiny Matters)</span>
+                          <span className="font-medium text-[#7E5E1E]">In-Person Visits:</span>
+                          <span className="font-semibold text-[#7E5E1E]">By Prior Appointment</span>
                         </div>
                       </div>
                     </div>

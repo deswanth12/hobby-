@@ -211,7 +211,7 @@ async function processAssistantMessage(payload, clientIp = '127.0.0.1') {
     return {
       statusCode: 200,
       body: {
-        answer: "Thank you for contacting Kavitha & Associates. Our Tirupati chambers desk is available Monday to Saturday (9:30 AM – 7:30 PM IST) for direct consultations via WhatsApp or phone. Have a productive day.",
+        answer: "Thank you for contacting Kavitha & Associates. Our chambers consultation desk is available 24 hours (Monday to Sunday) for direct consultations via WhatsApp or phone. Have a productive day.",
         citations: [
           { title: 'Chambers Coordinates & Contact Desk', url: '/contact' }
         ],
@@ -237,7 +237,7 @@ async function processAssistantMessage(payload, clientIp = '127.0.0.1') {
     return {
       statusCode: 200,
       body: {
-        answer: "To consult directly with Managing Partner CA Kavitha Vijay or our professional team, you can connect with our Tirupati chambers via WhatsApp or direct phone. The chambers are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. Office hours are Monday to Saturday from 9:30 AM to 7:30 PM IST. Direct consultations are scheduled by prior appointment.",
+        answer: "To consult directly with Managing Partner CA Kavitha Vijay or our professional team, you can connect with our chambers via WhatsApp (+91 79894 53906) or direct phone (+91 96263 50900). The chambers are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. Consultation support is open 24 hours (Monday to Sunday). In-person visits are scheduled by prior appointment.",
         citations: [
           { title: 'Chambers Coordinates & Contact Desk', url: '/contact' },
           { title: 'Firm Leadership & Credentials', url: '/about' }

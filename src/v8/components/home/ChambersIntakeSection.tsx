@@ -168,7 +168,7 @@ export const ChambersIntakeSection: React.FC = () => {
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="flex items-center gap-1.5">
                       <Clock className="w-4 h-4 text-[#B49A64]" />
-                      <span>Mon–Fri: 09:30–18:30 | Sat: 10:00–14:00</span>
+                      <span>Open 24 Hours (Mon–Sun)</span>
                     </span>
                     <ChambersStatusIndicator variant="compact" theme="dark" showDetail={false} />
                   </div>

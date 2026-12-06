@@ -47,9 +47,9 @@ export const ContactPage: React.FC = () => {
           hasMap: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
           openingHoursSpecification: {
             '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-            opens: '09:30',
-            closes: '18:30'
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: '00:00',
+            closes: '23:59'
           }
         }}
       />
@@ -245,8 +245,8 @@ export const ContactPage: React.FC = () => {
                       <GeometricSymbol type="diamond" />
                       <span>OFFICE HOURS</span>
                     </span>
-                    <span className="font-semibold text-[#153F32] block">09:30 AM – 07:00 PM</span>
-                    <span className="text-[11px] text-[#525954]">Monday – Saturday</span>
+                    <span className="font-semibold text-[#153F32] block">Open 24 Hours</span>
+                    <span className="text-[11px] text-[#525954]">Monday – Sunday</span>
                   </div>
                   <div>
                     <span className="font-editorial-meta text-[10px] text-[#7E5E1E] uppercase tracking-wider block font-bold mb-0.5 flex items-center gap-1">
@@ -282,7 +282,7 @@ export const ContactPage: React.FC = () => {
                   </p>
                   <div className="flex items-center gap-2 text-[11px] text-[#525954] pt-0.5">
                     <Clock className="w-3.5 h-3.5 text-[#C3A66B]" />
-                    <span>Monday – Saturday: 9:30 AM – 6:30 PM IST</span>
+                    <span>Open 24 Hours (Mon – Sun)</span>
                   </div>
                   <div className="pt-2">
                     <a

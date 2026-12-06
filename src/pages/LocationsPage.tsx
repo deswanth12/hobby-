@@ -197,7 +197,7 @@ export const LocationsPage: React.FC = () => {
                   <div className="space-y-3 pt-4 border-t border-[#E8D5B5] text-xs font-editorial-body text-[#525954]">
                     <div className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C3A66B] shrink-0" />
-                      <span>Chambers Hours: Mon – Sat (9:30 AM – 7:00 PM)</span>
+                      <span>Chambers Hours: Open 24 Hours (Mon – Sun)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C3A66B] shrink-0" />

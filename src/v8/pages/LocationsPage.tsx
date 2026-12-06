@@ -105,7 +105,7 @@ export const LocationsPage: React.FC = () => {
             },
             hasMap: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
             telephone: '+919626350900',
-            openingHours: 'Mo-Sa 09:30-19:00',
+            openingHours: 'Mo-Su 00:00-23:59',
             aggregateRating: {
               '@type': 'AggregateRating',
               ratingValue: '5.0',
@@ -140,7 +140,7 @@ export const LocationsPage: React.FC = () => {
                 name: 'What are the consultation hours at Tirupati Chambers?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Chambers consultation hours are Monday through Saturday from 9:30 AM to 7:00 PM. Prior appointment booking is recommended.'
+                  text: 'Chambers consultation & inquiry support is Open 24 Hours (Monday through Sunday). Prior appointment booking is recommended for in-person visits.'
                 }
               }
             ]
@@ -278,10 +278,10 @@ export const LocationsPage: React.FC = () => {
                         <ChambersStatusIndicator variant="compact" theme="light" showDetail={false} />
                       </div>
                       <p className="font-editorial-body text-sm text-[#35271F] mt-0.5 font-medium">
-                        Monday – Saturday: 9:30 AM – 7:00 PM
+                        Monday – Sunday: Open 24 Hours
                       </p>
                       <p className="font-editorial-meta text-xs text-[#7E5E1E]">
-                        Sunday: Closed for statutory filings • Prior appointment recommended for in-person consultations.
+                        Prior appointment recommended for in-person chambers consultations.
                       </p>
                     </div>
                   </div>

@@ -177,6 +177,14 @@ export const Footer: React.FC = () => {
                   <a href="tel:+919542153906" className="hover:text-[#F1EBDD] transition-colors">
                     +91 95421 53906
                   </a>
+                  <a
+                    href={FIRM_DATA.contact.whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#F1EBDD] transition-colors text-emerald-300/90"
+                  >
+                    +91 79894 53906 (WhatsApp)
+                  </a>
                 </div>
               </div>
 

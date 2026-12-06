@@ -66,7 +66,7 @@ export const AdminSettingsPage: React.FC = () => {
   const [primaryLocation, setPrimaryLocation] = useState(firmData.contact.primaryLocation);
   const [googleMapsUrl, setGoogleMapsUrl] = useState(firmData.contact.googleMapsUrl);
   const [whatsappLink, setWhatsappLink] = useState(firmData.contact.whatsappLink);
-  const [openingHours, setOpeningHours] = useState('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
+  const [openingHours, setOpeningHours] = useState('Open 24 Hours (Mon - Sun)');
 
   // Public Firm Metrics & Industries states
   const [happyClientsCount, setHappyClientsCount] = useState<string>(() => String(firmData.stats.happyClientsCount));
@@ -227,7 +227,7 @@ export const AdminSettingsPage: React.FC = () => {
       setPrimaryLocation(BASELINE_FIRM_DATA.contact.primaryLocation);
       setGoogleMapsUrl(BASELINE_FIRM_DATA.contact.googleMapsUrl);
       setWhatsappLink(BASELINE_FIRM_DATA.contact.whatsappLink);
-      setOpeningHours('Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only');
+      setOpeningHours('Open 24 Hours (Mon - Sun)');
       setHappyClientsCount(String(BASELINE_FIRM_DATA.stats.happyClientsCount));
       setIndustriesCount(String(BASELINE_FIRM_DATA.stats.industriesCount));
       setPracticeCoverageLabel(BASELINE_FIRM_DATA.stats.practiceCoverageLabel);
@@ -477,7 +477,7 @@ export const AdminSettingsPage: React.FC = () => {
                       required
                       value={openingHours}
                       onChange={(e) => setOpeningHours(e.target.value)}
-                      placeholder="Mon - Sat: 9:30 AM - 7:30 PM | Sun: Closed / Prior Appointment Only"
+                      placeholder="Open 24 Hours (Mon - Sun)"
                       className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-medium"
                     />
                     <span className="text-[10px] text-gray-400 mt-1 block">Standard consultation timings in Tirupati chambers</span>

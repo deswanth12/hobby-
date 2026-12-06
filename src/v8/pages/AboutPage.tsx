@@ -609,9 +609,8 @@ export const AboutPage: React.FC = () => {
                     19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh 517501
                   </p>
                   <div className="pt-2 text-[11px] text-[#AAB4A0] border-t border-[#B49A64]/20 space-y-1">
-                    <p>Mon – Fri: 09:30 – 18:30 IST</p>
-                    <p>Saturday: 10:00 – 14:00 IST</p>
-                    <p className="text-[#B49A64] font-medium">Sunday: Prior Appointment Only</p>
+                    <p>Monday – Sunday: Open 24 Hours</p>
+                    <p className="text-[#B49A64] font-medium">Direct Consultation &amp; Urgent Scrutiny Support</p>
                   </div>
                 </div>
               </Reveal>
