@@ -171,20 +171,14 @@ export const Footer: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#B49A64] shrink-0" />
                 <div className="flex flex-col">
-                  <a href="tel:+919626350900" className="hover:text-[#F1EBDD] transition-colors">
-                    +91 96263 50900
+                  <a href={`tel:+${FIRM_DATA.contact.primaryPhoneClean}`} className="hover:text-[#F1EBDD] transition-colors">
+                    {FIRM_DATA.contact.primaryPhone}
                   </a>
-                  <a href="tel:+919542153906" className="hover:text-[#F1EBDD] transition-colors">
-                    +91 95421 53906
-                  </a>
-                  <a
-                    href={FIRM_DATA.contact.whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#F1EBDD] transition-colors text-emerald-300/90"
-                  >
-                    +91 79894 53906 (WhatsApp)
-                  </a>
+                  {FIRM_DATA.contact.secondaryPhone && (
+                    <a href={`tel:+${FIRM_DATA.contact.secondaryPhoneClean}`} className="hover:text-[#F1EBDD] transition-colors">
+                      {FIRM_DATA.contact.secondaryPhone}
+                    </a>
+                  )}
                 </div>
               </div>
 

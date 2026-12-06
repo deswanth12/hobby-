@@ -9,8 +9,8 @@ const DB_PATH = process.env.VERCEL ? VERCEL_TMP_PATH : DATA_DIR_PATH;
 // Baseline fallback data
 const BASELINE_DATA = {
   settings: {
-    primaryPhone: '+91 96263 50900',
-    secondaryPhone: '+91 95421 53906',
+    primaryPhone: '+91 79894 53906',
+    secondaryPhone: '+91 96263 50900',
     email: 'cakavithasrj@gmail.com',
     primaryLocation: '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
     googleMapsUrl: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',

@@ -430,7 +430,7 @@ export const AdminSettingsPage: React.FC = () => {
                         required
                         value={primaryPhone}
                         onChange={(e) => setPrimaryPhone(e.target.value)}
-                        placeholder="+91 96263 50900"
+                        placeholder="+91 79894 53906"
                         className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-medium"
                       />
                       <span className="text-[10px] text-gray-400 mt-1 block">Displayed on public header and quick call</span>
@@ -445,7 +445,7 @@ export const AdminSettingsPage: React.FC = () => {
                         type="text"
                         value={secondaryPhone}
                         onChange={(e) => setSecondaryPhone(e.target.value)}
-                        placeholder="+91 95421 53906"
+                        placeholder="+91 96263 50900"
                         className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-medium"
                       />
                       <span className="text-[10px] text-gray-400 mt-1 block">Alternative office landline or mobile</span>

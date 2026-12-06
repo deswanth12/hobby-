@@ -326,10 +326,10 @@ export const FIRM_DATA: FirmProfile = {
     }
   ],
   contact: {
-    primaryPhone: "+91 96263 50900",
-    primaryPhoneClean: "919626350900",
-    secondaryPhone: "+91 95421 53906",
-    secondaryPhoneClean: "919542153906",
+    primaryPhone: "+91 79894 53906",
+    primaryPhoneClean: "917989453906",
+    secondaryPhone: "+91 96263 50900",
+    secondaryPhoneClean: "919626350900",
     email: "cakavithasrj@gmail.com",
     primaryLocation: "19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India",
     streetAddress: "19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda",

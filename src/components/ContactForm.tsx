@@ -139,7 +139,7 @@ export const ContactForm: React.FC = () => {
         setSubmissionError(res.error || 'Failed to record consultation inquiry in practice register. Please contact our chambers directly.');
       }
     } catch {
-      setSubmissionError('Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 96263 50900).');
+      setSubmissionError('Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).');
     } finally {
       setIsSubmitting(false);
     }

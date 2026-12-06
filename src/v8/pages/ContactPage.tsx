@@ -29,7 +29,7 @@ export const ContactPage: React.FC = () => {
     <div className="bg-[#F1EBDD] text-[#071B14] min-h-screen page-reveal">
       <SEOHead
         title="Chambers Intake & Contact | Kavitha & Associates Chartered Accountants"
-        description="Reach Kavitha & Associates for pan-India CA & CMA advisory. Telephone (+91 96263 50900), WhatsApp (+91 79894 53906), email (cakavithasrj@gmail.com), and confidential brief registration."
+        description="Reach Kavitha & Associates for pan-India CA & CMA advisory. Telephone (+91 79894 53906 / +91 96263 50900), WhatsApp (+91 79894 53906), email (cakavithasrj@gmail.com), and confidential brief registration."
         canonicalPath="/contact"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -44,7 +44,7 @@ export const ContactPage: React.FC = () => {
             url: 'https://kavithaassociates.com/contact',
             logo: 'https://kavithaassociates.com/favicon.svg',
             image: 'https://kavithaassociates.com/brand/ka-google-cover-banner.svg',
-            telephone: '+919626350900',
+            telephone: '+917989453906',
             email: 'cakavithasrj@gmail.com',
             address: {
               '@type': 'PostalAddress',

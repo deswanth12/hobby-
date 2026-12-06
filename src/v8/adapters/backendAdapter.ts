@@ -388,7 +388,7 @@ export async function submitEnquiry(payload: EnquirySubmissionPayload): Promise<
   } catch {
     return {
       success: false,
-      error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 96263 50900).',
+      error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).',
     };
   }
 }

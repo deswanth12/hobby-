@@ -57,8 +57,8 @@ function generateLocalAnswer(query, chunks, options = {}) {
   const isGeneralServicesQuery = /(what\s+services|services\s+does|what\s+do\s+you\s+offer|practice\s+areas|practice\s+disciplines|explore\s+(our\s+)?services|all\s+services|corridors)/i.test(queryLower);
   const isServicesQuery = isAuditQuery || isDirectTaxQuery || isGstQuery || isCorporateQuery || isCfoQuery || isReraQuery || isGeneralServicesQuery || /service|offer|practice/i.test(queryLower);
 
-  const phoneUrl = 'tel:+919626350900';
-  const phoneDisplay = '+91 96263 50900';
+  const phoneUrl = 'tel:+917989453906';
+  const phoneDisplay = '+91 79894 53906';
 
   // --- 1. Firm Operating Philosophy & Engagement Methodology ---
   if (isPhilosophyQuery) {
@@ -95,7 +95,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
   // --- 3. Contact Coordinates & Chamber Office (Precedes general partner mentions if contact intent is present) ---
   if (isContactQuery && !isBioOrCredentialsQuery) {
     return {
-      answer: "The chambers of Kavitha & Associates are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. You can contact the firm by phone at +91 96263 50900 or +91 95421 53906, or by email at cakavithasrj@gmail.com. Consultation support is open 24 hours (Monday to Sunday). In-person consultations are scheduled by prior appointment.",
+      answer: "The chambers of Kavitha & Associates are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. You can contact the firm by phone at +91 79894 53906 or +91 96263 50900, or by email at cakavithasrj@gmail.com. Consultation support is open 24 hours (Monday to Sunday). In-person consultations are scheduled by prior appointment.",
       status: 'answered',
       handoff: {
         available: true,
@@ -125,7 +125,7 @@ function generateLocalAnswer(query, chunks, options = {}) {
   // --- 5. Contact Coordinates & Chamber Office (Fallback if not caught earlier) ---
   if (isContactQuery) {
     return {
-      answer: "The chambers of Kavitha & Associates are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. You can contact the firm by phone at +91 96263 50900 or +91 95421 53906, or by email at cakavithasrj@gmail.com. Consultation support is open 24 hours (Monday to Sunday). In-person consultations are scheduled by prior appointment.",
+      answer: "The chambers of Kavitha & Associates are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. You can contact the firm by phone at +91 79894 53906 or +91 96263 50900, or by email at cakavithasrj@gmail.com. Consultation support is open 24 hours (Monday to Sunday). In-person consultations are scheduled by prior appointment.",
       status: 'answered',
       handoff: {
         available: true,

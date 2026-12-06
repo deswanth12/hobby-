@@ -16,7 +16,7 @@ export const MobileActionBar: React.FC<MobileActionBarProps> = ({ onOpenChecklis
   const isReduced = useReducedMotion();
 
   const dynamicWhatsAppUrl = getRouteWhatsAppUrl(location.pathname);
-  const cleanPhone = (firmData.contact.primaryPhoneClean || '919626350900').replace(/[^0-9]/g, '');
+  const cleanPhone = (firmData.contact.primaryPhoneClean || '917989453906').replace(/[^0-9]/g, '');
 
   const handleConsultClick = () => {
     if (location.pathname === '/') {

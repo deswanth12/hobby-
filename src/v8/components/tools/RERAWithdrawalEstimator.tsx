@@ -107,7 +107,7 @@ State Jurisdiction: Andhra Pradesh Real Estate Regulatory Authority (AP RERA)
 • NET ELIGIBLE CURRENT TRANCHE WITHDRAWAL: ₹${calculation.netEligibleCurrentWithdrawal.toLocaleString('en-IN')}
 
 Statutory Governance: CA Form 3 Certificate requires independent verification of passbook, vouchers, and mandatory UDIN.
-Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
+Principal Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`;
 
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
 

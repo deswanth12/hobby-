@@ -72,9 +72,9 @@ export const FirmAssistantWidget: React.FC = () => {
         handoff: {
           available: true,
           label: 'WhatsApp Chambers',
-          whatsappUrl: 'https://wa.me/919626350900?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates), I would like to schedule a statutory consultation.'),
-          phoneUrl: 'tel:+919626350900',
-          phoneDisplay: '+91 96263 50900'
+          whatsappUrl: 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates), I would like to schedule a statutory consultation.'),
+          phoneUrl: 'tel:+917989453906',
+          phoneDisplay: '+91 79894 53906'
         }
       };
       setMessages((prev) => [...prev, errorMsg]);

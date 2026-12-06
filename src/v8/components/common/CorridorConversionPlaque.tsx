@@ -17,7 +17,7 @@ export const CorridorConversionPlaque: React.FC<CorridorConversionPlaqueProps> =
   className = ''
 }) => {
   const whatsappUrl = getRouteWhatsAppUrl(typeof window !== 'undefined' ? window.location.pathname : '', serviceTitle);
-  const cleanPhone = (FIRM_DATA.contact.primaryPhoneClean || '919626350900').replace(/[^0-9]/g, '');
+  const cleanPhone = (FIRM_DATA.contact.primaryPhoneClean || '917989453906').replace(/[^0-9]/g, '');
 
   return (
     <section 
@@ -106,7 +106,7 @@ export const CorridorConversionPlaque: React.FC<CorridorConversionPlaqueProps> =
             className="btn-tactile inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#071B14] hover:bg-[#183529] text-[#D8D0BE] border border-[#B49A64]/30 text-xs font-semibold transition-colors motion-reduce:transition-none min-h-[44px]"
           >
             <Phone className="w-4 h-4 text-[#B49A64]" />
-            <span>Call Chambers (+91 96263 50900)</span>
+            <span>Call Chambers (+91 79894 53906)</span>
           </a>
         </div>
       </div>

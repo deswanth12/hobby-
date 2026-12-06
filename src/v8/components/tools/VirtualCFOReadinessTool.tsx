@@ -137,7 +137,7 @@ Evaluation: ${assessment.cmaDescription}
 Executive Advisory Pedigree:
 CA Kavitha Vijay, B.Com, CA, CMA AIR 49 (ICMAI)
 Former Big 4 Assurance (Deloitte Haskins & Sells) & Corporate Finance (Ford Motor Co.)
-Principal Chambers: Bairagi Patteda, Tirupati · +91 96263 50900`;
+Principal Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`;
 
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
 

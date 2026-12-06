@@ -234,20 +234,20 @@ export const adminStorage = {
         const errJson = await res.json().catch(() => ({}));
         return { 
           success: false, 
-          error: errJson.error || 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 96263 50900).' 
+          error: errJson.error || 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).' 
         };
       }
     } catch {
       return {
         success: false,
-        error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 96263 50900).'
+        error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).'
       };
     }
 
     if (!rec || !rec.id) {
       return {
         success: false,
-        error: 'Chambers consultation server did not return a valid consultation reference. Please connect directly via WhatsApp or telephone (+91 96263 50900).'
+        error: 'Chambers consultation server did not return a valid consultation reference. Please connect directly via WhatsApp or telephone (+91 79894 53906).'
       };
     }
 
@@ -1608,7 +1608,7 @@ export const adminStorage = {
       if (isSupabaseConfigured() && supabase) {
         const baseRow = {
           id: 'primary',
-          primary_phone: saved.primaryPhone || '+91 96263 50900',
+          primary_phone: saved.primaryPhone || '+91 79894 53906',
           secondary_phone: saved.secondaryPhone,
           email: saved.email || 'cakavithasrj@gmail.com',
           primary_location: saved.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
@@ -1683,7 +1683,7 @@ export const adminStorage = {
       if (isSupabaseConfigured() && supabase) {
         const baseRow = {
           id: 'primary',
-          primary_phone: merged.primaryPhone || '+91 96263 50900',
+          primary_phone: merged.primaryPhone || '+91 79894 53906',
           secondary_phone: merged.secondaryPhone,
           email: merged.email || 'cakavithasrj@gmail.com',
           primary_location: merged.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',

@@ -260,7 +260,7 @@ export const StatutoryChecklistModal: React.FC<ChecklistModalProps> = ({
   // WhatsApp review link prefilled with client's checked status
   const pendingItems = currentList.filter(item => !checkedItems[item.id]);
   const waReviewMessage = `Hello CA Kavitha Vijay (Kavitha & Associates),\n\nI have reviewed the *${currentTabTitle}* on your website.\n\nReadiness Score: ${completedCount}/${currentList.length} items (${percentage}% complete).\n\nPending Items requiring Chambers assistance:\n${pendingItems.map((p, idx) => `${idx + 1}. ${p.label}`).join('\n')}\n\nPlease advise on next steps.`;
-  const cleanPhone = (FIRM_DATA.contact.primaryPhoneClean || '919626350900').replace(/[^0-9]/g, '');
+  const cleanPhone = (FIRM_DATA.contact.primaryPhoneClean || '917989453906').replace(/[^0-9]/g, '');
   const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waReviewMessage)}`;
 
   return createPortal(

@@ -1,12 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { 
-  ShieldCheck, 
   CheckCircle2, 
-  TrendingUp, 
-  Lock, 
-  Compass,
   Phone,
-  MessageSquare
+  MessageSquare,
+  Home,
+  ChevronRight
 } from 'lucide-react';
 import { SEOHead } from '../../components/SEOHead';
 import { LeadershipProfile } from '../components/about/LeadershipProfile';
@@ -15,11 +14,11 @@ import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { useFirmProfile } from '../adapters/backendAdapter';
 import { DotGrid, ArchitecturalLines, DecorativeLayer } from '../components/decorative';
-import { Reveal, StaggerContainer, StaggerItem, AnimatedDivider, CountUp } from '../components/animation';
+import { Reveal, CountUp } from '../components/animation';
 
 export const AboutPage: React.FC = () => {
   const firmProfile = useFirmProfile();
-  const { contact } = firmProfile;
+  const { contact, stats } = firmProfile;
 
   return (
     <div className="bg-[#F1EBDD] text-[#071B14] min-h-screen page-reveal">
@@ -49,7 +48,7 @@ export const AboutPage: React.FC = () => {
               name: 'Kavitha & Associates',
               legalName: 'Kavitha & Associates Chartered Accountants',
               description: 'Independent Chartered Accountancy practice in Tirupati providing statutory audit, direct tax litigation, GST advisory, and corporate financial governance.',
-              telephone: '+919626350900',
+              telephone: '+917989453906',
               email: 'cakavithasrj@gmail.com',
               address: {
                 '@type': 'PostalAddress',
@@ -100,29 +99,58 @@ export const AboutPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <Reveal delay={60} duration={650}>
             <div className="max-w-3xl space-y-4">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <Badge variant="kicker">ABOUT THE FIRM</Badge>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-[#B49A64]" />
-                <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider uppercase">
-                  PRACTICE FOUNDED ON STATUTORY RIGOUR
-                </span>
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#AAB4A0] font-editorial-meta">
+                <Link to="/" className="hover:text-[#F1EBDD] transition-colors flex items-center gap-1 min-h-[44px] sm:min-h-0">
+                  <Home className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Home</span>
+                </Link>
+                <ChevronRight className="w-3 h-3 text-[#B49A64]" aria-hidden="true" />
+                <span className="text-[#F1EBDD] font-semibold">About the Firm</span>
+              </nav>
+
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <Badge variant="kicker">ABOUT THE FIRM</Badge>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B241C] border border-[#B49A64]/30 shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-[#B49A64]" />
+                  <span className="text-[10px] sm:text-xs font-semibold text-[#B49A64] tracking-wider uppercase">
+                    PRACTICE FOUNDED ON STATUTORY RIGOUR
+                  </span>
+                </div>
+              </div>
+
+              <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-[1.15]">
+                Chambers Background &amp; Institutional Heritage
+              </h1>
+
+              <p className="font-editorial-body text-sm sm:text-base text-[#D8D0BE] leading-relaxed border-l-2 border-[#B49A64]/50 pl-4">
+                Kavitha &amp; Associates is an independent Chartered Accountancy practice led by CA Kavitha Vijay and Managing Partner Vijay. Drawing upon over a decade of verified corporate audit and cost controllership experience, our practice provides partner-supervised statutory auditing, taxation compliance, and financial advisory services to enterprises and emerging businesses across India.
+              </p>
+
+              {/* About Double-Rule Accent */}
+              <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3.5 opacity-60" />
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Button
+                  to="/contact"
+                  variant="primary-bronze"
+                  size="md"
+                  showArrow
+                  className="min-h-[44px]"
+                >
+                  Schedule Consultation
+                </Button>
+                <Button
+                  to="/leadership"
+                  variant="secondary-outline"
+                  size="md"
+                  className="min-h-[44px] bg-transparent text-[#F1EBDD] border-[#B49A64]/50 hover:bg-[#183529]"
+                >
+                  Meet Senior Leadership
+                </Button>
               </div>
             </div>
-
-            <h1 className="font-editorial-h1 text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#F1EBDD] leading-[1.15]">
-              Chambers Background &amp; Institutional Heritage
-            </h1>
-
-            <p className="font-editorial-body text-sm sm:text-base text-[#D8D0BE] leading-relaxed border-l-2 border-[#B49A64]/50 pl-4">
-              Kavitha &amp; Associates is an independent Chartered Accountancy practice led by CA Kavitha Vijay and Managing Partner Vijay. Drawing upon over a decade of verified corporate audit and cost controllership experience, our practice provides partner-supervised statutory auditing, taxation compliance, and financial advisory services to enterprises and emerging businesses across India.
-            </p>
-
-            {/* About Double-Rule Accent */}
-            <ArchitecturalLines type="double-rule" variant="bronze" length="100px" className="my-3.5 opacity-60" />
-          </div>
-        </Reveal>
-      </div>
+          </Reveal>
+        </div>
       </section>
 
       {/* ---------------------------------------------------------------------
@@ -144,11 +172,7 @@ export const AboutPage: React.FC = () => {
                   </h2>
 
                   <p className="font-editorial-body text-sm text-[#35271F] leading-relaxed">
-                    Founded with a conviction that statutory accounting requires meticulous technical rigor and ethical discipline, Kavitha &amp; Associates delivers partner-supervised counsel designed to withstand regulatory review and departmental scrutiny. Drawing on more than 10 years of individual professional experience advising growth enterprises and corporate groups across India, our practice emphasizes thorough documentation, defensible tax reporting, and reliable corporate governance.
-                  </p>
-
-                  <p className="font-editorial-body text-sm text-[#35271F] leading-relaxed">
-                    Our practice is distinguished by its unique dual-qualification heritage: Senior Partner CA Kavitha Vijay holds credentials as both a Chartered Accountant (ICAI) and a Cost and Management Accountant with All India Rank 49 (AIR 49), conferred by The Institute of Cost Accountants of India (ICMAI). This integrated perspective allows our clients to secure statutory defensibility while optimizing operating margins and internal financial controls.
+                    Kavitha &amp; Associates delivers partner-supervised statutory audits, taxation, and financial governance for businesses across India—combining Big 4 (Deloitte) and corporate controllership (Ford Motor Company) experience with Senior Partner CA Kavitha Vijay&apos;s dual credentials as a Chartered Accountant (ICAI) and Cost &amp; Management Accountant with All India Rank 49 (AIR 49, The Institute of Cost Accountants of India — ICMAI).
                   </p>
 
                   <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -196,12 +220,27 @@ export const AboutPage: React.FC = () => {
                     </div>
 
                     <div className="space-y-4">
+                      <div className="grid grid-cols-3 gap-2.5 pb-4 border-b border-[#D8D0BE]">
+                        <div className="p-2.5 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] text-center">
+                          <CountUp value={stats.happyClientsCount} suffix="+" durationMs={950} className="text-lg font-bold text-[#071B14] block" />
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#7E5E1E] font-semibold">Happy Clients</span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] text-center">
+                          <CountUp value={stats.corporateAuditsCount} suffix="+" durationMs={950} className="text-lg font-bold text-[#071B14] block" />
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#7E5E1E] font-semibold">Audits</span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[#F1EBDD] border border-[#D8D0BE] text-center">
+                          <CountUp value={stats.industriesCount} suffix="+" durationMs={950} className="text-lg font-bold text-[#071B14] block" />
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#7E5E1E] font-semibold">Industries</span>
+                        </div>
+                      </div>
+
                       <div className="flex items-start justify-between border-b border-[#D8D0BE]/60 pb-3">
                         <div>
                           <strong className="block font-serif text-sm text-[#071B14]">Partner Career Experience</strong>
                           <span className="text-xs text-[#525954]">Big 4 &amp; Corporate Controllership</span>
                         </div>
-                        <CountUp value={10} suffix="+ Years" durationMs={950} className="text-base font-bold text-[#183529]" />
+                        <CountUp value={stats.yearsExperience} suffix="+ Years" durationMs={950} className="text-base font-bold text-[#183529]" />
                       </div>
 
                       <div className="flex items-start justify-between border-b border-[#D8D0BE]/60 pb-3">
@@ -238,123 +277,9 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* ---------------------------------------------------------------------
-          Section 3: Core Firm Values (4 Pillars)
+          Section 3: Leadership Dossier (CA Kavitha Vijay & Vijay)
           --------------------------------------------------------------------- */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#FAF7F0] border-b border-[#D8D0BE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal delay={60} duration={650}>
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-              <span className="text-xs font-semibold text-[#7E5E1E] font-mono uppercase tracking-wider block mb-2">
-                GOVERNANCE PILLARS
-              </span>
-              <h2 className="font-editorial-h2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#071B14]">
-                Four Foundational Commitments of Our Chambers
-              </h2>
-              <p className="font-editorial-body text-xs sm:text-sm text-[#525954] mt-3">
-                Every mandate undertaken by our firm is governed by four professional standards designed to protect clients through statutory precision and ethical rigor.
-              </p>
-              <AnimatedDivider variant="bronze" hasEndpointDots length="120px" className="mx-auto mt-4" />
-            </div>
-          </Reveal>
-
-          <StaggerContainer staggerMs={80} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            {/* Pillar 1 */}
-            <StaggerItem index={0} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
-                    <ShieldCheck className="w-5 h-5 text-[#B49A64]" />
-                  </div>
-                  <span className="font-mono text-[11px] font-bold text-[#7E5E1E] block uppercase tracking-wider">
-                    PILLAR 01
-                  </span>
-                  <h3 className="font-editorial-h3 text-lg font-serif font-bold text-[#071B14] leading-snug">
-                    Statutory Precision &amp; Defensible Reporting
-                  </h3>
-                  <p className="font-editorial-body text-xs text-[#35271F] leading-relaxed">
-                    Every computation, disclosure, audit opinion, and tax position is prepared strictly in accordance with applicable accounting standards and statutory provisions, designed to withstand regulatory review.
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-            {/* Pillar 2 */}
-            <StaggerItem index={1} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
-                    <Compass className="w-5 h-5 text-[#B49A64]" />
-                  </div>
-                  <span className="font-mono text-[11px] font-bold text-[#7E5E1E] block uppercase tracking-wider">
-                    PILLAR 02
-                  </span>
-                  <h3 className="font-editorial-h3 text-lg font-serif font-bold text-[#071B14] leading-snug">
-                    Principal-Led Engagement (Direct Partner Oversight)
-                  </h3>
-                  <p className="font-editorial-body text-xs text-[#35271F] leading-relaxed">
-                    Clients interface directly with CA Kavitha Vijay. We reject junior-staff delegation models to ensure nuanced senior fiscal judgment is applied to every client matter.
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-            {/* Pillar 3 */}
-            <StaggerItem index={2} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
-                    <TrendingUp className="w-5 h-5 text-[#B49A64]" />
-                  </div>
-                  <span className="font-mono text-[11px] font-bold text-[#7E5E1E] block uppercase tracking-wider">
-                    PILLAR 03
-                  </span>
-                  <h3 className="font-editorial-h3 text-lg font-serif font-bold text-[#071B14] leading-snug">
-                    Proactive Regulatory Foresight &amp; Notice Mitigation
-                  </h3>
-                  <p className="font-editorial-body text-xs text-[#35271F] leading-relaxed">
-                    We resolve reconciliation variances, AIS/TIS mismatches, and GST 2B discrepancies before statutory notices are triggered, insulating enterprises from penal interest.
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-            {/* Pillar 4 */}
-            <StaggerItem index={3} distance={18} durationMs={550}>
-              <div className="h-full p-6 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] flex flex-col justify-between shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#B49A64] flex items-center justify-center shadow-xs">
-                    <Lock className="w-5 h-5 text-[#B49A64]" />
-                  </div>
-                  <span className="font-mono text-[11px] font-bold text-[#7E5E1E] block uppercase tracking-wider">
-                    PILLAR 04
-                  </span>
-                  <h3 className="font-editorial-h3 text-lg font-serif font-bold text-[#071B14] leading-snug">
-                    Radical Transparency &amp; Clean Independence
-                  </h3>
-                  <p className="font-editorial-body text-xs text-[#35271F] leading-relaxed">
-                    Uncompromising adherence to ICAI ethical standards with zero commercial conflicts of interest, upfront fee schedules, and confidential client document protection.
-                  </p>
-                </div>
-              </div>
-            </StaggerItem>
-
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------------
-          Section 4: Leadership Dossier (CA Kavitha Vijay)
-          --------------------------------------------------------------------- */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-[#F1EBDD] border-b border-[#D8D0BE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal delay={60} duration={650}>
             <div className="mb-8">
@@ -362,11 +287,8 @@ export const AboutPage: React.FC = () => {
                 SENIOR LEADERSHIP
               </span>
               <h2 className="font-editorial-h2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#071B14]">
-                Leadership Profile &amp; Verified Professional Credentials
+                Leadership Profile &amp; Verified Credentials
               </h2>
-              <p className="font-editorial-body text-xs sm:text-sm text-[#525954] mt-2 max-w-3xl">
-                Partner profile presenting verified educational qualifications, Big 4 audit pedigree, and institutional honors in strict accordance with the ICAI disclosure guidelines and R4 privacy standards.
-              </p>
             </div>
           </Reveal>
 
@@ -431,112 +353,7 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* ---------------------------------------------------------------------
-          Section 5: Dual Competence Advantage Matrix (ICAI + ICMAI)
-          --------------------------------------------------------------------- */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-[#FAF7F0] border-b border-[#D8D0BE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal delay={60} duration={650}>
-            <div className="max-w-3xl mb-10">
-              <span className="text-xs font-semibold text-[#7E5E1E] font-mono uppercase tracking-wider block mb-1">
-                THE DUAL QUALIFICATION ADVANTAGE
-              </span>
-              <h2 className="font-editorial-h2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#071B14]">
-                Integrated ICAI (Chartered) &amp; ICMAI (Cost) Governance
-              </h2>
-              <p className="font-editorial-body text-xs sm:text-sm text-[#525954] mt-2">
-                Most enterprises engage external auditors solely for statutory compliance while lacking cost accounting insight. Our chambers combine both competencies to ensure total regulatory defensibility paired with sharp operating margin control.
-              </p>
-            </div>
-          </Reveal>
-
-          <StaggerContainer staggerMs={90} className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            {/* ICAI Discipline Card */}
-            <StaggerItem index={0} distance={20} durationMs={600}>
-              <div className="h-full p-6 sm:p-8 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] space-y-5 shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <div className="flex items-center justify-between border-b border-[#D8D0BE] pb-4">
-                  <div>
-                    <span className="font-mono text-xs font-bold text-[#183529] uppercase tracking-wider block">
-                      STATUTORY PILLAR
-                    </span>
-                    <h3 className="font-editorial-h3 text-xl font-serif font-bold text-[#071B14] mt-0.5">
-                      Chartered Accountancy (ICAI)
-                    </h3>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-[#183529] text-[#F1EBDD] flex items-center justify-center font-serif font-bold text-sm">
-                    CA
-                  </div>
-                </div>
-
-                <ul className="space-y-3 text-xs sm:text-sm text-[#35271F]">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#183529] shrink-0 mt-0.5" />
-                    <span>Mandatory Statutory Audit under Companies Act 2013 and CARO 2020 reporting.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#183529] shrink-0 mt-0.5" />
-                    <span>Section 44AB Tax Audits, Section 115BAA corporate tax, and faceless assessment defense.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#183529] shrink-0 mt-0.5" />
-                    <span>Comprehensive GST Annual Returns (GSTR-9/9C) and Input Tax Credit (ITC 2B) audits.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#183529] shrink-0 mt-0.5" />
-                    <span>True and fair financial reporting providing regulatory stakeholders and financial institutions statutory assurance in accordance with ICAI Standards on Auditing.</span>
-                  </li>
-                </ul>
-              </div>
-            </StaggerItem>
-
-            {/* ICMAI Discipline Card */}
-            <StaggerItem index={1} distance={20} durationMs={600}>
-              <div className="h-full p-6 sm:p-8 rounded-2xl bg-[#F1EBDD] border border-[#D8D0BE] space-y-5 shadow-xs relative overflow-hidden surface-sheen card-service-ledger group transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <span className="corner-bracket corner-bracket-tl opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <span className="corner-bracket corner-bracket-br opacity-35 group-hover:opacity-85 transition-opacity duration-300 motion-reduce:transition-none" aria-hidden="true" />
-                <div className="flex items-center justify-between border-b border-[#D8D0BE] pb-4">
-                  <div>
-                    <span className="font-mono text-xs font-bold text-[#7E5E1E] uppercase tracking-wider block">
-                      OPERATIONAL PILLAR
-                    </span>
-                    <h3 className="font-editorial-h3 text-xl font-serif font-bold text-[#071B14] mt-0.5">
-                      Cost &amp; Management (ICMAI AIR 49)
-                    </h3>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-[#7E5E1E] text-[#F1EBDD] flex items-center justify-center font-serif font-bold text-sm">
-                    CMA
-                  </div>
-                </div>
-
-                <ul className="space-y-3 text-xs sm:text-sm text-[#35271F]">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#7E5E1E] shrink-0 mt-0.5" />
-                    <span>Granular unit cost modeling, cost allocation keys, and inventory valuation (Ind AS 2).</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#7E5E1E] shrink-0 mt-0.5" />
-                    <span>Internal Financial Controls over Financial Reporting (ICFR) diagnostic testing.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#7E5E1E] shrink-0 mt-0.5" />
-                    <span>Working capital optimization, operating cash flow forecasts, and bank CMA data preparation.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#7E5E1E] shrink-0 mt-0.5" />
-                    <span>Conferred All India Rank 49 (AIR 49) in CMA Intermediate by The Institute of Cost Accountants of India (ICMAI).</span>
-                  </li>
-                </ul>
-              </div>
-            </StaggerItem>
-
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------------
-          Section 6: Chambers Coordinates & Consultation CTA
+          Section 4: Chambers Coordinates & Consultation CTA
           --------------------------------------------------------------------- */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#071B14] text-[#F1EBDD] border-b border-[#B49A64]/20 relative overflow-hidden texture-architectural-lines">
         {/* About Page Ambient Decorative Layer */}
@@ -559,10 +376,10 @@ export const AboutPage: React.FC = () => {
                     CHAMBERS INTAKE &amp; ENGAGEMENT
                   </span>
                   <h2 className="font-editorial-h2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#F1EBDD]">
-                    Consult Our Practicing Desk in Tirupati
+                    Consult Our Partner-Led Chambers
                   </h2>
                   <p className="font-editorial-body text-xs sm:text-sm text-[#D8D0BE] max-w-2xl leading-relaxed">
-                    Whether you require partner-supervised statutory audit certification, corporate tax restructuring, or proactive response to a regulatory notice, our practicing chambers in Tirupati are at your service.
+                    Whether you require partner-supervised statutory audit certification, corporate tax restructuring, or proactive response to a regulatory notice, our Tirupati chambers and Pan-India advisory desk are at your service.
                   </p>
 
                   <div className="flex flex-wrap items-center gap-4 pt-2">

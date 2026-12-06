@@ -76,11 +76,11 @@ check(
 // 5. Telecommunications & Contact Channels
 check(
   footerCode.includes('primaryPhoneClean') && footerCode.includes('primaryPhone'),
-  'Footer renders click-to-call link for primary chambers phone +91 96263 50900'
+  'Footer renders click-to-call link for primary chambers phone +91 79894 53906'
 );
 check(
   footerCode.includes('secondaryPhoneClean') && footerCode.includes('secondaryPhone'),
-  'Footer renders click-to-call link for secondary chambers phone +91 95421 53906'
+  'Footer renders click-to-call link for secondary chambers phone +91 96263 50900'
 );
 check(
   footerCode.includes('mailto:') && footerCode.includes('email'),
