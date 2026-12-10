@@ -77,7 +77,7 @@ export const GSTCalculator: React.FC = () => {
       `• Total Statutory Dues: ₹${result.totalPayableLiability.toLocaleString('en-IN')}\n` +
       `Could I schedule a review of our pending GST returns?`
   );
-  const whatsappNumberClean = (FIRM_DATA.contact.whatsappNumber || '917989453906').replace(/[^0-9]/g, '');
+  const whatsappNumberClean = (FIRM_DATA.contact.whatsappNumber || '917569973906').replace(/[^0-9]/g, '');
   const whatsappHref = `https://wa.me/${whatsappNumberClean}?text=${whatsappText}`;
 
   return (

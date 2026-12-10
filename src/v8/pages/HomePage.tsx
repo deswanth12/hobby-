@@ -26,7 +26,7 @@ export const HomePage: React.FC = () => {
             url: 'https://kavithaassociates.com/',
             logo: 'https://kavithaassociates.com/favicon.svg',
             image: 'https://kavithaassociates.com/brand/ka-google-cover-banner.svg',
-            telephone: '+917989453906',
+            telephone: '+917569973906',
             email: 'cakavithasrj@gmail.com',
             address: {
               '@type': 'PostalAddress',

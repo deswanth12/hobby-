@@ -139,7 +139,7 @@ export const ContactForm: React.FC = () => {
         setSubmissionError(res.error || 'Failed to record consultation inquiry in practice register. Please contact our chambers directly.');
       }
     } catch {
-      setSubmissionError('Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).');
+      setSubmissionError('Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 75699 73906).');
     } finally {
       setIsSubmitting(false);
     }
@@ -147,7 +147,7 @@ export const ContactForm: React.FC = () => {
 
   const generateWhatsAppUrl = () => {
     const text = `Hello CA Kavitha Vijay (Kavitha & Associates),\n\nEnquiry Ref: ${savedRecord?.id || 'DIRECT'}\nName: ${formData.fullName}\nEntity Type: ${formData.entityType}\nOrganization: ${formData.organization || 'Individual'}\nPhone: ${formData.phone}\nService Required: ${formData.serviceCategory}\nLocation: ${formData.city}\nUrgency: ${formData.urgency}\n\nRequirement Summary:\n${formData.message}`;
-    return `https://wa.me/917989453906?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/917569973906?text=${encodeURIComponent(text)}`;
   };
 
   const handleReset = () => {

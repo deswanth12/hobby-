@@ -107,7 +107,7 @@ State Jurisdiction: Andhra Pradesh Real Estate Regulatory Authority (AP RERA)
 • NET ELIGIBLE CURRENT TRANCHE WITHDRAWAL: ₹${calculation.netEligibleCurrentWithdrawal.toLocaleString('en-IN')}
 
 Statutory Governance: CA Form 3 Certificate requires independent verification of passbook, vouchers, and mandatory UDIN.
-Principal Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`;
+Principal Chambers: Bairagi Patteda, Tirupati · +91 75699 73906`;
 
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
 
@@ -134,7 +134,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`;
 
   const handleWhatsAppConsult = () => {
     const text = `Hello CA Kavitha Vijay, I ran an assessment on your RERA Escrow Calculator:\n• Total Estimated Project Cost: ₹${(calculation.totalEstimatedCost / 10000000).toFixed(2)} Cr\n• Incurred Cost Completion: ${calculation.costCompletionPct.toFixed(1)}%\n• Total 70% Escrow Receipts: ₹${(total70EscrowReceipts / 10000000).toFixed(2)} Cr\n• Net Eligible Current Withdrawal: ₹${calculation.netEligibleCurrentWithdrawal.toLocaleString('en-IN')}\n\nOur development firm requests partner inspection and Form 3 CA certificate issuance.`;
-    window.open(`https://wa.me/917989453906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/917569973906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

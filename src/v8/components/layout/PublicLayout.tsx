@@ -7,6 +7,7 @@ import { MobileDrawer } from './MobileDrawer';
 import { FloatingWhatsApp } from './FloatingWhatsApp';
 import { MobileActionBar } from './MobileActionBar';
 import { BackToTop } from './BackToTop';
+import { CookieConsentBanner } from './CookieConsentBanner';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { StatutoryChecklistModal } from '../common/StatutoryChecklistModal';
 import { FirmAssistantWidget } from '../assistant/FirmAssistantWidget';
@@ -47,6 +48,7 @@ export const PublicLayout: React.FC = () => {
       <MobileActionBar onOpenChecklist={() => setIsChecklistOpen(true)} />
       <StatutoryChecklistModal isOpen={isChecklistOpen} onClose={() => setIsChecklistOpen(false)} />
       <BackToTop />
+      <CookieConsentBanner />
       <FirmAssistantWidget />
     </div>
   );

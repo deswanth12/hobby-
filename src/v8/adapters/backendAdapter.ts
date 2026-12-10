@@ -193,7 +193,7 @@ export function checkAntiSpam(payload: EnquirySubmissionPayload, minVelocityMs: 
  */
 export function generateWhatsAppUrl(options: WhatsAppUrlOptions = {}): string {
   const firmProfile = getFirmProfile();
-  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 79894 53906';
+  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 75699 73906';
   const cleanPhone = rawNumber.replace(/[^0-9]/g, '');
 
   if (options.customMessage) {
@@ -237,7 +237,7 @@ export function generateWhatsAppUrl(options: WhatsAppUrlOptions = {}): string {
  */
 export function getRouteWhatsAppUrl(pathname: string = '', extraContext?: string): string {
   const firmProfile = getFirmProfile();
-  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 79894 53906';
+  const rawNumber = firmProfile.contact?.whatsappNumber || '+91 75699 73906';
   const cleanPhone = rawNumber.replace(/[^0-9]/g, '');
   const path = (pathname || '').toLowerCase().trim();
 
@@ -388,7 +388,7 @@ export async function submitEnquiry(payload: EnquirySubmissionPayload): Promise<
   } catch {
     return {
       success: false,
-      error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).',
+      error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 75699 73906).',
     };
   }
 }

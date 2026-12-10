@@ -104,7 +104,7 @@ export const LocationsPage: React.FC = () => {
               longitude: 79.418046
             },
             hasMap: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-            telephone: '+917989453906',
+            telephone: '+917569973906',
             openingHours: 'Mo-Su 00:00-23:59',
             aggregateRating: {
               '@type': 'AggregateRating',

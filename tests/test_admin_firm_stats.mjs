@@ -66,13 +66,13 @@ const locationsSrc = fs.readFileSync(path.resolve('src/v8/pages/LocationsPage.ts
 assert.ok(locationsSrc.includes('firm.stats.industriesCount'), 'LocationsPage must read industriesCount dynamically');
 console.log('  ✔ HeroSection & LocationsPage dynamic stat wiring verified');
 
-// 4. Verify backend baseline & WhatsApp/phone configuration (primary +91 79894 53906, secondary +91 96263 50900)
+// 4. Verify backend baseline & WhatsApp/phone configuration (primary +91 75699 73906, secondary +91 96263 50900)
 const dbSrc = fs.readFileSync(path.resolve('server/db.cjs'), 'utf8');
 assert.ok(dbSrc.includes('happyClientsCount: 5000'), 'server/db.cjs baseline missing happyClientsCount: 5000');
 assert.ok(dbSrc.includes('industriesCount: 100'), 'server/db.cjs baseline missing industriesCount: 100');
-assert.ok(dbSrc.includes("primaryPhone: '+91 79894 53906'"), 'Primary phone must be +91 79894 53906');
+assert.ok(dbSrc.includes("primaryPhone: '+91 75699 73906'"), 'Primary phone must be +91 75699 73906');
 assert.ok(dbSrc.includes("secondaryPhone: '+91 96263 50900'"), 'Secondary phone must be +91 96263 50900');
-assert.ok(dbSrc.includes('wa.me/917989453906'), 'WhatsApp number must use 917989453906');
+assert.ok(dbSrc.includes('wa.me/917569973906'), 'WhatsApp number must use 917569973906');
 assert.ok(fs.existsSync(path.resolve('supabase/migrations/20261130000000_practice_stats_and_radius.sql')));
 console.log('  ✔ Backend baseline, WhatsApp split, and Supabase migration verified');
 

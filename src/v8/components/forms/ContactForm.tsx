@@ -98,7 +98,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         setSubmissionError(result.error || 'Failed to record consultation inquiry. Please connect directly via WhatsApp.');
       }
     } catch {
-      setSubmissionError('Chambers consultation server is currently unreachable. Please connect directly via telephone (+91 79894 53906).');
+      setSubmissionError('Chambers consultation server is currently unreachable. Please connect directly via telephone (+91 75699 73906).');
     } finally {
       setIsSubmitting(false);
     }
@@ -205,8 +205,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             <p className="font-semibold">{submissionError}</p>
             <p className="text-[11px] text-red-300">
               For direct assistance, call Chambers at{' '}
-              <a href="tel:+917989453906" className="underline font-bold text-[#F1EBDD]">
-                +91 79894 53906
+              <a href="tel:+917569973906" className="underline font-bold text-[#F1EBDD]">
+                +91 75699 73906
               </a>.
             </p>
           </div>

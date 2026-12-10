@@ -102,7 +102,7 @@ Delay in Filing: ${result.delayInDays} Days (${result.isOverdue ? 'Overdue' : 'O
 TOTAL STATUTORY LIABILITY DUE: ₹${result.totalPayableLiability.toLocaleString('en-IN')}
 
 Statutory Governance: CA Kavitha Vijay, B.Com, CA, CMA AIR 49 (ICMAI)
-Principal Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`;
+Principal Chambers: Bairagi Patteda, Tirupati · +91 75699 73906`;
 
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
 
@@ -129,7 +129,7 @@ Principal Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`;
 
   const handleWhatsAppConsult = () => {
     const text = `Hello CA Kavitha Vijay, I ran an assessment on your website GST Calculator:\n• Return: ${result.returnName}\n• Delay: ${result.delayInDays} days\n• Late Fee: ₹${result.lateFee.totalLateFee.toLocaleString('en-IN')}\n• Section 50 Interest: ₹${result.interest.totalInterest.toLocaleString('en-IN')}\n• Total Calculated Dues: ₹${result.totalPayableLiability.toLocaleString('en-IN')}\n\nI would like to seek your chambers' assistance to file and resolve this compliance.`;
-    window.open(`https://wa.me/917989453906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/917569973906?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

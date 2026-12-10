@@ -29,7 +29,7 @@ export const ContactPage: React.FC = () => {
     <div className="bg-[#F1EBDD] text-[#071B14] min-h-screen page-reveal">
       <SEOHead
         title="Chambers Intake & Contact | Kavitha & Associates Chartered Accountants"
-        description="Reach Kavitha & Associates for pan-India CA & CMA advisory. Telephone (+91 79894 53906 / +91 96263 50900), WhatsApp (+91 79894 53906), email (cakavithasrj@gmail.com), and confidential brief registration."
+        description="Reach Kavitha & Associates for pan-India CA & CMA advisory. Telephone (+91 75699 73906 / +91 96263 50900), WhatsApp (+91 75699 73906), email (cakavithasrj@gmail.com), and confidential brief registration."
         canonicalPath="/contact"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -44,7 +44,7 @@ export const ContactPage: React.FC = () => {
             url: 'https://kavithaassociates.com/contact',
             logo: 'https://kavithaassociates.com/favicon.svg',
             image: 'https://kavithaassociates.com/brand/ka-google-cover-banner.svg',
-            telephone: '+917989453906',
+            telephone: '+917569973906',
             email: 'cakavithasrj@gmail.com',
             address: {
               '@type': 'PostalAddress',
@@ -267,7 +267,7 @@ export const ContactPage: React.FC = () => {
                         WhatsApp Quick Connect
                       </span>
                       <span className="font-serif text-sm font-bold text-[#071B14] block">
-                        {contact.whatsappNumber || '+91 79894 53906'}
+                        {contact.whatsappNumber || '+91 75699 73906'}
                       </span>
                       <span className="text-xs text-[#525954] block">
                         Business WhatsApp desk for rapid document sharing &amp; scheduling

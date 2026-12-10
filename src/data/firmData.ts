@@ -326,8 +326,8 @@ export const FIRM_DATA: FirmProfile = {
     }
   ],
   contact: {
-    primaryPhone: "+91 79894 53906",
-    primaryPhoneClean: "917989453906",
+    primaryPhone: "+91 75699 73906",
+    primaryPhoneClean: "917569973906",
     secondaryPhone: "+91 96263 50900",
     secondaryPhoneClean: "919626350900",
     email: "cakavithasrj@gmail.com",
@@ -342,10 +342,10 @@ export const FIRM_DATA: FirmProfile = {
     },
     googleMapsUrl: "https://maps.app.goo.gl/p9ToGUtxqYDCghpF6",
     region: "India (Pan-India Service Reach)",
-    whatsappNumber: "+91 79894 53906",
+    whatsappNumber: "+91 75699 73906",
     linkedinUrl: "https://www.linkedin.com/in/ca-kavitha-srj-770988199",
-    whatsappLink: "https://wa.me/917989453906?text=Hello%20CA%20Kavitha%20Vijay%20(Kavitha%20%26%20Associates)%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.",
-    whatsappShortLink: "https://wa.me/message/TLBBLLCGLWYTJ1"
+    whatsappLink: "https://wa.me/917569973906?text=Hello%20CA%20Kavitha%20Vijay%20(Kavitha%20%26%20Associates)%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.",
+    whatsappShortLink: "https://wa.me/917569973906"
   },
   serviceFootprint: [
     { 

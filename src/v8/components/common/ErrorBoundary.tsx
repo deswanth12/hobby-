@@ -91,8 +91,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <div className="pt-4 border-t border-[#B49A64]/20 flex items-center justify-center gap-2 text-xs text-[#AAB4A0]">
               <Phone className="w-3.5 h-3.5 text-[#B49A64]" />
               <span>Chambers Helpline: </span>
-              <a href="tel:+917989453906" className="text-[#B49A64] hover:underline font-semibold">
-                +91 79894 53906
+              <a href="tel:+917569973906" className="text-[#B49A64] hover:underline font-semibold">
+                +91 75699 73906
               </a>
             </div>
 

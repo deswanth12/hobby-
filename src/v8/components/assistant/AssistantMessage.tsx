@@ -102,22 +102,22 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = ({
                   href={handoff.phoneUrl}
                   onClick={onPhoneClick}
                   className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-[#FAF7F0] text-[#183529] hover:text-[#071B14] text-xs font-medium border border-[#B49A64]/40 hover:border-[#183529] transition-colors shadow-2xs active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
-                  title={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 79894 53906'}`}
-                  aria-label={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 79894 53906'}`}
+                  title={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 75699 73906'}`}
+                  aria-label={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 75699 73906'}`}
                 >
                   <Phone className="w-3.5 h-3.5 text-[#7E5E1E] shrink-0" />
-                  <span>Call: {handoff.phoneDisplay || '+91 79894 53906'}</span>
+                  <span>Call: {handoff.phoneDisplay || '+91 75699 73906'}</span>
                 </a>
               ) : onPhoneClick ? (
                 <button
                   type="button"
                   onClick={onPhoneClick}
                   className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white hover:bg-[#FAF7F0] text-[#183529] hover:text-[#071B14] text-xs font-medium border border-[#B49A64]/40 hover:border-[#183529] transition-colors shadow-2xs active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none"
-                  title={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 79894 53906'}`}
-                  aria-label={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 79894 53906'}`}
+                  title={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 75699 73906'}`}
+                  aria-label={`Call Chambers Desk at ${handoff.phoneDisplay || '+91 75699 73906'}`}
                 >
                   <Phone className="w-3.5 h-3.5 text-[#7E5E1E] shrink-0" />
-                  <span>Call: {handoff.phoneDisplay || '+91 79894 53906'}</span>
+                  <span>Call: {handoff.phoneDisplay || '+91 75699 73906'}</span>
                 </button>
               ) : null}
             </div>

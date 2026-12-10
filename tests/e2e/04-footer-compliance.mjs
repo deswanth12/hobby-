@@ -76,7 +76,7 @@ check(
 // 5. Telecommunications & Contact Channels
 check(
   footerCode.includes('primaryPhoneClean') && footerCode.includes('primaryPhone'),
-  'Footer renders click-to-call link for primary chambers phone +91 79894 53906'
+  'Footer renders click-to-call link for primary chambers phone +91 75699 73906'
 );
 check(
   footerCode.includes('secondaryPhoneClean') && footerCode.includes('secondaryPhone'),

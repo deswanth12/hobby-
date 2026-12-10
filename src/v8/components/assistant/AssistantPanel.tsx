@@ -247,7 +247,7 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
               </a>
               <span className="text-[#AAB4A0]">•</span>
               <a
-                href={`tel:${FIRM_DATA.contact.primaryPhoneClean?.startsWith('+') ? FIRM_DATA.contact.primaryPhoneClean : `+${FIRM_DATA.contact.primaryPhoneClean || '917989453906'}`}`}
+                href={`tel:${FIRM_DATA.contact.primaryPhoneClean?.startsWith('+') ? FIRM_DATA.contact.primaryPhoneClean : `+${FIRM_DATA.contact.primaryPhoneClean || '917569973906'}`}`}
                 className="inline-flex items-center gap-1 font-semibold text-[#183529] hover:text-[#071B14] underline underline-offset-2"
               >
                 <span>Call Chambers</span>
@@ -282,7 +282,7 @@ export const AssistantPanel: React.FC<AssistantPanelProps> = ({
             }}
             onPhoneClick={() => {
               if (!msg.handoff?.phoneUrl) {
-                const rawClean = FIRM_DATA.contact.primaryPhoneClean || '917989453906';
+                const rawClean = FIRM_DATA.contact.primaryPhoneClean || '917569973906';
                 const phoneHref = `tel:${rawClean.startsWith('+') ? rawClean : `+${rawClean}`}`;
                 window.location.href = phoneHref;
               }

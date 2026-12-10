@@ -64,7 +64,7 @@ Professional Credentials of Managing Partner CA Kavitha Vijay:
   const contactContent = `
 Chambers Address & Physical Office Coordinates:
 - Physical Office Address: 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India.
-- Primary Chambers Contact Number: +91 79894 53906.
+- Primary Chambers Contact Number: +91 75699 73906.
 - Secondary Chambers Contact Number: +91 96263 50900.
 - Official Practice Email: cakavithasrj@gmail.com.
 - Office Hours: Monday to Saturday, 9:30 AM to 7:30 PM IST. Sunday: Closed / Prior Appointment Only.

@@ -200,7 +200,7 @@ export const StatutoryAuditScreener: React.FC = () => {
       ...result.keyDeadlines.map(d => `  • ${d.date}: ${d.label}`),
       '-------------------------------------------------------',
       `Lead Partner: CA Kavitha Vijay (B.Com, CA, CMA AIR 49 (ICMAI))`,
-      `Chambers: Bairagi Patteda, Tirupati · +91 79894 53906`,
+      `Chambers: Bairagi Patteda, Tirupati · +91 75699 73906`,
       '======================================================='
     ].join('\n');
 

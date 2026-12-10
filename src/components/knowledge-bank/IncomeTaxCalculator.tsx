@@ -92,7 +92,7 @@ export const IncomeTaxCalculator: React.FC = () => {
       `• Recommended: ${result.recommendedRegime} Regime\n` +
       `Could I schedule a consultation for my tax filing?`
   );
-  const whatsappNumberClean = (FIRM_DATA.contact.whatsappNumber || '917989453906').replace(/[^0-9]/g, '');
+  const whatsappNumberClean = (FIRM_DATA.contact.whatsappNumber || '917569973906').replace(/[^0-9]/g, '');
   const whatsappHref = `https://wa.me/${whatsappNumberClean}?text=${whatsappText}`;
 
   return (

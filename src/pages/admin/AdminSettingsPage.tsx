@@ -448,7 +448,7 @@ export const AdminSettingsPage: React.FC = () => {
                         required
                         value={primaryPhone}
                         onChange={(e) => setPrimaryPhone(e.target.value)}
-                        placeholder="+91 79894 53906"
+                        placeholder="+91 75699 73906"
                         className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-medium"
                       />
                       <span className="text-[10px] text-gray-400 mt-1 block">Displayed on public header and quick call</span>
@@ -539,7 +539,7 @@ export const AdminSettingsPage: React.FC = () => {
                       required
                       value={whatsappLink}
                       onChange={(e) => setWhatsappLink(e.target.value)}
-                      placeholder="https://wa.me/917989453906"
+                      placeholder="https://wa.me/917569973906"
                       className="w-full text-xs p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-darkgreen/20 focus:border-brand-darkgreen font-mono text-[11px] min-h-[44px]"
                     />
                   </div>

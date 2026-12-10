@@ -9,12 +9,12 @@ const DB_PATH = process.env.VERCEL ? VERCEL_TMP_PATH : DATA_DIR_PATH;
 // Baseline fallback data
 const BASELINE_DATA = {
   settings: {
-    primaryPhone: '+91 79894 53906',
+    primaryPhone: '+91 75699 73906',
     secondaryPhone: '+91 96263 50900',
     email: 'cakavithasrj@gmail.com',
     primaryLocation: '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
     googleMapsUrl: 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-    whatsappLink: 'https://wa.me/917989453906?text=Hello%20CA%20Kavitha%20Vijay%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.',
+    whatsappLink: 'https://wa.me/917569973906?text=Hello%20CA%20Kavitha%20Vijay%2C%20I%20would%20like%20to%20enquire%20about%20your%20Chartered%20Accountancy%20services.',
     openingHours: 'Open 24 Hours (Mon - Sun)',
     happyClientsCount: 5000,
     corporateAuditsCount: 1500,

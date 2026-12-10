@@ -48,7 +48,7 @@ export const AboutPage: React.FC = () => {
               name: 'Kavitha & Associates',
               legalName: 'Kavitha & Associates Chartered Accountants',
               description: 'Independent Chartered Accountancy practice in Tirupati providing statutory audit, direct tax litigation, GST advisory, and corporate financial governance.',
-              telephone: '+917989453906',
+              telephone: '+917569973906',
               email: 'cakavithasrj@gmail.com',
               address: {
                 '@type': 'PostalAddress',

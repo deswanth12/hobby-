@@ -234,20 +234,20 @@ export const adminStorage = {
         const errJson = await res.json().catch(() => ({}));
         return { 
           success: false, 
-          error: errJson.error || 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).' 
+          error: errJson.error || 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 75699 73906).' 
         };
       }
     } catch {
       return {
         success: false,
-        error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 79894 53906).'
+        error: 'Chambers consultation server is currently unreachable. Please connect directly via WhatsApp or telephone (+91 75699 73906).'
       };
     }
 
     if (!rec || !rec.id) {
       return {
         success: false,
-        error: 'Chambers consultation server did not return a valid consultation reference. Please connect directly via WhatsApp or telephone (+91 79894 53906).'
+        error: 'Chambers consultation server did not return a valid consultation reference. Please connect directly via WhatsApp or telephone (+91 75699 73906).'
       };
     }
 
@@ -1608,12 +1608,12 @@ export const adminStorage = {
       if (isSupabaseConfigured() && supabase) {
         const baseRow = {
           id: 'primary',
-          primary_phone: saved.primaryPhone || '+91 79894 53906',
+          primary_phone: saved.primaryPhone || '+91 75699 73906',
           secondary_phone: saved.secondaryPhone,
           email: saved.email || 'cakavithasrj@gmail.com',
           primary_location: saved.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
           google_maps_url: saved.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-          whatsapp_link: saved.whatsappLink || 'https://wa.me/917989453906',
+          whatsapp_link: saved.whatsappLink || 'https://wa.me/917569973906',
           opening_hours: saved.openingHours || 'Open 24 Hours (Mon - Sun)',
         };
         const firmStatsPayload = {
@@ -1683,12 +1683,12 @@ export const adminStorage = {
       if (isSupabaseConfigured() && supabase) {
         const baseRow = {
           id: 'primary',
-          primary_phone: merged.primaryPhone || '+91 79894 53906',
+          primary_phone: merged.primaryPhone || '+91 75699 73906',
           secondary_phone: merged.secondaryPhone,
           email: merged.email || 'cakavithasrj@gmail.com',
           primary_location: merged.primaryLocation || '19-12-46, 1st Floor, Near Bairagipetteda Arch, Tirupati, Andhra Pradesh 517501, India',
           google_maps_url: merged.googleMapsUrl || 'https://maps.app.goo.gl/p9ToGUtxqYDCghpF6',
-          whatsapp_link: merged.whatsappLink || 'https://wa.me/917989453906',
+          whatsapp_link: merged.whatsappLink || 'https://wa.me/917569973906',
           opening_hours: merged.openingHours || 'Open 24 Hours (Mon - Sun)',
         };
         const firmStatsPayload = {

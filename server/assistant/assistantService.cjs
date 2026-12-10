@@ -12,9 +12,9 @@ const { retrieveRelevantChunks } = require('./retrievalService.cjs');
 const { generateAnswer } = require('./generationService.cjs');
 const { buildCitations, validateCitations } = require('./sourceCitationService.cjs');
 
-const DEFAULT_WHATSAPP_URL = 'https://wa.me/917989453906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates), I would like to schedule a statutory consultation.');
-const DEFAULT_PHONE_URL = 'tel:+917989453906';
-const DEFAULT_PHONE_DISPLAY = '+91 79894 53906';
+const DEFAULT_WHATSAPP_URL = 'https://wa.me/917569973906?text=' + encodeURIComponent('Hello CA Kavitha Vijay (Kavitha & Associates), I would like to schedule a statutory consultation.');
+const DEFAULT_PHONE_URL = 'tel:+917569973906';
+const DEFAULT_PHONE_DISPLAY = '+91 75699 73906';
 
 /**
  * Main entry point for processing chat messages.
@@ -237,7 +237,7 @@ async function processAssistantMessage(payload, clientIp = '127.0.0.1') {
     return {
       statusCode: 200,
       body: {
-        answer: "To consult directly with Managing Partner CA Kavitha Vijay or our professional team, you can connect with our chambers via WhatsApp (+91 79894 53906) or direct phone (+91 79894 53906 / +91 96263 50900). The chambers are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. Consultation support is open 24 hours (Monday to Sunday). In-person visits are scheduled by prior appointment.",
+        answer: "To consult directly with Managing Partner CA Kavitha Vijay or our professional team, you can connect with our chambers via WhatsApp (+91 75699 73906) or direct phone (+91 75699 73906 / +91 96263 50900). The chambers are located at 19-12-46, 1st Floor, Near Bairagipetteda Arch, Bairagi Patteda, Tirupati, Andhra Pradesh – 517501, India. Consultation support is open 24 hours (Monday to Sunday). In-person visits are scheduled by prior appointment.",
         citations: [
           { title: 'Chambers Coordinates & Contact Desk', url: '/contact' },
           { title: 'Firm Leadership & Credentials', url: '/about' }
